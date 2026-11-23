@@ -1,0 +1,7794 @@
+{
+ "meta": {
+  "name": "Egg sorter Lite — 3D spec (AI 2 เลน + คานส่งไข่)",
+  "units": "mm",
+  "up_axis": "Z",
+  "axes": {
+   "X": "ซ้าย → ขวา มองจากหน้าเครื่อง (0 = ขอบซ้ายของถาดป้อน/ตู้ AI)",
+   "Y": "หน้า → หลัง (0 = ขอบหน้าถาดป้อน)",
+   "Z": "ขึ้น (0 = ผิวโต๊ะ)"
+  },
+  "bounding_box": {
+   "min": [
+    -55.0,
+    -12.0,
+    0.0
+   ],
+   "max": [
+    597.0,
+    478.0,
+    316.6
+   ]
+  },
+  "source_doc": "../specs/lite-single-lane.md",
+  "egg": {
+   "diameter": 48.0,
+   "length": 65.0,
+   "radii_long_axis_y": [
+    24.0,
+    32.5,
+    24.0
+   ],
+   "material": "egg",
+   "note": "ไข่ออกแบบ: ไข่ไก่เบอร์ 0 ถึงราว 80 g + เผื่อ ; ในเครื่อง Lite แกนยาวของไข่ขนาน X ตลอดทาง"
+  },
+  "rolling_resistance": {
+   "eva_*": 0.05,
+   "acrylic_*": 0.01,
+   "cradle": 0.02,
+   "*": 0.02,
+   "note": "ค่าชั่วคราวตามวัสดุผิว (L8) → แทนด้วยค่าจากการทดลอง slow-mo"
+  },
+  "stations": {
+   "1": {
+    "x": 42.0,
+    "role": "รับไข่จากตู้ AI เลนซ้าย"
+   },
+   "2": {
+    "x": 121.0,
+    "role": "รับไข่จากตู้ AI เลนขวา"
+   },
+   "3": {
+    "x": 200.0,
+    "role": "ปัดไข่เสีย"
+   },
+   "4": {
+    "x": 279.0,
+    "role": "ว่าง"
+   },
+   "5": {
+    "x": 358.0,
+    "role": "ชั่ง + ปัดไข่ A"
+   },
+   "6": {
+    "x": 437.0,
+    "role": "ว่าง"
+   },
+   "7": {
+    "x": 516.0,
+    "role": "ปัดไข่ B"
+   }
+  },
+  "grade": {
+   "threshold_g": 65,
+   "rule": "น้ำหนัก ≥ เกณฑ์ → A (แขนปัดไข่ A ที่สถานี 5) ; น้อยกว่า / ค่าชั่งเชื่อไม่ได้ / ไม่มีผลชั่ง → B (สถานี 7) ; ไข่ร้าว → เสีย (สถานี 3)"
+  },
+  "trays": {
+   "reject": {
+    "rows": 2,
+    "per_row": 6,
+    "capacity": 12,
+    "station": 3,
+    "x_range": [
+     163.0,
+     303.0
+    ],
+    "y_front": 3.0,
+    "y_mouth": 328.5
+   },
+   "A": {
+    "rows": 2,
+    "per_row": 6,
+    "capacity": 12,
+    "station": 5,
+    "x_range": [
+     306.0,
+     446.0
+    ],
+    "y_front": 3.0,
+    "y_mouth": 328.5
+   },
+   "B": {
+    "rows": 2,
+    "per_row": 6,
+    "capacity": 12,
+    "station": 7,
+    "x_range": [
+     449.0,
+     589.0
+    ],
+    "y_front": 3.0,
+    "y_mouth": 328.5
+   }
+  },
+  "layout_build": {
+   "note": "ค่าในกรอบสร้าง (u = ทิศไข่ไหลผ่าน AI หน้า → หลัง, v = ไปทางซ้าย ; x = OFF − v, y = u) ใช้ภายใน tools/anim.py และ check.py",
+   "OFF": 163.0,
+   "lanes": {
+    "R": 42.0,
+    "L": 121.0
+   },
+   "lane_station": {
+    "L": 1,
+    "R": 2
+   },
+   "ramp": [
+    [
+     268.0,
+     117.0
+    ],
+    [
+     329.0,
+     112.1
+    ]
+   ],
+   "stations": {
+    "u": 348.0,
+    "z": 128.0,
+    "pitch": 79.0,
+    "v": {
+     "1": 121.0,
+     "2": 42.0,
+     "3": -37.0,
+     "4": -116.0,
+     "5": -195.0,
+     "6": -274.0,
+     "7": -353.0
+    },
+    "role": {
+     "1": "รับไข่จากตู้ AI เลนซ้าย",
+     "2": "รับไข่จากตู้ AI เลนขวา",
+     "3": "ปัดไข่เสีย",
+     "4": "ว่าง",
+     "5": "ชั่ง + ปัดไข่ A",
+     "6": "ว่าง",
+     "7": "ปัดไข่ B"
+    },
+    "pad_deg": 45.0,
+    "pad_front": [
+     330.5,
+     333.0
+    ],
+    "pad_back": [
+     363.0,
+     372.0
+    ],
+    "pad_bottom": 98.0,
+    "lip_u": 373.0
+   },
+   "beam": {
+    "lift": 24.0,
+    "egg_lifted": 6.0,
+    "notch_seat": 25.013,
+    "notch_v": [
+     121.0,
+     42.0,
+     -37.0,
+     -116.0,
+     -195.0,
+     -274.0
+    ],
+    "z_notch_down": 84.987,
+    "shift_time": 0.316,
+    "plate_in": 7.5,
+    "plate_out": 10.5,
+    "side_g": 0.329
+   },
+   "rocker": {
+    "length": 100.0,
+    "phi": 23.266,
+    "sag": 8.132,
+    "pivot_u": 419.05,
+    "pivot_z": 20.0,
+    "pivots_v": [
+     62.0,
+     -38.0
+    ],
+    "arms_v": [
+     100.0,
+     -70.0
+    ],
+    "lift_link": 40.0,
+    "lift_link_deg": 17.458
+   },
+   "hump": [
+    330.5,
+    111.559
+   ],
+   "pushers": {
+    "3": "f1",
+    "5": "k1",
+    "7": "kB"
+   },
+   "flipper": {
+    "du": 37.0,
+    "dz": 4.0,
+    "length": 30.0,
+    "thick": 5.0,
+    "rest": -56.0,
+    "kick": -8.0,
+    "slot_half": 6.0
+   },
+   "tray_slope_deg": 2.6,
+   "trays": {
+    "reject": {
+     "y_hi": 0.0,
+     "y_lo": -140.0,
+     "station": 3,
+     "mouth_y": -37.0,
+     "rows": [
+      -104.0,
+      -36.0
+     ],
+     "x_back": 328.5,
+     "z_back": 108.559,
+     "x_front": 3.0,
+     "slot_x": [
+      32.5,
+      81.5,
+      130.5,
+      179.5,
+      228.5,
+      277.5
+     ]
+    },
+    "A": {
+     "y_hi": -143.0,
+     "y_lo": -283.0,
+     "station": 5,
+     "mouth_y": -195.0,
+     "rows": [
+      -247.0,
+      -179.0
+     ],
+     "x_back": 328.5,
+     "z_back": 108.559,
+     "x_front": 3.0,
+     "slot_x": [
+      32.5,
+      81.5,
+      130.5,
+      179.5,
+      228.5,
+      277.5
+     ]
+    },
+    "B": {
+     "y_hi": -286.0,
+     "y_lo": -426.0,
+     "station": 7,
+     "mouth_y": -353.0,
+     "rows": [
+      -390.0,
+      -322.0
+     ],
+     "x_back": 328.5,
+     "z_back": 108.559,
+     "x_front": 3.0,
+     "slot_x": [
+      32.5,
+      81.5,
+      130.5,
+      179.5,
+      228.5,
+      277.5
+     ]
+    }
+   }
+  },
+  "version": "lite-2026-11-22-wb"
+ },
+ "materials": {
+  "base": {
+   "color": "#d9dde2",
+   "opacity": 1.0,
+   "roughness": 0.8
+  },
+  "acrylic_clear": {
+   "color": "#dbe8f2",
+   "opacity": 0.28,
+   "roughness": 0.05,
+   "note": "อะคริลิกใส"
+  },
+  "acrylic_black": {
+   "color": "#1c1d22",
+   "opacity": 0.45,
+   "roughness": 0.2,
+   "note": "อะคริลิกดำทึบ (โปร่งแสงในโมเดลเพื่อให้เห็นข้างใน)"
+  },
+  "acrylic_white": {
+   "color": "#f1f2f4",
+   "opacity": 1.0,
+   "roughness": 0.5
+  },
+  "acrylic_cut": {
+   "color": "#e07b39",
+   "opacity": 1.0,
+   "roughness": 0.4,
+   "note": "ชิ้นกลไกอะคริลิกตัดเลเซอร์ (สีส้มทึบ) — แทนชิ้นพิมพ์ 3D ตามนโยบายพิมพ์น้อยที่สุด"
+  },
+  "servo_horn": {
+   "color": "#f4f4f2",
+   "opacity": 1.0,
+   "roughness": 0.6,
+   "note": "แขน servo ที่แถมมากับ servo"
+  },
+  "cradle": {
+   "color": "#f4f1e6",
+   "opacity": 1.0,
+   "roughness": 0.6,
+   "note": "แท่นพักไข่พิมพ์ 3D (PETG ขาว)"
+  },
+  "beam": {
+   "color": "#2fa4d9",
+   "opacity": 0.85,
+   "roughness": 0.4,
+   "note": "คานส่งไข่ (อะคริลิก/อะลูมิเนียม)"
+  },
+  "silicone": {
+   "color": "#8f969e",
+   "opacity": 1.0,
+   "roughness": 0.9,
+   "note": "ลูกกลิ้งหุ้มยาง"
+  },
+  "metal": {
+   "color": "#b8bcc2",
+   "opacity": 1.0,
+   "metalness": 0.8,
+   "roughness": 0.3
+  },
+  "load_cell": {
+   "color": "#c9cdd2",
+   "opacity": 1.0,
+   "metalness": 0.7,
+   "roughness": 0.35
+  },
+  "servo": {
+   "color": "#26282e",
+   "opacity": 1.0,
+   "roughness": 0.5
+  },
+  "motor": {
+   "color": "#c7a76b",
+   "opacity": 1.0,
+   "metalness": 0.6,
+   "roughness": 0.4
+  },
+  "pcb_green": {
+   "color": "#1f6f3a",
+   "opacity": 1.0,
+   "roughness": 0.6
+  },
+  "pcb_blue": {
+   "color": "#1d4fa0",
+   "opacity": 1.0,
+   "roughness": 0.6
+  },
+  "pcb_black": {
+   "color": "#202020",
+   "opacity": 1.0,
+   "roughness": 0.6
+  },
+  "psu": {
+   "color": "#9ea3a8",
+   "opacity": 1.0,
+   "metalness": 0.6,
+   "roughness": 0.4
+  },
+  "sensor": {
+   "color": "#111111",
+   "opacity": 1.0,
+   "roughness": 0.6
+  },
+  "led": {
+   "color": "#ffffff",
+   "opacity": 1.0,
+   "emissive": "#fff6e0",
+   "emissiveIntensity": 1.5
+  },
+  "screen_body": {
+   "color": "#0d0d0f",
+   "opacity": 1.0,
+   "roughness": 0.3
+  },
+  "screen_face": {
+   "color": "#123a6b",
+   "opacity": 1.0,
+   "emissive": "#1e5aa8",
+   "emissiveIntensity": 0.6
+  },
+  "button_red": {
+   "color": "#d32f2f",
+   "opacity": 1.0,
+   "emissive": "#ff3b30",
+   "emissiveIntensity": 0.4
+  },
+  "button_green": {
+   "color": "#2e9d3a",
+   "opacity": 1.0,
+   "emissive": "#2ecc40",
+   "emissiveIntensity": 0.4
+  },
+  "cabinet": {
+   "color": "#eceef1",
+   "opacity": 1.0,
+   "roughness": 0.55,
+   "note": "แผ่นปิดตู้หลัง (อะคริลิกขาวขุ่น/ACP)"
+  },
+  "capacitor": {
+   "color": "#1f3f8a",
+   "opacity": 1.0,
+   "roughness": 0.4,
+   "note": "ตัวเก็บประจุ"
+  },
+  "handle": {
+   "color": "#3a3f47",
+   "opacity": 1.0,
+   "roughness": 0.45,
+   "note": "ที่จับ (กดหรือคลิกในเว็บเพื่อเปิด/ปิดกลุ่มที่ระบุ handles)"
+  },
+  "eva_reject": {
+   "color": "#b8483a",
+   "opacity": 1.0,
+   "roughness": 0.95,
+   "note": "โฟม EVA ถาดเสีย"
+  },
+  "eva_A": {
+   "color": "#3a7bd5",
+   "opacity": 1.0,
+   "roughness": 0.95,
+   "note": "โฟม EVA ถาด A"
+  },
+  "eva_B": {
+   "color": "#3aa66b",
+   "opacity": 1.0,
+   "roughness": 0.95,
+   "note": "โฟม EVA ถาด B"
+  },
+  "egg": {
+   "color": "#f1e3cf",
+   "opacity": 1.0,
+   "roughness": 0.7
+  }
+ },
+ "parts": [
+  {
+   "id": "base.plate",
+   "module": "base",
+   "name": "แผ่นฐาน",
+   "shape": "box",
+   "min": [
+    -55.0,
+    -7,
+    0.0
+   ],
+   "max": [
+    597.0,
+    478.0,
+    5
+   ],
+   "material": "base"
+  },
+  {
+   "id": "bay.wall.right",
+   "module": "input",
+   "name": "ผนังขวาช่องอิเล็กทรอนิกส์ (ผนังซ้ายของถาดเสียด้วย)",
+   "shape": "box",
+   "min": [
+    160.0,
+    0.0,
+    5
+   ],
+   "max": [
+    163.0,
+    180,
+    118
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "bay.wall.left",
+   "module": "input",
+   "name": "ผนังซ้ายช่องอิเล็กทรอนิกส์ ส่วนล่าง (ยึดตาย มีขั้วไฟ AC)",
+   "shape": "box",
+   "min": [
+    0.0,
+    0.0,
+    5
+   ],
+   "max": [
+    3.0,
+    180,
+    46.0
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "bay.wall.front",
+   "module": "input",
+   "name": "ผนังหน้าช่องอิเล็กทรอนิกส์ (แผงปุ่ม)",
+   "shape": "box",
+   "min": [
+    3.0,
+    0.0,
+    5
+   ],
+   "max": [
+    160.0,
+    3,
+    118
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "bay.wall.back",
+   "module": "input",
+   "name": "ผนังหลังช่องอิเล็กทรอนิกส์ (ใต้รูสายออก + ยางกันบาด)",
+   "shape": "box",
+   "min": [
+    3.0,
+    177,
+    5
+   ],
+   "max": [
+    160.0,
+    180,
+    86.0
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "bay.wall.back.top",
+   "module": "input",
+   "name": "ผนังหลังช่องอิเล็กทรอนิกส์ (เหนือรูสายออก + ยางกันบาด)",
+   "shape": "box",
+   "min": [
+    3.0,
+    177,
+    100.0
+   ],
+   "max": [
+    160.0,
+    180,
+    118
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "bay.wall.back.r",
+   "module": "input",
+   "name": "ผนังหลังช่องอิเล็กทรอนิกส์ (ขวาของรูสายออก + ยางกันบาด)",
+   "shape": "box",
+   "min": [
+    52.0,
+    177,
+    86.0
+   ],
+   "max": [
+    160.0,
+    180,
+    100.0
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "bay.wall.back.l",
+   "module": "input",
+   "name": "ผนังหลังช่องอิเล็กทรอนิกส์ (ซ้ายของรูสายออก + ยางกันบาด)",
+   "shape": "box",
+   "min": [
+    3.0,
+    177,
+    86.0
+   ],
+   "max": [
+    36.0,
+    180,
+    100.0
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "tray.floor",
+   "module": "input",
+   "name": "พื้นถาดป้อน 2 เลน เอียง 6°",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     5,
+     141.8
+    ],
+    [
+     180,
+     123.4
+    ],
+    [
+     180,
+     118.4
+    ],
+    [
+     5,
+     136.8
+    ]
+   ],
+   "extrude": [
+    5.0,
+    158.0
+   ],
+   "material": "acrylic_clear",
+   "note": "เจาะร่อง 8×20 มม. ให้หมุดกั้นของประตูปล่อยไข่ เลนละ 4 ร่อง (กลางเลน ±13 มม.) ที่ X 118.5 และ 168 ของเลน"
+  },
+  {
+   "id": "tray.wall.right",
+   "module": "input",
+   "name": "ผนังขวาถาดป้อน (สูงจากพื้น 18)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     0.0,
+     118
+    ],
+    [
+     180,
+     118
+    ],
+    [
+     180,
+     141.4
+    ],
+    [
+     0.0,
+     160.3
+    ]
+   ],
+   "extrude": [
+    158.0,
+    163.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "tray.wall.left",
+   "module": "input",
+   "name": "ผนังซ้ายถาดป้อน (สูงจากพื้น 45)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     0.0,
+     118
+    ],
+    [
+     180,
+     118
+    ],
+    [
+     180,
+     168.4
+    ],
+    [
+     0.0,
+     187.3
+    ]
+   ],
+   "extrude": [
+    0.0,
+    5.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "tray.wall.mid",
+   "module": "input",
+   "name": "ผนังกลางถาดป้อน",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     5,
+     141.8
+    ],
+    [
+     180,
+     123.4
+    ],
+    [
+     180,
+     148.4
+    ],
+    [
+     5,
+     166.8
+    ]
+   ],
+   "extrude": [
+    79.0,
+    84.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "tray.wall.front",
+   "module": "input",
+   "name": "ผนังหน้าถาดป้อน",
+   "shape": "box",
+   "min": [
+    5.0,
+    0.0,
+    118
+   ],
+   "max": [
+    158.0,
+    5,
+    160.3
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "esc.R.horn",
+   "module": "input",
+   "name": "แขน servo ประตูปล่อยไข่ (ยึดคานกระดก ; แกน servo = จุดหมุน)",
+   "shape": "box",
+   "min": [
+    115.5,
+    135.2,
+    105
+   ],
+   "max": [
+    117.8,
+    151.2,
+    111
+   ],
+   "material": "servo_horn"
+  },
+  {
+   "id": "esc.R.rocker",
+   "module": "input",
+   "name": "คานกระดกประตู เลนขวา (คานกลางของชิ้นรูปตัว H)",
+   "shape": "box",
+   "min": [
+    118.0,
+    127.0,
+    105.5
+   ],
+   "max": [
+    124.0,
+    166.5,
+    110.5
+   ],
+   "material": "acrylic_cut",
+   "note": "ตัว H ทั้งชิ้น (คานกลาง + คานขวาง 2 ข้าง) ตัดจากอะคริลิก 5 มม. แผ่นเดียว"
+  },
+  {
+   "id": "esc.R.rocker.barP2",
+   "module": "input",
+   "name": "คานขวางรับหมุดกั้นหลัง (ร่องปรับ X 114–124)",
+   "shape": "box",
+   "min": [
+    105.0,
+    111.0,
+    105.5
+   ],
+   "max": [
+    137.0,
+    127.0,
+    110.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "esc.R.rocker.barP1",
+   "module": "input",
+   "name": "คานขวางรับหมุดกั้นหน้า",
+   "shape": "box",
+   "min": [
+    105.0,
+    166.5,
+    105.5
+   ],
+   "max": [
+    137.0,
+    171.0,
+    110.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "esc.R.pinP2a",
+   "module": "input",
+   "name": "หมุดกั้นหลัง ฝั่งขวา",
+   "shape": "cylinder",
+   "center": [
+    134.0,
+    118.5,
+    123.7
+   ],
+   "radius": 3.0,
+   "length": 26.363910468839094,
+   "axis": "z",
+   "material": "metal"
+  },
+  {
+   "id": "esc.R.pinP2b",
+   "module": "input",
+   "name": "หมุดกั้นหลัง ฝั่งซ้าย",
+   "shape": "cylinder",
+   "center": [
+    108.0,
+    118.5,
+    123.7
+   ],
+   "radius": 3.0,
+   "length": 26.363910468839094,
+   "axis": "z",
+   "material": "metal"
+  },
+  {
+   "id": "esc.R.pinP1a",
+   "module": "input",
+   "name": "หมุดกั้นหน้า ฝั่งขวา",
+   "shape": "cylinder",
+   "center": [
+    134.0,
+    168.0,
+    121.1
+   ],
+   "radius": 3.0,
+   "length": 21.16125082318814,
+   "axis": "z",
+   "material": "metal"
+  },
+  {
+   "id": "esc.R.pinP1b",
+   "module": "input",
+   "name": "หมุดกั้นหน้า ฝั่งซ้าย",
+   "shape": "cylinder",
+   "center": [
+    108.0,
+    168.0,
+    121.1
+   ],
+   "radius": 3.0,
+   "length": 21.16125082318814,
+   "axis": "z",
+   "material": "metal"
+  },
+  {
+   "id": "esc.R.servo",
+   "module": "input",
+   "name": "เซอร์โวประตูปล่อยไข่ เลนขวา",
+   "shape": "box",
+   "min": [
+    91.3,
+    137.2,
+    101.9
+   ],
+   "max": [
+    114.0,
+    160.1,
+    114.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "esc.R.servo.tabs",
+   "module": "input",
+   "name": "หูยึดสกรู servo (2 ข้าง)",
+   "shape": "box",
+   "min": [
+    107.5,
+    132.4,
+    101.9
+   ],
+   "max": [
+    110.0,
+    164.9,
+    114.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "esc.R.servo.boss",
+   "module": "input",
+   "name": "บ่าแกนเฟือง servo (แกนหมุน)",
+   "shape": "cylinder",
+   "center": [
+    114.5,
+    143.2,
+    108
+   ],
+   "radius": 2.4,
+   "length": 1.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "esc.L.horn",
+   "module": "input",
+   "name": "แขน servo ประตูปล่อยไข่ (ยึดคานกระดก ; แกน servo = จุดหมุน)",
+   "shape": "box",
+   "min": [
+    36.5,
+    135.2,
+    105
+   ],
+   "max": [
+    38.8,
+    151.2,
+    111
+   ],
+   "material": "servo_horn"
+  },
+  {
+   "id": "esc.L.rocker",
+   "module": "input",
+   "name": "คานกระดกประตู เลนซ้าย (คานกลางของชิ้นรูปตัว H)",
+   "shape": "box",
+   "min": [
+    39.0,
+    127.0,
+    105.5
+   ],
+   "max": [
+    45.0,
+    166.5,
+    110.5
+   ],
+   "material": "acrylic_cut",
+   "note": "ตัว H ทั้งชิ้น (คานกลาง + คานขวาง 2 ข้าง) ตัดจากอะคริลิก 5 มม. แผ่นเดียว"
+  },
+  {
+   "id": "esc.L.rocker.barP2",
+   "module": "input",
+   "name": "คานขวางรับหมุดกั้นหลัง (ร่องปรับ X 114–124)",
+   "shape": "box",
+   "min": [
+    26.0,
+    111.0,
+    105.5
+   ],
+   "max": [
+    58.0,
+    127.0,
+    110.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "esc.L.rocker.barP1",
+   "module": "input",
+   "name": "คานขวางรับหมุดกั้นหน้า",
+   "shape": "box",
+   "min": [
+    26.0,
+    166.5,
+    105.5
+   ],
+   "max": [
+    58.0,
+    171.0,
+    110.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "esc.L.pinP2a",
+   "module": "input",
+   "name": "หมุดกั้นหลัง ฝั่งขวา",
+   "shape": "cylinder",
+   "center": [
+    55.0,
+    118.5,
+    123.7
+   ],
+   "radius": 3.0,
+   "length": 26.363910468839094,
+   "axis": "z",
+   "material": "metal"
+  },
+  {
+   "id": "esc.L.pinP2b",
+   "module": "input",
+   "name": "หมุดกั้นหลัง ฝั่งซ้าย",
+   "shape": "cylinder",
+   "center": [
+    29.0,
+    118.5,
+    123.7
+   ],
+   "radius": 3.0,
+   "length": 26.363910468839094,
+   "axis": "z",
+   "material": "metal"
+  },
+  {
+   "id": "esc.L.pinP1a",
+   "module": "input",
+   "name": "หมุดกั้นหน้า ฝั่งขวา",
+   "shape": "cylinder",
+   "center": [
+    55.0,
+    168.0,
+    121.1
+   ],
+   "radius": 3.0,
+   "length": 21.16125082318814,
+   "axis": "z",
+   "material": "metal"
+  },
+  {
+   "id": "esc.L.pinP1b",
+   "module": "input",
+   "name": "หมุดกั้นหน้า ฝั่งซ้าย",
+   "shape": "cylinder",
+   "center": [
+    29.0,
+    168.0,
+    121.1
+   ],
+   "radius": 3.0,
+   "length": 21.16125082318814,
+   "axis": "z",
+   "material": "metal"
+  },
+  {
+   "id": "esc.L.servo",
+   "module": "input",
+   "name": "เซอร์โวประตูปล่อยไข่ เลนซ้าย",
+   "shape": "box",
+   "min": [
+    12.3,
+    137.2,
+    101.9
+   ],
+   "max": [
+    35.0,
+    160.1,
+    114.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "esc.L.servo.tabs",
+   "module": "input",
+   "name": "หูยึดสกรู servo (2 ข้าง)",
+   "shape": "box",
+   "min": [
+    28.5,
+    132.4,
+    101.9
+   ],
+   "max": [
+    31.0,
+    164.9,
+    114.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "esc.L.servo.boss",
+   "module": "input",
+   "name": "บ่าแกนเฟือง servo (แกนหมุน)",
+   "shape": "cylinder",
+   "center": [
+    35.5,
+    143.2,
+    108
+   ],
+   "radius": 2.4,
+   "length": 1.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "btn.estop.bezel",
+   "module": "input",
+   "name": "E-STOP ขอบ",
+   "shape": "cylinder",
+   "center": [
+    133.0,
+    -3,
+    75
+   ],
+   "radius": 13,
+   "length": 6,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "btn.estop.cap",
+   "module": "input",
+   "name": "E-STOP ปุ่มมีไฟ",
+   "shape": "cylinder",
+   "center": [
+    133.0,
+    -9,
+    75
+   ],
+   "radius": 10,
+   "length": 6,
+   "axis": "y",
+   "material": "button_red"
+  },
+  {
+   "id": "btn.start.bezel",
+   "module": "input",
+   "name": "START/PAUSE ขอบ",
+   "shape": "cylinder",
+   "center": [
+    33.0,
+    -3,
+    75
+   ],
+   "radius": 13,
+   "length": 6,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "btn.start.cap",
+   "module": "input",
+   "name": "START/PAUSE ปุ่มมีไฟ",
+   "shape": "cylinder",
+   "center": [
+    33.0,
+    -9,
+    75
+   ],
+   "radius": 10,
+   "length": 6,
+   "axis": "y",
+   "material": "button_green"
+  },
+  {
+   "id": "bay.psu.case",
+   "module": "input",
+   "name": "ครอบ PSU",
+   "shape": "box",
+   "min": [
+    5.0,
+    7,
+    5
+   ],
+   "max": [
+    89.0,
+    123,
+    46
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "bay.psu",
+   "module": "input",
+   "name": "PSU 12V 8–10A (110×78×38)",
+   "shape": "box",
+   "min": [
+    8.0,
+    10,
+    5
+   ],
+   "max": [
+    86.0,
+    120,
+    43
+   ],
+   "material": "psu"
+  },
+  {
+   "id": "bay.door.panel",
+   "module": "input",
+   "name": "ประตูช่องอิเล็กทรอนิกส์ (ผนังซ้ายส่วนบน ; บานพับ 2 ตัวที่ขอบหน้า ปิดด้วยแม่เหล็ก ; เจาะร่องนิ้วจับที่ขอบหลัง ไม่มีมือจับยื่น)",
+   "shape": "box",
+   "min": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "max": [
+    3.0,
+    180,
+    118
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "bay.shelf",
+   "module": "input",
+   "name": "ชั้นวางบอร์ด (วางบนเดือยรับ ยึดสกรูหัวมือหมุน ; ถอดปลั๊กที่รูสายแล้วยกออกทั้งแผ่นได้เมื่อต้องซ่อม PSU ใต้ชั้น)",
+   "shape": "box",
+   "min": [
+    5.0,
+    5,
+    47
+   ],
+   "max": [
+    158.0,
+    175,
+    50
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "bay.board.esp32",
+   "module": "input",
+   "name": "ESP32 DevKit 38 ขา บนบอร์ดขยาย G/V/S ชิดประตู (servo 9 ตัวด้วย LEDC PWM ; ใช้แค่ขา S+G ไฟ servo มาจากแผงไฟ servo 2 จุด ; ปลาย USB หันหน้าเครื่อง)",
+   "shape": "box",
+   "min": [
+    8.0,
+    15,
+    50
+   ],
+   "max": [
+    36.0,
+    70,
+    63
+   ],
+   "material": "pcb_black"
+  },
+  {
+   "id": "bay.board.lm2596",
+   "module": "input",
+   "name": "LM2596 ตั้ง 5V ชิดประตู (ไฟ logic: ESP32, HX711, เซนเซอร์นับไข่)",
+   "shape": "box",
+   "min": [
+    8.0,
+    80,
+    50
+   ],
+   "max": [
+    29.0,
+    123,
+    64
+   ],
+   "material": "pcb_blue"
+  },
+  {
+   "id": "bay.board.buck",
+   "module": "input",
+   "name": "Buck 12→5V 10A กล่องอะลูมิเนียม 66×58×23 ด้านใน (ไฟ servo → สายคู่ใหญ่ไปแผงไฟ servo 2 จุด)",
+   "shape": "box",
+   "min": [
+    93.0,
+    80,
+    50
+   ],
+   "max": [
+    151.0,
+    146,
+    73
+   ],
+   "material": "psu"
+  },
+  {
+   "id": "bay.board.mosfet",
+   "module": "input",
+   "name": "MOSFET ×4 ด้านใน: ไฟบน, ไฟส่องล่าง, N20 (+ ไดโอดกันไฟย้อน), สำรอง 1",
+   "shape": "box",
+   "min": [
+    116.0,
+    15,
+    50
+   ],
+   "max": [
+    151.0,
+    37,
+    56
+   ],
+   "material": "pcb_green"
+  },
+  {
+   "id": "bay.usb",
+   "module": "input",
+   "name": "ช่อง USB-C ยึดแผงที่ผนังหน้า (สายต่อสั้นจาก ESP32 ; แฟลชเฟิร์มแวร์/ดู log โดยไม่ต้องเปิดประตู)",
+   "shape": "box",
+   "min": [
+    60.0,
+    -2,
+    60
+   ],
+   "max": [
+    72.0,
+    0.0,
+    68
+   ],
+   "material": "pcb_black"
+  },
+  {
+   "id": "bay.bus.servo",
+   "module": "input",
+   "name": "แผงไฟ servo SV1–SV4: แถว 5V/GND (ยึดเสารองใต้พื้นถาดป้อน ; ไฟจาก buck สายคู่ใหญ่)",
+   "shape": "box",
+   "min": [
+    20.0,
+    60,
+    114
+   ],
+   "max": [
+    70.0,
+    90,
+    115.6
+   ],
+   "material": "pcb_green"
+  },
+  {
+   "id": "bay.bus.servo.cap",
+   "module": "input",
+   "name": "ตัวเก็บประจุ 1000 µF 10V (แผงไฟ servo SV1–SV4)",
+   "shape": "cylinder",
+   "center": [
+    62.0,
+    75,
+    106
+   ],
+   "radius": 5.0,
+   "length": 16.0,
+   "axis": "z",
+   "material": "capacitor"
+  },
+  {
+   "id": "bay.iec",
+   "module": "input",
+   "name": "ขั้วไฟ AC IEC C14 (อยู่ผนังซ้ายส่วนล่างที่ยึดตาย)",
+   "shape": "box",
+   "min": [
+    -12.0,
+    20,
+    12
+   ],
+   "max": [
+    0.0,
+    48,
+    42
+   ],
+   "material": "pcb_black"
+  },
+  {
+   "id": "ai.wall.front.low",
+   "module": "ai",
+   "name": "ผนังหน้าตู้ AI (ล่าง) (ใต้รูสายจากช่องอิเล็กทรอนิกส์)",
+   "shape": "box",
+   "min": [
+    0.0,
+    180,
+    5
+   ],
+   "max": [
+    163.0,
+    183,
+    86.0
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.front.low.top",
+   "module": "ai",
+   "name": "ผนังหน้าตู้ AI (ล่าง) (เหนือรูสายจากช่องอิเล็กทรอนิกส์)",
+   "shape": "box",
+   "min": [
+    0.0,
+    180,
+    100.0
+   ],
+   "max": [
+    163.0,
+    183,
+    118
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.front.low.r",
+   "module": "ai",
+   "name": "ผนังหน้าตู้ AI (ล่าง) (ขวาของรูสายจากช่องอิเล็กทรอนิกส์)",
+   "shape": "box",
+   "min": [
+    52.0,
+    180,
+    86.0
+   ],
+   "max": [
+    163.0,
+    183,
+    100.0
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.front.low.l",
+   "module": "ai",
+   "name": "ผนังหน้าตู้ AI (ล่าง) (ซ้ายของรูสายจากช่องอิเล็กทรอนิกส์)",
+   "shape": "box",
+   "min": [
+    0.0,
+    180,
+    86.0
+   ],
+   "max": [
+    36.0,
+    183,
+    100.0
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.front.top",
+   "module": "ai",
+   "name": "ผนังหน้าตู้ AI (บน)",
+   "shape": "box",
+   "min": [
+    0.0,
+    180,
+    180
+   ],
+   "max": [
+    163.0,
+    183,
+    230
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.front.post.r",
+   "module": "ai",
+   "name": "เสาผนังหน้าตู้ AI",
+   "shape": "box",
+   "min": [
+    158.0,
+    180,
+    118
+   ],
+   "max": [
+    163.0,
+    183,
+    180
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.front.post.m",
+   "module": "ai",
+   "name": "เสาผนังหน้าตู้ AI",
+   "shape": "box",
+   "min": [
+    79.0,
+    180,
+    118
+   ],
+   "max": [
+    84.0,
+    183,
+    180
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.front.post.l",
+   "module": "ai",
+   "name": "เสาผนังหน้าตู้ AI",
+   "shape": "box",
+   "min": [
+    0.0,
+    180,
+    118
+   ],
+   "max": [
+    5.0,
+    183,
+    180
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.back.post.r",
+   "module": "ai",
+   "name": "เสาผนังหลังตู้ AI",
+   "shape": "box",
+   "min": [
+    158.0,
+    315,
+    5
+   ],
+   "max": [
+    163.0,
+    318,
+    170
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.back.post.m",
+   "module": "ai",
+   "name": "เสาผนังหลังตู้ AI",
+   "shape": "box",
+   "min": [
+    79.0,
+    315,
+    5
+   ],
+   "max": [
+    84.0,
+    318,
+    170
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.back.post.l",
+   "module": "ai",
+   "name": "เสาผนังหลังตู้ AI",
+   "shape": "box",
+   "min": [
+    0.0,
+    315,
+    5
+   ],
+   "max": [
+    5.0,
+    318,
+    170
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.back.low.R",
+   "module": "ai",
+   "name": "ผนังหลังตู้ AI (ล่าง เลนขวา)",
+   "shape": "box",
+   "min": [
+    84.0,
+    315,
+    5
+   ],
+   "max": [
+    158.0,
+    318,
+    107
+   ],
+   "material": "acrylic_black",
+   "note": "ช่องเลนเหนือแผ่นนี้ติดม่านยาง/แปรงกันแสง (ไม่ได้ขึ้นรูปทรง)"
+  },
+  {
+   "id": "ai.wall.back.low.L",
+   "module": "ai",
+   "name": "ผนังหลังตู้ AI (ล่าง เลนซ้าย)",
+   "shape": "box",
+   "min": [
+    5.0,
+    315,
+    5
+   ],
+   "max": [
+    79.0,
+    318,
+    107
+   ],
+   "material": "acrylic_black",
+   "note": "ช่องเลนเหนือแผ่นนี้ติดม่านยาง/แปรงกันแสง (ไม่ได้ขึ้นรูปทรง)"
+  },
+  {
+   "id": "ai.wall.back.top",
+   "module": "ai",
+   "name": "ผนังหลังตู้ AI (บน)",
+   "shape": "box",
+   "min": [
+    0.0,
+    315,
+    170
+   ],
+   "max": [
+    163.0,
+    318,
+    230
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.right.a",
+   "module": "ai",
+   "name": "ผนังขวาตู้ AI ล่าง (ผนังซ้ายของถาดเสียด้วย)",
+   "shape": "box",
+   "min": [
+    160.0,
+    183,
+    5
+   ],
+   "max": [
+    163.0,
+    315,
+    150
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.right.top",
+   "module": "ai",
+   "name": "ผนังขวาตู้ AI ส่วนบน (ยึดตาย ; จุดเปิดย้ายไปผนังซ้าย)",
+   "shape": "box",
+   "min": [
+    160.0,
+    183,
+    150
+   ],
+   "max": [
+    163.0,
+    315,
+    230
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.wall.left",
+   "module": "ai",
+   "name": "แถบรับลูกปืนผนังซ้ายตู้ AI (ลูกปืน 604ZZ เพลาลูกกลิ้ง 2 เพลา + ฉากยึด N20 ; ยึดสกรู ถอดได้เมื่อดึงเพลาออกทางซ้าย)",
+   "shape": "box",
+   "min": [
+    0.0,
+    183,
+    96.0
+   ],
+   "max": [
+    3.0,
+    315,
+    121.0
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.door.left",
+   "module": "ai",
+   "name": "ประตูล่างตู้ AI (บานพับ 2 ตัวที่ขอบหน้า ปิดแม่เหล็ก + โฟมกันแสง ; ตัวยกส่งไข่ ไฟส่องล่าง เศษไข่ใต้ลูกกลิ้ง ; เจาะร่องนิ้วจับที่ขอบหลัง)",
+   "shape": "box",
+   "min": [
+    0.0,
+    183,
+    5.0
+   ],
+   "max": [
+    3.0,
+    315,
+    96.0
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.door.upper",
+   "module": "ai",
+   "name": "ประตูบนตู้ AI (บานพับ 2 ตัวที่ขอบหน้า ปิดแม่เหล็ก + โฟมกันแสง ; ไข่ค้างบนลูกกลิ้ง ปรับโฟกัสกล้อง เช็ดไฟบน ; เจาะร่องนิ้วจับที่ขอบหลัง)",
+   "shape": "box",
+   "min": [
+    0.0,
+    183,
+    121.0
+   ],
+   "max": [
+    3.0,
+    315,
+    230.0
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.roof",
+   "module": "ai",
+   "name": "หลังคาตู้ AI 5 มม.",
+   "shape": "box",
+   "min": [
+    0.0,
+    180,
+    230
+   ],
+   "max": [
+    163.0,
+    318,
+    235
+   ],
+   "material": "acrylic_black",
+   "note": "เจาะช่องกล้องและช่องสาย 20×5"
+  },
+  {
+   "id": "ai.divider",
+   "module": "ai",
+   "name": "ผนังกลางเหนือลูกกลิ้ง",
+   "shape": "box",
+   "min": [
+    79.0,
+    183,
+    118
+   ],
+   "max": [
+    84.0,
+    315,
+    148
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "ai.led.top.1",
+   "module": "ai",
+   "name": "LED บน",
+   "shape": "box",
+   "min": [
+    125.0,
+    195,
+    226
+   ],
+   "max": [
+    135.0,
+    300,
+    229
+   ],
+   "material": "led"
+  },
+  {
+   "id": "ai.led.top.2",
+   "module": "ai",
+   "name": "LED บน",
+   "shape": "box",
+   "min": [
+    28.0,
+    195,
+    226
+   ],
+   "max": [
+    38.0,
+    300,
+    229
+   ],
+   "material": "led"
+  },
+  {
+   "id": "ai.led.top.3",
+   "module": "ai",
+   "name": "LED บน",
+   "shape": "box",
+   "min": [
+    38.0,
+    195,
+    226
+   ],
+   "max": [
+    125.0,
+    205,
+    229
+   ],
+   "material": "led"
+  },
+  {
+   "id": "ai.led.top.4",
+   "module": "ai",
+   "name": "LED บน",
+   "shape": "box",
+   "min": [
+    38.0,
+    290,
+    226
+   ],
+   "max": [
+    125.0,
+    300,
+    229
+   ],
+   "material": "led"
+  },
+  {
+   "id": "ai.camera",
+   "module": "ai",
+   "name": "กล้อง IMX219 130° เลนส์ M12 ดูทั้ง 2 เลน (ปรับโฟกัสผ่านฝาขวาตู้ AI)",
+   "shape": "box",
+   "min": [
+    69.0,
+    228,
+    217.6
+   ],
+   "max": [
+    94.0,
+    252,
+    230
+   ],
+   "material": "pcb_green"
+  },
+  {
+   "id": "ai.camera.lens",
+   "module": "ai",
+   "name": "เลนส์กล้อง",
+   "shape": "cylinder",
+   "center": [
+    81.5,
+    240,
+    216.6
+   ],
+   "radius": 4.5,
+   "length": 2,
+   "axis": "z",
+   "material": "sensor"
+  },
+  {
+   "id": "ai.R.ramp",
+   "module": "ai",
+   "name": "ทางลาดเข้าตู้ AI เลนขวา",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     183,
+     123.1
+    ],
+    [
+     206,
+     119.0
+    ],
+    [
+     206,
+     116.0
+    ],
+    [
+     183,
+     120.1
+    ]
+   ],
+   "extrude": [
+    84.0,
+    158.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "ai.R.roller1",
+   "module": "ai",
+   "name": "ลูกกลิ้ง 1 (ขับด้วย N20)",
+   "shape": "cylinder",
+   "center": [
+    121.0,
+    216,
+    108.0
+   ],
+   "radius": 10,
+   "length": 71.0,
+   "axis": "x",
+   "material": "silicone"
+  },
+  {
+   "id": "ai.R.roller2",
+   "module": "ai",
+   "name": "ลูกกลิ้ง 2 (หมุนฟรี)",
+   "shape": "cylinder",
+   "center": [
+    121.0,
+    254,
+    108.0
+   ],
+   "radius": 10,
+   "length": 71.0,
+   "axis": "x",
+   "material": "silicone"
+  },
+  {
+   "id": "ai.R.k0.bar",
+   "module": "ai",
+   "name": "ตัวยกส่งไข่: คานล่าง",
+   "shape": "box",
+   "min": [
+    100.5,
+    228,
+    63
+   ],
+   "max": [
+    141.5,
+    234,
+    66
+   ],
+   "material": "acrylic_cut",
+   "note": "คานล่าง + นิ้วดัน 2 นิ้ว ตัดเป็นแผ่นตัว U ชิ้นเดียวจากอะคริลิก 6 มม."
+  },
+  {
+   "id": "ai.R.k0.prong1",
+   "module": "ai",
+   "name": "ตัวยกส่งไข่: นิ้วยก",
+   "shape": "box",
+   "min": [
+    136.5,
+    228,
+    66
+   ],
+   "max": [
+    141.5,
+    234,
+    96
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.R.k0.prong2",
+   "module": "ai",
+   "name": "ตัวยกส่งไข่: นิ้วยก",
+   "shape": "box",
+   "min": [
+    100.5,
+    228,
+    66
+   ],
+   "max": [
+    105.5,
+    234,
+    96
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.R.k0.yoke.lo",
+   "module": "ai",
+   "name": "แผ่นต่อตัวยกส่งไข่ ใต้ร่อง (อะคริลิก 2 มม.)",
+   "shape": "box",
+   "min": [
+    102.0,
+    212,
+    57.5
+   ],
+   "max": [
+    104.0,
+    228,
+    61.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.R.k0.yoke.hi",
+   "module": "ai",
+   "name": "แผ่นต่อตัวยกส่งไข่ เหนือร่อง",
+   "shape": "box",
+   "min": [
+    102.0,
+    212,
+    67.5
+   ],
+   "max": [
+    104.0,
+    228,
+    72.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.R.k0.yoke.l",
+   "module": "ai",
+   "name": "แผ่นต่อตัวยกส่งไข่ ปลายร่องหน้า",
+   "shape": "box",
+   "min": [
+    102.0,
+    212,
+    61.5
+   ],
+   "max": [
+    104.0,
+    215.3,
+    67.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.R.k0.yoke.r",
+   "module": "ai",
+   "name": "แผ่นต่อตัวยกส่งไข่ ปลายร่องหลัง (ยึดคานล่างตัวยกส่งไข่)",
+   "shape": "box",
+   "min": [
+    102.0,
+    227.0,
+    61.5
+   ],
+   "max": [
+    104.0,
+    228,
+    67.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.R.k0.guide1",
+   "module": "ai",
+   "name": "รางนำตัวยกส่งไข่",
+   "shape": "box",
+   "min": [
+    142.0,
+    222,
+    5
+   ],
+   "max": [
+    145.0,
+    240,
+    97
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "ai.R.k0.guide2",
+   "module": "ai",
+   "name": "รางนำตัวยกส่งไข่",
+   "shape": "box",
+   "min": [
+    97.0,
+    222,
+    5
+   ],
+   "max": [
+    100.0,
+    240,
+    97
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "ai.R.k0.servo",
+   "module": "ai",
+   "name": "เซอร์โวตัวยกส่งไข่ MG90S (แกนชี้ไปทางผนังซ้ายของเลน ขับ scotch yoke)",
+   "shape": "box",
+   "min": [
+    109.0,
+    196.2,
+    69.4
+   ],
+   "max": [
+    131.7,
+    219.0,
+    81.6
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "ai.R.k0.servo.tabs",
+   "module": "ai",
+   "name": "หูยึดสกรู servo (2 ข้าง)",
+   "shape": "box",
+   "min": [
+    113.0,
+    191.3,
+    69.4
+   ],
+   "max": [
+    115.5,
+    223.8,
+    81.6
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "ai.R.k0.servo.boss",
+   "module": "ai",
+   "name": "บ่าแกนเฟือง servo (แกนหมุน)",
+   "shape": "cylinder",
+   "center": [
+    108.5,
+    213.0,
+    75.5
+   ],
+   "radius": 2.4,
+   "length": 1.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "ai.R.k0.horn",
+   "module": "ai",
+   "name": "แขน servo ตัวยกส่งไข่ ยาว 12 (ท่าอ้างอิงชี้ไปหลังเครื่อง)",
+   "shape": "box",
+   "min": [
+    105.0,
+    209.0,
+    72.5
+   ],
+   "max": [
+    107.5,
+    227.0,
+    78.5
+   ],
+   "material": "servo_horn"
+  },
+  {
+   "id": "ai.R.k0.horn.pin",
+   "module": "ai",
+   "name": "หมุดปลายแขน servo วิ่งในร่องแผ่นต่อตัวยกส่งไข่",
+   "shape": "cylinder",
+   "center": [
+    103.8,
+    225.0,
+    75.5
+   ],
+   "radius": 1.5,
+   "length": 3.5,
+   "axis": "x",
+   "material": "metal"
+  },
+  {
+   "id": "ai.R.candle.post",
+   "module": "ai",
+   "name": "เสาไฟส่องล่าง",
+   "shape": "box",
+   "min": [
+    119.0,
+    236,
+    5
+   ],
+   "max": [
+    123.0,
+    240,
+    92
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "ai.R.candle.led",
+   "module": "ai",
+   "name": "COB LED ส่องล่าง",
+   "shape": "cylinder",
+   "center": [
+    121.0,
+    238,
+    94
+   ],
+   "radius": 10,
+   "length": 4,
+   "axis": "z",
+   "material": "led"
+  },
+  {
+   "id": "ai.R.exit.ramp",
+   "module": "ai",
+   "name": "ทางลาดลูกกลิ้ง 2 → แท่นพักไข่สถานี 2 ลาด 4.6°",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     268.0,
+     117.0
+    ],
+    [
+     329.0,
+     112.1
+    ],
+    [
+     329.0,
+     109.0
+    ],
+    [
+     268.0,
+     114.0
+    ]
+   ],
+   "extrude": [
+    87.0,
+    155.0
+   ],
+   "material": "acrylic_clear",
+   "note": "ลอดช่องเลนของผนังหลังตู้ AI ไปที่แท่นพักไข่ของ คานส่งไข่"
+  },
+  {
+   "id": "ai.R.s1.tx",
+   "module": "ai",
+   "name": "เซนเซอร์นับไข่เข้า ตัวส่ง",
+   "shape": "box",
+   "min": [
+    156.0,
+    193,
+    138
+   ],
+   "max": [
+    160.0,
+    197,
+    144
+   ],
+   "material": "sensor"
+  },
+  {
+   "id": "ai.R.s1.rx",
+   "module": "ai",
+   "name": "เซนเซอร์นับไข่เข้า ตัวรับ",
+   "shape": "box",
+   "min": [
+    84.0,
+    193,
+    138
+   ],
+   "max": [
+    88.0,
+    197,
+    144
+   ],
+   "material": "sensor"
+  },
+  {
+   "id": "ai.L.ramp",
+   "module": "ai",
+   "name": "ทางลาดเข้าตู้ AI เลนซ้าย",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     183,
+     123.1
+    ],
+    [
+     206,
+     119.0
+    ],
+    [
+     206,
+     116.0
+    ],
+    [
+     183,
+     120.1
+    ]
+   ],
+   "extrude": [
+    5.0,
+    79.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "ai.L.roller1",
+   "module": "ai",
+   "name": "ลูกกลิ้ง 1 (ขับด้วย N20)",
+   "shape": "cylinder",
+   "center": [
+    42.0,
+    216,
+    108.0
+   ],
+   "radius": 10,
+   "length": 71.0,
+   "axis": "x",
+   "material": "silicone"
+  },
+  {
+   "id": "ai.L.roller2",
+   "module": "ai",
+   "name": "ลูกกลิ้ง 2 (หมุนฟรี)",
+   "shape": "cylinder",
+   "center": [
+    42.0,
+    254,
+    108.0
+   ],
+   "radius": 10,
+   "length": 71.0,
+   "axis": "x",
+   "material": "silicone"
+  },
+  {
+   "id": "ai.L.k0.bar",
+   "module": "ai",
+   "name": "ตัวยกส่งไข่: คานล่าง",
+   "shape": "box",
+   "min": [
+    21.5,
+    228,
+    63
+   ],
+   "max": [
+    62.5,
+    234,
+    66
+   ],
+   "material": "acrylic_cut",
+   "note": "คานล่าง + นิ้วดัน 2 นิ้ว ตัดเป็นแผ่นตัว U ชิ้นเดียวจากอะคริลิก 6 มม."
+  },
+  {
+   "id": "ai.L.k0.prong1",
+   "module": "ai",
+   "name": "ตัวยกส่งไข่: นิ้วยก",
+   "shape": "box",
+   "min": [
+    57.5,
+    228,
+    66
+   ],
+   "max": [
+    62.5,
+    234,
+    96
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.L.k0.prong2",
+   "module": "ai",
+   "name": "ตัวยกส่งไข่: นิ้วยก",
+   "shape": "box",
+   "min": [
+    21.5,
+    228,
+    66
+   ],
+   "max": [
+    26.5,
+    234,
+    96
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.L.k0.yoke.lo",
+   "module": "ai",
+   "name": "แผ่นต่อตัวยกส่งไข่ ใต้ร่อง (อะคริลิก 2 มม.)",
+   "shape": "box",
+   "min": [
+    23.0,
+    212,
+    57.5
+   ],
+   "max": [
+    25.0,
+    228,
+    61.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.L.k0.yoke.hi",
+   "module": "ai",
+   "name": "แผ่นต่อตัวยกส่งไข่ เหนือร่อง",
+   "shape": "box",
+   "min": [
+    23.0,
+    212,
+    67.5
+   ],
+   "max": [
+    25.0,
+    228,
+    72.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.L.k0.yoke.l",
+   "module": "ai",
+   "name": "แผ่นต่อตัวยกส่งไข่ ปลายร่องหน้า",
+   "shape": "box",
+   "min": [
+    23.0,
+    212,
+    61.5
+   ],
+   "max": [
+    25.0,
+    215.3,
+    67.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.L.k0.yoke.r",
+   "module": "ai",
+   "name": "แผ่นต่อตัวยกส่งไข่ ปลายร่องหลัง (ยึดคานล่างตัวยกส่งไข่)",
+   "shape": "box",
+   "min": [
+    23.0,
+    227.0,
+    61.5
+   ],
+   "max": [
+    25.0,
+    228,
+    67.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "ai.L.k0.guide1",
+   "module": "ai",
+   "name": "รางนำตัวยกส่งไข่",
+   "shape": "box",
+   "min": [
+    63.0,
+    222,
+    5
+   ],
+   "max": [
+    66.0,
+    240,
+    97
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "ai.L.k0.guide2",
+   "module": "ai",
+   "name": "รางนำตัวยกส่งไข่",
+   "shape": "box",
+   "min": [
+    18.0,
+    222,
+    5
+   ],
+   "max": [
+    21.0,
+    240,
+    97
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "ai.L.k0.servo",
+   "module": "ai",
+   "name": "เซอร์โวตัวยกส่งไข่ MG90S (แกนชี้ไปทางผนังซ้ายของเลน ขับ scotch yoke)",
+   "shape": "box",
+   "min": [
+    30.0,
+    196.2,
+    69.4
+   ],
+   "max": [
+    52.7,
+    219.0,
+    81.6
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "ai.L.k0.servo.tabs",
+   "module": "ai",
+   "name": "หูยึดสกรู servo (2 ข้าง)",
+   "shape": "box",
+   "min": [
+    34.0,
+    191.3,
+    69.4
+   ],
+   "max": [
+    36.5,
+    223.8,
+    81.6
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "ai.L.k0.servo.boss",
+   "module": "ai",
+   "name": "บ่าแกนเฟือง servo (แกนหมุน)",
+   "shape": "cylinder",
+   "center": [
+    29.5,
+    213.0,
+    75.5
+   ],
+   "radius": 2.4,
+   "length": 1.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "ai.L.k0.horn",
+   "module": "ai",
+   "name": "แขน servo ตัวยกส่งไข่ ยาว 12 (ท่าอ้างอิงชี้ไปหลังเครื่อง)",
+   "shape": "box",
+   "min": [
+    26.0,
+    209.0,
+    72.5
+   ],
+   "max": [
+    28.5,
+    227.0,
+    78.5
+   ],
+   "material": "servo_horn"
+  },
+  {
+   "id": "ai.L.k0.horn.pin",
+   "module": "ai",
+   "name": "หมุดปลายแขน servo วิ่งในร่องแผ่นต่อตัวยกส่งไข่",
+   "shape": "cylinder",
+   "center": [
+    24.8,
+    225.0,
+    75.5
+   ],
+   "radius": 1.5,
+   "length": 3.5,
+   "axis": "x",
+   "material": "metal"
+  },
+  {
+   "id": "ai.L.candle.post",
+   "module": "ai",
+   "name": "เสาไฟส่องล่าง",
+   "shape": "box",
+   "min": [
+    40.0,
+    236,
+    5
+   ],
+   "max": [
+    44.0,
+    240,
+    92
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "ai.L.candle.led",
+   "module": "ai",
+   "name": "COB LED ส่องล่าง",
+   "shape": "cylinder",
+   "center": [
+    42.0,
+    238,
+    94
+   ],
+   "radius": 10,
+   "length": 4,
+   "axis": "z",
+   "material": "led"
+  },
+  {
+   "id": "ai.L.exit.ramp",
+   "module": "ai",
+   "name": "ทางลาดลูกกลิ้ง 2 → แท่นพักไข่สถานี 1 ลาด 4.6°",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     268.0,
+     117.0
+    ],
+    [
+     329.0,
+     112.1
+    ],
+    [
+     329.0,
+     109.0
+    ],
+    [
+     268.0,
+     114.0
+    ]
+   ],
+   "extrude": [
+    8.0,
+    76.0
+   ],
+   "material": "acrylic_clear",
+   "note": "ลอดช่องเลนของผนังหลังตู้ AI ไปที่แท่นพักไข่ของ คานส่งไข่"
+  },
+  {
+   "id": "ai.L.s1.tx",
+   "module": "ai",
+   "name": "เซนเซอร์นับไข่เข้า ตัวส่ง",
+   "shape": "box",
+   "min": [
+    75.0,
+    193,
+    138
+   ],
+   "max": [
+    79.0,
+    197,
+    144
+   ],
+   "material": "sensor"
+  },
+  {
+   "id": "ai.L.s1.rx",
+   "module": "ai",
+   "name": "เซนเซอร์นับไข่เข้า ตัวรับ",
+   "shape": "box",
+   "min": [
+    3.0,
+    193,
+    138
+   ],
+   "max": [
+    7.0,
+    197,
+    144
+   ],
+   "material": "sensor"
+  },
+  {
+   "id": "ai.shaft1",
+   "module": "ai",
+   "name": "เพลาลูกกลิ้ง 1 (ขับ) สแตนเลส Ø4 ยาวทะลุ 2 เลน",
+   "shape": "cylinder",
+   "center": [
+    76.5,
+    216,
+    108.0
+   ],
+   "radius": 2,
+   "length": 173.0,
+   "axis": "x",
+   "material": "metal",
+   "note": "ปลายซ้ายเข้าข้อต่อ 10 มม."
+  },
+  {
+   "id": "ai.shaft2",
+   "module": "ai",
+   "name": "เพลาลูกกลิ้ง 2 (หมุนฟรี) สแตนเลส Ø4 ยาวทะลุ 2 เลน",
+   "shape": "cylinder",
+   "center": [
+    81.5,
+    254,
+    108.0
+   ],
+   "radius": 2,
+   "length": 163.0,
+   "axis": "x",
+   "material": "metal"
+  },
+  {
+   "id": "ai.shaft.mid",
+   "module": "ai",
+   "name": "แผ่นกลางส่วนล่าง (ใต้ผนังกลาง) รับลูกปืนกลางของเพลา 1 และ 2",
+   "shape": "box",
+   "min": [
+    79.0,
+    206,
+    96
+   ],
+   "max": [
+    84.0,
+    264,
+    118
+   ],
+   "material": "acrylic_black",
+   "note": "เจาะรู Ø12 อัด 604ZZ 2 ตลับ"
+  },
+  {
+   "id": "ai.coupler",
+   "module": "ai",
+   "name": "ข้อต่อยืดหยุ่น KR459 3→4 มม.",
+   "shape": "cylinder",
+   "center": [
+    -12.5,
+    216,
+    108.0
+   ],
+   "radius": 9.5,
+   "length": 25.0,
+   "axis": "x",
+   "material": "metal"
+  },
+  {
+   "id": "ai.n20",
+   "module": "ai",
+   "name": "มอเตอร์ N20 12V 200 rpm ตัวเดียว (ขับเพลา 1 ทั้งสองเลน ผ่าน MOSFET + PWM ~60%)",
+   "shape": "box",
+   "min": [
+    -50.0,
+    210,
+    102.0
+   ],
+   "max": [
+    -25.0,
+    222,
+    114.0
+   ],
+   "material": "motor"
+  },
+  {
+   "id": "ai.n20.mount",
+   "module": "ai",
+   "name": "ฉากยึด N20 (อะคริลิกตัด)",
+   "shape": "box",
+   "min": [
+    -50.0,
+    205,
+    98.0
+   ],
+   "max": [
+    0.0,
+    227,
+    102.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.f.bar",
+   "module": "scale",
+   "name": "คานส่งไข่ แผ่นหน้า",
+   "shape": "box",
+   "min": [
+    41.5,
+    337.5,
+    67.9
+   ],
+   "max": [
+    516.5,
+    340.5,
+    93.1
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.f.tooth.1",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหน้า ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     41.5,
+     93.1
+    ],
+    [
+     41.5,
+     101.1
+    ],
+    [
+     57.5,
+     101.1
+    ],
+    [
+     81.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    337.5,
+    340.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.f.tooth.2",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหน้า ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     81.5,
+     93.1
+    ],
+    [
+     105.5,
+     101.1
+    ],
+    [
+     136.5,
+     101.1
+    ],
+    [
+     160.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    337.5,
+    340.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.f.tooth.3",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหน้า ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     160.5,
+     93.1
+    ],
+    [
+     184.5,
+     101.1
+    ],
+    [
+     215.5,
+     101.1
+    ],
+    [
+     239.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    337.5,
+    340.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.f.tooth.4",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหน้า ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     239.5,
+     93.1
+    ],
+    [
+     263.5,
+     101.1
+    ],
+    [
+     294.5,
+     101.1
+    ],
+    [
+     318.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    337.5,
+    340.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.f.tooth.5",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหน้า ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     318.5,
+     93.1
+    ],
+    [
+     342.5,
+     101.1
+    ],
+    [
+     373.5,
+     101.1
+    ],
+    [
+     397.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    337.5,
+    340.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.f.tooth.6",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหน้า ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     397.5,
+     93.1
+    ],
+    [
+     421.5,
+     101.1
+    ],
+    [
+     452.5,
+     101.1
+    ],
+    [
+     476.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    337.5,
+    340.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.f.tooth.7",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหน้า ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     476.5,
+     93.1
+    ],
+    [
+     500.5,
+     101.1
+    ],
+    [
+     516.5,
+     101.1
+    ],
+    [
+     516.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    337.5,
+    340.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.b.bar",
+   "module": "scale",
+   "name": "คานส่งไข่ แผ่นหลัง",
+   "shape": "box",
+   "min": [
+    41.5,
+    355.5,
+    67.9
+   ],
+   "max": [
+    516.5,
+    358.5,
+    93.1
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.b.tooth.1",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหลัง ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     41.5,
+     93.1
+    ],
+    [
+     41.5,
+     101.1
+    ],
+    [
+     57.5,
+     101.1
+    ],
+    [
+     81.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    355.5,
+    358.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.b.tooth.2",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหลัง ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     81.5,
+     93.1
+    ],
+    [
+     105.5,
+     101.1
+    ],
+    [
+     136.5,
+     101.1
+    ],
+    [
+     160.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    355.5,
+    358.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.b.tooth.3",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหลัง ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     160.5,
+     93.1
+    ],
+    [
+     184.5,
+     101.1
+    ],
+    [
+     215.5,
+     101.1
+    ],
+    [
+     239.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    355.5,
+    358.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.b.tooth.4",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหลัง ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     239.5,
+     93.1
+    ],
+    [
+     263.5,
+     101.1
+    ],
+    [
+     294.5,
+     101.1
+    ],
+    [
+     318.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    355.5,
+    358.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.b.tooth.5",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหลัง ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     318.5,
+     93.1
+    ],
+    [
+     342.5,
+     101.1
+    ],
+    [
+     373.5,
+     101.1
+    ],
+    [
+     397.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    355.5,
+    358.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.b.tooth.6",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหลัง ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     397.5,
+     93.1
+    ],
+    [
+     421.5,
+     101.1
+    ],
+    [
+     452.5,
+     101.1
+    ],
+    [
+     476.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    355.5,
+    358.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.b.tooth.7",
+   "module": "scale",
+   "name": "ฟันคานแผ่นหลัง ระหว่างร่อง V",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     476.5,
+     93.1
+    ],
+    [
+     500.5,
+     101.1
+    ],
+    [
+     516.5,
+     101.1
+    ],
+    [
+     516.5,
+     93.1
+    ]
+   ],
+   "extrude": [
+    355.5,
+    358.5
+   ],
+   "material": "beam"
+  },
+  {
+   "id": "beam.tie",
+   "module": "scale",
+   "name": "ฐานคานคู่: อะลูมิเนียมตัวยู 15×15 หนา 2 (คว่ำปากลง) แผ่นบน",
+   "shape": "box",
+   "min": [
+    41.5,
+    340.5,
+    80.9
+   ],
+   "max": [
+    516.5,
+    355.5,
+    82.9
+   ],
+   "material": "metal",
+   "note": "ตัวยู 15×15 หนา 2 ร่องใน 11 มม. ยาว 47.5 ซม. (ซื้อ 50 ตัดออก 2.5) ; หัวน็อต M3 + แหวนอยู่ในร่อง ขันจากใต้คาน"
+  },
+  {
+   "id": "beam.tie.f",
+   "module": "scale",
+   "name": "ฐานคานคู่: ผนังตัวยูหน้า (แผ่นคานแนบผนังนี้)",
+   "shape": "box",
+   "min": [
+    41.5,
+    340.5,
+    67.9
+   ],
+   "max": [
+    516.5,
+    342.5,
+    80.9
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "beam.tie.b",
+   "module": "scale",
+   "name": "ฐานคานคู่: ผนังตัวยูหลัง (แผ่นคานแนบผนังนี้)",
+   "shape": "box",
+   "min": [
+    41.5,
+    353.5,
+    67.9
+   ],
+   "max": [
+    516.5,
+    355.5,
+    80.9
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "beam.arm.1.v",
+   "module": "scale",
+   "name": "ขาคาน 1 ช่วงตั้ง",
+   "shape": "box",
+   "min": [
+    99.5,
+    345.0,
+    52.1
+   ],
+   "max": [
+    105.5,
+    351.0,
+    59.9
+   ],
+   "material": "acrylic_cut",
+   "note": "ขาคานรูปตัว L ตัดจากอะคริลิก 6 มม. ชิ้นเดียว"
+  },
+  {
+   "id": "beam.arm.1.head",
+   "module": "scale",
+   "name": "หัวขาคาน 1 กว้าง 15 รับใต้ตัวยู (ร่อง T ขังหัวน็อต M3)",
+   "shape": "box",
+   "min": [
+    99.5,
+    340.5,
+    59.9
+   ],
+   "max": [
+    105.5,
+    355.5,
+    67.9
+   ],
+   "material": "acrylic_cut",
+   "note": "ข้อต่อร่อง T: สกรูหัวกลมแบน M3×20 จากบนแผ่นบนตัวยู (ระหว่างแผ่นคาน) ลงไปขันหัวน็อต M3 ที่ขังในร่องของหัวแขน"
+  },
+  {
+   "id": "beam.arm.1.h",
+   "module": "scale",
+   "name": "ขาคาน 1 ช่วงนอน (ลอดใต้ขารับแท่นพักไข่หลังและร่องผนังตู้)",
+   "shape": "box",
+   "min": [
+    99.5,
+    345.0,
+    52.1
+   ],
+   "max": [
+    105.5,
+    416.1,
+    60.1
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.arm.2.v",
+   "module": "scale",
+   "name": "ขาคาน 2 ช่วงตั้ง",
+   "shape": "box",
+   "min": [
+    269.5,
+    345.0,
+    52.1
+   ],
+   "max": [
+    275.5,
+    351.0,
+    59.9
+   ],
+   "material": "acrylic_cut",
+   "note": "ขาคานรูปตัว L ตัดจากอะคริลิก 6 มม. ชิ้นเดียว"
+  },
+  {
+   "id": "beam.arm.2.head",
+   "module": "scale",
+   "name": "หัวขาคาน 2 กว้าง 15 รับใต้ตัวยู (ร่อง T ขังหัวน็อต M3)",
+   "shape": "box",
+   "min": [
+    269.5,
+    340.5,
+    59.9
+   ],
+   "max": [
+    275.5,
+    355.5,
+    67.9
+   ],
+   "material": "acrylic_cut",
+   "note": "ข้อต่อร่อง T: สกรูหัวกลมแบน M3×20 จากบนแผ่นบนตัวยู (ระหว่างแผ่นคาน) ลงไปขันหัวน็อต M3 ที่ขังในร่องของหัวแขน"
+  },
+  {
+   "id": "beam.arm.2.h",
+   "module": "scale",
+   "name": "ขาคาน 2 ช่วงนอน (ลอดใต้ขารับแท่นพักไข่หลังและร่องผนังตู้)",
+   "shape": "box",
+   "min": [
+    269.5,
+    345.0,
+    52.1
+   ],
+   "max": [
+    275.5,
+    416.1,
+    60.1
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.frame.top",
+   "module": "scale",
+   "name": "โครงรับคาน (อะคริลิก 4 มม. ตัดเป็นโครงชิ้นเดียว): แถบบน รับจุดหมุนบนของแขนโยกคาน 2 อัน",
+   "shape": "box",
+   "min": [
+    93.0,
+    412.1,
+    112.0
+   ],
+   "max": [
+    209.0,
+    416.1,
+    128.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.frame.bottom",
+   "module": "scale",
+   "name": "โครงรับคาน (อะคริลิก 4 มม. ตัดเป็นโครงชิ้นเดียว): แถบล่าง รับขาคาน 2 ข้าง",
+   "shape": "box",
+   "min": [
+    93.0,
+    412.1,
+    50.1
+   ],
+   "max": [
+    280.5,
+    416.1,
+    62.1
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.frame.post1",
+   "module": "scale",
+   "name": "โครงรับคาน (อะคริลิก 4 มม. ตัดเป็นโครงชิ้นเดียว): เสาซ้าย",
+   "shape": "box",
+   "min": [
+    93.0,
+    412.1,
+    62.1
+   ],
+   "max": [
+    109.0,
+    416.1,
+    112.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.frame.post2",
+   "module": "scale",
+   "name": "โครงรับคาน (อะคริลิก 4 มม. ตัดเป็นโครงชิ้นเดียว): เสาขวา",
+   "shape": "box",
+   "min": [
+    193.0,
+    412.1,
+    62.1
+   ],
+   "max": [
+    209.0,
+    416.1,
+    112.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.frame.brace",
+   "module": "scale",
+   "name": "โครงรับคาน (อะคริลิก 4 มม. ตัดเป็นโครงชิ้นเดียว): ค้ำทแยง (กันโครงบิด)",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     278.5,
+     62.1
+    ],
+    [
+     264.5,
+     62.1
+    ],
+    [
+     209.0,
+     100.0
+    ],
+    [
+     209.0,
+     112.0
+    ]
+   ],
+   "extrude": [
+    412.1,
+    416.1
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.hw.top1.head",
+   "module": "scale",
+   "name": "top1 head",
+   "shape": "cylinder",
+   "center": [
+    101.0,
+    411.0,
+    120.0
+   ],
+   "radius": 3.8,
+   "length": 2.1999999999999886,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.top1.spacer",
+   "module": "scale",
+   "name": "top1 spacer",
+   "shape": "cylinder",
+   "center": [
+    101.0,
+    416.6,
+    120.0
+   ],
+   "radius": 3.0,
+   "length": 1.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.top1.washer",
+   "module": "scale",
+   "name": "top1 washer",
+   "shape": "cylinder",
+   "center": [
+    101.0,
+    421.3,
+    120.0
+   ],
+   "radius": 3.0,
+   "length": 0.5,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.top1.nut",
+   "module": "scale",
+   "name": "top1 nut",
+   "shape": "cylinder",
+   "center": [
+    101.0,
+    424.1,
+    120.0
+   ],
+   "radius": 4.0,
+   "length": 5.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.top2.head",
+   "module": "scale",
+   "name": "top2 head",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    411.0,
+    120.0
+   ],
+   "radius": 3.8,
+   "length": 2.1999999999999886,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.top2.spacer",
+   "module": "scale",
+   "name": "top2 spacer",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    416.6,
+    120.0
+   ],
+   "radius": 3.0,
+   "length": 1.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.top2.washer",
+   "module": "scale",
+   "name": "top2 washer",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    421.3,
+    120.0
+   ],
+   "radius": 3.0,
+   "length": 0.5,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.top2.nut",
+   "module": "scale",
+   "name": "top2 nut",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    424.1,
+    120.0
+   ],
+   "radius": 4.0,
+   "length": 5.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.platform",
+   "module": "scale",
+   "name": "แท่นยก (อะคริลิก 5 มม. ชิ้นเดียว มีรูแขน servo เลื่อน): ฝั่งขวาของรู",
+   "shape": "box",
+   "min": [
+    111.5,
+    422.1,
+    5.5
+   ],
+   "max": [
+    283.0,
+    427.1,
+    37.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.platform.l",
+   "module": "scale",
+   "name": "แท่นยก (อะคริลิก 5 มม. ชิ้นเดียว มีรูแขน servo เลื่อน): ฝั่งซ้ายของรู",
+   "shape": "box",
+   "min": [
+    45.0,
+    422.1,
+    5.5
+   ],
+   "max": [
+    90.5,
+    427.1,
+    37.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.platform.lo",
+   "module": "scale",
+   "name": "แท่นยก (อะคริลิก 5 มม. ชิ้นเดียว มีรูแขน servo เลื่อน): ใต้รู",
+   "shape": "box",
+   "min": [
+    90.5,
+    422.1,
+    5.5
+   ],
+   "max": [
+    111.5,
+    427.1,
+    9.5
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.platform.hi",
+   "module": "scale",
+   "name": "แท่นยก (อะคริลิก 5 มม. ชิ้นเดียว มีรูแขน servo เลื่อน): เหนือรู",
+   "shape": "box",
+   "min": [
+    90.5,
+    422.1,
+    30.5
+   ],
+   "max": [
+    111.5,
+    427.1,
+    37.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.servo.shift",
+   "module": "scale",
+   "name": "เซอร์โวเลื่อนคาน DS3218 (ยึดหลังแท่นยก ; แกน = จุดหมุนล่างแขนโยกคาน 1 ขับตรง)",
+   "shape": "box",
+   "min": [
+    70.3,
+    428.1,
+    10.2
+   ],
+   "max": [
+    111.0,
+    464.9,
+    29.9
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "beam.servo.shift.tabs",
+   "module": "scale",
+   "name": "หูยึดสกรู servo เลื่อน (ยึดหลังแท่นยก)",
+   "shape": "box",
+   "min": [
+    63.7,
+    437.6,
+    10.2
+   ],
+   "max": [
+    117.6,
+    440.1,
+    29.9
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "beam.servo.shift.boss",
+   "module": "scale",
+   "name": "บ่าแกนเฟือง servo เลื่อน (อยู่ในรูแท่นยก)",
+   "shape": "cylinder",
+   "center": [
+    101.0,
+    426.3,
+    20.0
+   ],
+   "radius": 5.0,
+   "length": 3.5,
+   "axis": "y",
+   "material": "servo_horn"
+  },
+  {
+   "id": "beam.servo.lift",
+   "module": "scale",
+   "name": "เซอร์โวยกคาน DS3218 (ยึดพื้นตู้หน้าแขนยกแท่น A ; แกน = จุดหมุนฐานแขนยกแท่น A ขับตรง)",
+   "shape": "box",
+   "min": [
+    3.0,
+    386.9,
+    22.0
+   ],
+   "max": [
+    22.7,
+    423.8,
+    62.7
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "beam.servo.lift.tabs",
+   "module": "scale",
+   "name": "หูยึดสกรู servo ยก",
+   "shape": "box",
+   "min": [
+    3.0,
+    411.8,
+    15.4
+   ],
+   "max": [
+    22.7,
+    414.2,
+    69.3
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "beam.servo.lift.mount",
+   "module": "scale",
+   "name": "ขายึด servo ยกกับพื้นตู้ (อะคริลิก)",
+   "shape": "box",
+   "min": [
+    3.0,
+    393.8,
+    5
+   ],
+   "max": [
+    22.7,
+    411.8,
+    15.4
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.servo.lift.boss",
+   "module": "scale",
+   "name": "บ่าแกนเฟือง servo ยก",
+   "shape": "cylinder",
+   "center": [
+    12.8,
+    425.8,
+    32.0
+   ],
+   "radius": 3.0,
+   "length": 4.0,
+   "axis": "y",
+   "material": "servo_horn"
+  },
+  {
+   "id": "beam.hw.bot2.head",
+   "module": "scale",
+   "name": "bot2 head",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    415.5,
+    20.0
+   ],
+   "radius": 3.8,
+   "length": 2.1999999999999886,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.bot2.washer",
+   "module": "scale",
+   "name": "bot2 washer",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    416.8,
+    20.0
+   ],
+   "radius": 3.0,
+   "length": 0.5,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.bot2.spacer",
+   "module": "scale",
+   "name": "bot2 spacer",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    421.6,
+    20.0
+   ],
+   "radius": 3.0,
+   "length": 1.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.bot2.washer8",
+   "module": "scale",
+   "name": "bot2 washer8",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    427.5,
+    20.0
+   ],
+   "radius": 4.0,
+   "length": 0.8000000000000114,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.bot2.nut",
+   "module": "scale",
+   "name": "bot2 nut",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    430.4,
+    20.0
+   ],
+   "radius": 4.0,
+   "length": 5.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lpa.head",
+   "module": "scale",
+   "name": "lpa head",
+   "shape": "cylinder",
+   "center": [
+    51.0,
+    421.0,
+    20.0
+   ],
+   "radius": 3.8,
+   "length": 2.1999999999999886,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lpa.spacer",
+   "module": "scale",
+   "name": "lpa spacer",
+   "shape": "cylinder",
+   "center": [
+    51.0,
+    428.9,
+    20.0
+   ],
+   "radius": 3.0,
+   "length": 3.6999999999999886,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lpa.washer",
+   "module": "scale",
+   "name": "lpa washer",
+   "shape": "cylinder",
+   "center": [
+    51.0,
+    435.0,
+    20.0
+   ],
+   "radius": 3.0,
+   "length": 0.5,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lpa.nut",
+   "module": "scale",
+   "name": "lpa nut",
+   "shape": "cylinder",
+   "center": [
+    51.0,
+    437.8,
+    20.0
+   ],
+   "radius": 4.0,
+   "length": 5.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lpb.head",
+   "module": "scale",
+   "name": "lpb head",
+   "shape": "cylinder",
+   "center": [
+    275.0,
+    421.0,
+    20.0
+   ],
+   "radius": 3.8,
+   "length": 2.1999999999999886,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lpb.spacer",
+   "module": "scale",
+   "name": "lpb spacer",
+   "shape": "cylinder",
+   "center": [
+    275.0,
+    428.9,
+    20.0
+   ],
+   "radius": 3.0,
+   "length": 3.6999999999999886,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lpb.washer",
+   "module": "scale",
+   "name": "lpb washer",
+   "shape": "cylinder",
+   "center": [
+    275.0,
+    435.0,
+    20.0
+   ],
+   "radius": 3.0,
+   "length": 0.5,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lpb.nut",
+   "module": "scale",
+   "name": "lpb nut",
+   "shape": "cylinder",
+   "center": [
+    275.0,
+    437.8,
+    20.0
+   ],
+   "radius": 4.0,
+   "length": 5.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.link.a",
+   "module": "scale",
+   "name": "แขนยกแท่น A (อะคริลิก 4 มม.) ท่าอ้างอิงแนวนอน",
+   "shape": "box",
+   "min": [
+    5.8,
+    430.8,
+    25.0
+   ],
+   "max": [
+    59.8,
+    434.8,
+    39.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.hw.lpa.bearing",
+   "module": "scale",
+   "name": "lpa ลูกปืน 604ZZ",
+   "shape": "cylinder",
+   "center": [
+    52.8,
+    432.8,
+    32.0
+   ],
+   "radius": 6.0,
+   "length": 4.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.horn.lift",
+   "module": "scale",
+   "name": "แขน servo ยก (ยึดแขนยกแท่น A)",
+   "shape": "box",
+   "min": [
+    8.8,
+    427.8,
+    29.0
+   ],
+   "max": [
+    26.8,
+    430.2,
+    35.0
+   ],
+   "material": "servo_horn"
+  },
+  {
+   "id": "beam.link.b",
+   "module": "scale",
+   "name": "แขนยกแท่น B (อะคริลิก 4 มม.) ท่าอ้างอิงแนวนอน",
+   "shape": "box",
+   "min": [
+    229.8,
+    430.8,
+    25.0
+   ],
+   "max": [
+    283.8,
+    434.8,
+    39.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.hw.lpb.bearing",
+   "module": "scale",
+   "name": "lpb ลูกปืน 604ZZ",
+   "shape": "cylinder",
+   "center": [
+    276.8,
+    432.8,
+    32.0
+   ],
+   "radius": 6.0,
+   "length": 4.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lfb.bearing",
+   "module": "scale",
+   "name": "lfb ลูกปืน 604ZZ (อยู่ที่จุดหมุนพอดี จึงวาดเป็นชิ้นอยู่กับที่)",
+   "shape": "cylinder",
+   "center": [
+    236.8,
+    432.8,
+    32.0
+   ],
+   "radius": 6.0,
+   "length": 4.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.link.b.base",
+   "module": "scale",
+   "name": "ฐานจุดหมุนแขนยกแท่น B (ยึดพื้นตู้)",
+   "shape": "box",
+   "min": [
+    228.8,
+    435.8,
+    5
+   ],
+   "max": [
+    244.8,
+    440.8,
+    40.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.hw.lfb.head",
+   "module": "scale",
+   "name": "lfb head",
+   "shape": "cylinder",
+   "center": [
+    236.8,
+    429.1,
+    32.0
+   ],
+   "radius": 3.8,
+   "length": 2.1999999999999886,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lfb.washer",
+   "module": "scale",
+   "name": "lfb washer",
+   "shape": "cylinder",
+   "center": [
+    236.8,
+    430.5,
+    32.0
+   ],
+   "radius": 3.0,
+   "length": 0.5,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lfb.spacer",
+   "module": "scale",
+   "name": "lfb spacer",
+   "shape": "cylinder",
+   "center": [
+    236.8,
+    435.2,
+    32.0
+   ],
+   "radius": 3.0,
+   "length": 1.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lfb.washer8",
+   "module": "scale",
+   "name": "lfb washer8",
+   "shape": "cylinder",
+   "center": [
+    236.8,
+    441.1,
+    32.0
+   ],
+   "radius": 4.0,
+   "length": 0.8000000000000114,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.lfb.nut",
+   "module": "scale",
+   "name": "lfb nut",
+   "shape": "cylinder",
+   "center": [
+    236.8,
+    444.1,
+    32.0
+   ],
+   "radius": 4.0,
+   "length": 5.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.rocker.1",
+   "module": "scale",
+   "name": "แขนโยกคาน 1 (อะคริลิก 4 มม.) ยาว 100 ระหว่างจุดหมุน",
+   "shape": "box",
+   "min": [
+    94.0,
+    417.1,
+    13.0
+   ],
+   "max": [
+    108.0,
+    421.1,
+    127.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.hw.top1.bearing",
+   "module": "scale",
+   "name": "top1 ลูกปืน 604ZZ",
+   "shape": "cylinder",
+   "center": [
+    101.0,
+    419.1,
+    120.0
+   ],
+   "radius": 6.0,
+   "length": 4.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.horn.shift",
+   "module": "scale",
+   "name": "แขน servo เลื่อน (ยึดแขนโยกคาน 1 ; อยู่ในรูแท่นยก)",
+   "shape": "box",
+   "min": [
+    98.0,
+    422.1,
+    16.0
+   ],
+   "max": [
+    104.0,
+    424.6,
+    29.0
+   ],
+   "material": "servo_horn"
+  },
+  {
+   "id": "beam.rocker.2",
+   "module": "scale",
+   "name": "แขนโยกคาน 2 (อะคริลิก 4 มม.) ยาว 100 ระหว่างจุดหมุน",
+   "shape": "box",
+   "min": [
+    194.0,
+    417.1,
+    13.0
+   ],
+   "max": [
+    208.0,
+    421.1,
+    127.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "beam.hw.top2.bearing",
+   "module": "scale",
+   "name": "top2 ลูกปืน 604ZZ",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    419.1,
+    120.0
+   ],
+   "radius": 6.0,
+   "length": 4.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "beam.hw.bot2.bearing",
+   "module": "scale",
+   "name": "bot2 ลูกปืน 604ZZ",
+   "shape": "cylinder",
+   "center": [
+    201.0,
+    419.1,
+    20.0
+   ],
+   "radius": 6.0,
+   "length": 4.0,
+   "axis": "y",
+   "material": "metal"
+  },
+  {
+   "id": "st1.pad.front",
+   "module": "scale",
+   "name": "สถานี 1 (รับไข่จากตู้ AI เลนซ้าย) แท่นพักไข่หน้า (สันแคบ)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     330.5,
+     98.0
+    ],
+    [
+     333.0,
+     98.0
+    ],
+    [
+     333.0,
+     109.1
+    ],
+    [
+     330.5,
+     111.6
+    ]
+   ],
+   "extrude": [
+    17.0,
+    67.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st1.post.front",
+   "module": "scale",
+   "name": "เสาแท่นพักไข่หน้า",
+   "shape": "box",
+   "min": [
+    38.0,
+    331.5,
+    5
+   ],
+   "max": [
+    46.0,
+    334.0,
+    98.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "st1.pad.back",
+   "module": "scale",
+   "name": "สถานี 1 (รับไข่จากตู้ AI เลนซ้าย) แท่นพักไข่หลัง",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    17.0,
+    67.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st1.bracket",
+   "module": "scale",
+   "name": "ขารับแท่นพักไข่หลัง ยื่นจากผนังหน้าตู้หลัง",
+   "shape": "box",
+   "min": [
+    38.0,
+    364.0,
+    90.0
+   ],
+   "max": [
+    46.0,
+    376.5,
+    98.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "st1.lip",
+   "module": "scale",
+   "name": "ขอบกั้นหลังแท่นพักไข่รับไข่จาก AI (บุ EVA)",
+   "shape": "box",
+   "min": [
+    12.0,
+    373.0,
+    98.0
+   ],
+   "max": [
+    72.0,
+    376.0,
+    132.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st2.pad.front",
+   "module": "scale",
+   "name": "สถานี 2 (รับไข่จากตู้ AI เลนขวา) แท่นพักไข่หน้า (สันแคบ)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     330.5,
+     98.0
+    ],
+    [
+     333.0,
+     98.0
+    ],
+    [
+     333.0,
+     109.1
+    ],
+    [
+     330.5,
+     111.6
+    ]
+   ],
+   "extrude": [
+    96.0,
+    146.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st2.post.front",
+   "module": "scale",
+   "name": "เสาแท่นพักไข่หน้า",
+   "shape": "box",
+   "min": [
+    117.0,
+    331.5,
+    5
+   ],
+   "max": [
+    125.0,
+    334.0,
+    98.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "st2.pad.back",
+   "module": "scale",
+   "name": "สถานี 2 (รับไข่จากตู้ AI เลนขวา) แท่นพักไข่หลัง",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    96.0,
+    146.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st2.bracket",
+   "module": "scale",
+   "name": "ขารับแท่นพักไข่หลัง ยื่นจากผนังหน้าตู้หลัง",
+   "shape": "box",
+   "min": [
+    117.0,
+    364.0,
+    90.0
+   ],
+   "max": [
+    125.0,
+    376.5,
+    98.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "st2.lip",
+   "module": "scale",
+   "name": "ขอบกั้นหลังแท่นพักไข่รับไข่จาก AI (บุ EVA)",
+   "shape": "box",
+   "min": [
+    91.0,
+    373.0,
+    98.0
+   ],
+   "max": [
+    151.0,
+    376.0,
+    132.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st3.flipper",
+   "module": "scale",
+   "name": "แขนปัดไข่เสีย (ดันส่วนล่างด้านหลังของไข่)",
+   "shape": "box",
+   "min": [
+    196.0,
+    355.0,
+    129.5
+   ],
+   "max": [
+    204.0,
+    385.0,
+    134.5
+   ],
+   "material": "acrylic_cut",
+   "note": "อะคริลิก 5 มม. ตัดเลเซอร์ ขันติดแขน servo"
+  },
+  {
+   "id": "st3.flipper.hub",
+   "module": "scale",
+   "name": "แขน servo ที่แถมมา (ยึดแขนปัดไข่)",
+   "shape": "cylinder",
+   "center": [
+    200.0,
+    385.0,
+    132.0
+   ],
+   "radius": 4.0,
+   "length": 8.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "st3.flipper.servo",
+   "module": "scale",
+   "name": "เซอร์โวแขนปัดไข่เสีย MG90S (ยึดกับโครงหลังแถวสถานี)",
+   "shape": "box",
+   "min": [
+    172.3,
+    379.0,
+    125.9
+   ],
+   "max": [
+    195.0,
+    401.8,
+    138.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "st3.flipper.servo.tabs",
+   "module": "scale",
+   "name": "หูยึดสกรู servo (2 ข้าง)",
+   "shape": "box",
+   "min": [
+    188.5,
+    374.1,
+    125.9
+   ],
+   "max": [
+    191.0,
+    406.7,
+    138.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "st3.flipper.servo.boss",
+   "module": "scale",
+   "name": "บ่าแกนเฟือง servo (แกนหมุน)",
+   "shape": "cylinder",
+   "center": [
+    195.5,
+    385.0,
+    132.0
+   ],
+   "radius": 2.4,
+   "length": 1.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "st3.pad.front",
+   "module": "scale",
+   "name": "สถานี 3 (ปัดไข่เสีย) แท่นพักไข่หน้า (สันแคบ)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     330.5,
+     98.0
+    ],
+    [
+     333.0,
+     98.0
+    ],
+    [
+     333.0,
+     109.1
+    ],
+    [
+     330.5,
+     111.6
+    ]
+   ],
+   "extrude": [
+    175.0,
+    225.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st3.post.front",
+   "module": "scale",
+   "name": "เสาแท่นพักไข่หน้า",
+   "shape": "box",
+   "min": [
+    196.0,
+    331.5,
+    5
+   ],
+   "max": [
+    204.0,
+    334.0,
+    98.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "st3.pad.back.l",
+   "module": "scale",
+   "name": "สถานี 3 (ปัดไข่เสีย) แท่นพักไข่หลัง (ซีกซ้าย เว้นร่องให้แขนปัดไข่)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    175.0,
+    194.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st3.pad.back.r",
+   "module": "scale",
+   "name": "สถานี 3 (ปัดไข่เสีย) แท่นพักไข่หลัง (ซีกขวา เว้นร่องให้แขนปัดไข่)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    206.0,
+    225.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st3.bracket.l",
+   "module": "scale",
+   "name": "ขารับแท่นพักไข่หลัง ยื่นจากผนังหน้าตู้หลัง (คร่อมร่องแขนปัดไข่)",
+   "shape": "box",
+   "min": [
+    186.0,
+    364.0,
+    90.0
+   ],
+   "max": [
+    191.0,
+    376.5,
+    98.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "st3.bracket.r",
+   "module": "scale",
+   "name": "ขารับแท่นพักไข่หลัง ยื่นจากผนังหน้าตู้หลัง (คร่อมร่องแขนปัดไข่)",
+   "shape": "box",
+   "min": [
+    209.0,
+    364.0,
+    90.0
+   ],
+   "max": [
+    214.0,
+    376.5,
+    98.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "st4.pad.front",
+   "module": "scale",
+   "name": "สถานี 4 (ว่าง) แท่นพักไข่หน้า (สันแคบ)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     330.5,
+     98.0
+    ],
+    [
+     333.0,
+     98.0
+    ],
+    [
+     333.0,
+     109.1
+    ],
+    [
+     330.5,
+     111.6
+    ]
+   ],
+   "extrude": [
+    254.0,
+    304.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st4.post.front",
+   "module": "scale",
+   "name": "เสาแท่นพักไข่หน้า",
+   "shape": "box",
+   "min": [
+    275.0,
+    331.5,
+    5
+   ],
+   "max": [
+    283.0,
+    334.0,
+    98.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "st4.pad.back",
+   "module": "scale",
+   "name": "สถานี 4 (ว่าง) แท่นพักไข่หลัง",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    254.0,
+    304.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st4.bracket",
+   "module": "scale",
+   "name": "ขารับแท่นพักไข่หลัง ยื่นจากผนังหน้าตู้หลัง",
+   "shape": "box",
+   "min": [
+    275.0,
+    364.0,
+    90.0
+   ],
+   "max": [
+    283.0,
+    376.5,
+    98.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "st5.flipper",
+   "module": "scale",
+   "name": "แขนปัดไข่ A (ดันส่วนล่างด้านหลังของไข่)",
+   "shape": "box",
+   "min": [
+    354.0,
+    355.0,
+    129.5
+   ],
+   "max": [
+    362.0,
+    385.0,
+    134.5
+   ],
+   "material": "acrylic_cut",
+   "note": "อะคริลิก 5 มม. ตัดเลเซอร์ ขันติดแขน servo"
+  },
+  {
+   "id": "st5.flipper.hub",
+   "module": "scale",
+   "name": "แขน servo ที่แถมมา (ยึดแขนปัดไข่)",
+   "shape": "cylinder",
+   "center": [
+    358.0,
+    385.0,
+    132.0
+   ],
+   "radius": 4.0,
+   "length": 8.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "st5.flipper.servo",
+   "module": "scale",
+   "name": "เซอร์โวแขนปัดไข่ A MG90S (ยึดกับโครงหลังแถวสถานี)",
+   "shape": "box",
+   "min": [
+    330.3,
+    379.0,
+    125.9
+   ],
+   "max": [
+    353.0,
+    401.8,
+    138.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "st5.flipper.servo.tabs",
+   "module": "scale",
+   "name": "หูยึดสกรู servo (2 ข้าง)",
+   "shape": "box",
+   "min": [
+    346.5,
+    374.1,
+    125.9
+   ],
+   "max": [
+    349.0,
+    406.7,
+    138.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "st5.flipper.servo.boss",
+   "module": "scale",
+   "name": "บ่าแกนเฟือง servo (แกนหมุน)",
+   "shape": "cylinder",
+   "center": [
+    353.5,
+    385.0,
+    132.0
+   ],
+   "radius": 2.4,
+   "length": 1.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "st6.pad.front",
+   "module": "scale",
+   "name": "สถานี 6 (ว่าง) แท่นพักไข่หน้า (สันแคบ)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     330.5,
+     98.0
+    ],
+    [
+     333.0,
+     98.0
+    ],
+    [
+     333.0,
+     109.1
+    ],
+    [
+     330.5,
+     111.6
+    ]
+   ],
+   "extrude": [
+    412.0,
+    462.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st6.post.front",
+   "module": "scale",
+   "name": "เสาแท่นพักไข่หน้า",
+   "shape": "box",
+   "min": [
+    433.0,
+    331.5,
+    5
+   ],
+   "max": [
+    441.0,
+    334.0,
+    98.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "st6.pad.back",
+   "module": "scale",
+   "name": "สถานี 6 (ว่าง) แท่นพักไข่หลัง",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    412.0,
+    462.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st6.bracket",
+   "module": "scale",
+   "name": "ขารับแท่นพักไข่หลัง ยื่นจากผนังหน้าตู้หลัง",
+   "shape": "box",
+   "min": [
+    433.0,
+    364.0,
+    90.0
+   ],
+   "max": [
+    441.0,
+    376.5,
+    98.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "st7.flipper",
+   "module": "scale",
+   "name": "แขนปัดไข่ B (ดันส่วนล่างด้านหลังของไข่)",
+   "shape": "box",
+   "min": [
+    512.0,
+    355.0,
+    129.5
+   ],
+   "max": [
+    520.0,
+    385.0,
+    134.5
+   ],
+   "material": "acrylic_cut",
+   "note": "อะคริลิก 5 มม. ตัดเลเซอร์ ขันติดแขน servo"
+  },
+  {
+   "id": "st7.flipper.hub",
+   "module": "scale",
+   "name": "แขน servo ที่แถมมา (ยึดแขนปัดไข่)",
+   "shape": "cylinder",
+   "center": [
+    516.0,
+    385.0,
+    132.0
+   ],
+   "radius": 4.0,
+   "length": 8.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "st7.flipper.servo",
+   "module": "scale",
+   "name": "เซอร์โวแขนปัดไข่ B MG90S (ยึดกับโครงหลังแถวสถานี)",
+   "shape": "box",
+   "min": [
+    488.3,
+    379.0,
+    125.9
+   ],
+   "max": [
+    511.0,
+    401.8,
+    138.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "st7.flipper.servo.tabs",
+   "module": "scale",
+   "name": "หูยึดสกรู servo (2 ข้าง)",
+   "shape": "box",
+   "min": [
+    504.5,
+    374.1,
+    125.9
+   ],
+   "max": [
+    507.0,
+    406.7,
+    138.1
+   ],
+   "material": "servo"
+  },
+  {
+   "id": "st7.flipper.servo.boss",
+   "module": "scale",
+   "name": "บ่าแกนเฟือง servo (แกนหมุน)",
+   "shape": "cylinder",
+   "center": [
+    511.5,
+    385.0,
+    132.0
+   ],
+   "radius": 2.4,
+   "length": 1.0,
+   "axis": "x",
+   "material": "servo_horn"
+  },
+  {
+   "id": "st7.pad.front",
+   "module": "scale",
+   "name": "สถานี 7 (ปัดไข่ B) แท่นพักไข่หน้า (สันแคบ)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     330.5,
+     98.0
+    ],
+    [
+     333.0,
+     98.0
+    ],
+    [
+     333.0,
+     109.1
+    ],
+    [
+     330.5,
+     111.6
+    ]
+   ],
+   "extrude": [
+    491.0,
+    541.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st7.post.front",
+   "module": "scale",
+   "name": "เสาแท่นพักไข่หน้า",
+   "shape": "box",
+   "min": [
+    512.0,
+    331.5,
+    5
+   ],
+   "max": [
+    520.0,
+    334.0,
+    98.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "st7.pad.back.l",
+   "module": "scale",
+   "name": "สถานี 7 (ปัดไข่ B) แท่นพักไข่หลัง (ซีกซ้าย เว้นร่องให้แขนปัดไข่)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    491.0,
+    510.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st7.pad.back.r",
+   "module": "scale",
+   "name": "สถานี 7 (ปัดไข่ B) แท่นพักไข่หลัง (ซีกขวา เว้นร่องให้แขนปัดไข่)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    522.0,
+    541.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st7.bracket.l",
+   "module": "scale",
+   "name": "ขารับแท่นพักไข่หลัง ยื่นจากผนังหน้าตู้หลัง (คร่อมร่องแขนปัดไข่)",
+   "shape": "box",
+   "min": [
+    502.0,
+    364.0,
+    90.0
+   ],
+   "max": [
+    507.0,
+    376.5,
+    98.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "st7.bracket.r",
+   "module": "scale",
+   "name": "ขารับแท่นพักไข่หลัง ยื่นจากผนังหน้าตู้หลัง (คร่อมร่องแขนปัดไข่)",
+   "shape": "box",
+   "min": [
+    525.0,
+    364.0,
+    90.0
+   ],
+   "max": [
+    530.0,
+    376.5,
+    98.0
+   ],
+   "material": "acrylic_cut"
+  },
+  {
+   "id": "st5.pad.front",
+   "module": "scale",
+   "name": "สถานี 5 (ชั่ง) แท่นพักไข่หน้า (บน load cell)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     330.5,
+     98.0
+    ],
+    [
+     333.0,
+     98.0
+    ],
+    [
+     333.0,
+     109.1
+    ],
+    [
+     330.5,
+     111.6
+    ]
+   ],
+   "extrude": [
+    333.0,
+    383.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st5.pad.back.l",
+   "module": "scale",
+   "name": "สถานี 5 (ชั่ง) แท่นพักไข่หลัง (บน load cell) (ซีกซ้าย เว้นร่องให้แขนปัดไข่)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    333.0,
+    352.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st5.pad.back.r",
+   "module": "scale",
+   "name": "สถานี 5 (ชั่ง) แท่นพักไข่หลัง (บน load cell) (ซีกขวา เว้นร่องให้แขนปัดไข่)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     363.0,
+     98.0
+    ],
+    [
+     372.0,
+     98.0
+    ],
+    [
+     372.0,
+     118.1
+    ],
+    [
+     363.0,
+     109.1
+    ]
+   ],
+   "extrude": [
+    364.0,
+    383.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st5.post.front",
+   "module": "scale",
+   "name": "เสาแท่นพักไข่หน้าบนฐานชั่ง",
+   "shape": "box",
+   "min": [
+    354.0,
+    331.5,
+    47.8
+   ],
+   "max": [
+    362.0,
+    334.0,
+    98.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st5.post.back.l",
+   "module": "scale",
+   "name": "เสาแท่นพักไข่หลัง",
+   "shape": "box",
+   "min": [
+    344.0,
+    364.0,
+    47.8
+   ],
+   "max": [
+    349.0,
+    369.0,
+    98.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st5.post.back.r",
+   "module": "scale",
+   "name": "เสาแท่นพักไข่หลัง",
+   "shape": "box",
+   "min": [
+    367.0,
+    364.0,
+    47.8
+   ],
+   "max": [
+    372.0,
+    369.0,
+    98.0
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "st5.carrier",
+   "module": "scale",
+   "name": "ฐานรองบน load cell (ใต้คาน)",
+   "shape": "box",
+   "min": [
+    328.0,
+    330.5,
+    43.8
+   ],
+   "max": [
+    388.0,
+    372.0,
+    47.8
+   ],
+   "material": "cradle"
+  },
+  {
+   "id": "sc.lc.spacer",
+   "module": "scale",
+   "name": "เสารอง/แหวนรองโลหะ M4 ใต้ฐานรอง (ปลายอิสระ load cell)",
+   "shape": "box",
+   "min": [
+    341.0,
+    340.0,
+    38.8
+   ],
+   "max": [
+    356.0,
+    356.0,
+    43.8
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "sc.lc",
+   "module": "scale",
+   "name": "Load cell 1 kg (ปลายอิสระใต้ฐานรอง)",
+   "shape": "box",
+   "min": [
+    340.0,
+    341.6,
+    26.1
+   ],
+   "max": [
+    420.0,
+    354.4,
+    38.8
+   ],
+   "material": "load_cell"
+  },
+  {
+   "id": "sc.lc.block",
+   "module": "scale",
+   "name": "เสารองโลหะ M4 ยึดปลายตายของ load cell",
+   "shape": "box",
+   "min": [
+    405.0,
+    340.0,
+    16.1
+   ],
+   "max": [
+    420.0,
+    356.0,
+    26.1
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "sc.deck",
+   "module": "scale",
+   "name": "ฐาน load cell (ยึดผ่านยางกันสั่น)",
+   "shape": "box",
+   "min": [
+    333.0,
+    332.0,
+    11.1
+   ],
+   "max": [
+    428.0,
+    376.0,
+    16.1
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "sc.deck.leg.1",
+   "module": "scale",
+   "name": "ขาฐาน load cell",
+   "shape": "box",
+   "min": [
+    423.0,
+    332.0,
+    5
+   ],
+   "max": [
+    428.0,
+    337.0,
+    11.1
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "sc.deck.leg.2",
+   "module": "scale",
+   "name": "ขาฐาน load cell",
+   "shape": "box",
+   "min": [
+    423.0,
+    371.0,
+    5
+   ],
+   "max": [
+    428.0,
+    376.0,
+    11.1
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "sc.deck.leg.3",
+   "module": "scale",
+   "name": "ขาฐาน load cell",
+   "shape": "box",
+   "min": [
+    333.0,
+    332.0,
+    5
+   ],
+   "max": [
+    338.0,
+    337.0,
+    11.1
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "sc.deck.leg.4",
+   "module": "scale",
+   "name": "ขาฐาน load cell",
+   "shape": "box",
+   "min": [
+    333.0,
+    371.0,
+    5
+   ],
+   "max": [
+    338.0,
+    376.0,
+    11.1
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "sc.hx711",
+   "module": "scale",
+   "name": "HX711",
+   "shape": "box",
+   "min": [
+    382.0,
+    352.0,
+    16.1
+   ],
+   "max": [
+    398.0,
+    372.0,
+    18.5
+   ],
+   "material": "pcb_green"
+  },
+  {
+   "id": "out.reject.floor",
+   "module": "output",
+   "name": "พื้นถาดไข่เสีย บุ EVA ลาด 2.6° (2 แถว × 6 = 12 ฟอง)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     3.0,
+     93.8
+    ],
+    [
+     328.5,
+     108.6
+    ],
+    [
+     328.5,
+     103.6
+    ],
+    [
+     3.0,
+     88.8
+    ]
+   ],
+   "extrude": [
+    163.0,
+    303.0
+   ],
+   "material": "eva_reject",
+   "note": "ไข่ตกจากแท่นพักไข่ลงปากถาดแล้วกลิ้งมาทางหน้าเครื่อง กระจายเป็น 2 แถวเมื่อต่อคิวกัน (ยังไม่ได้ทดลอง)"
+  },
+  {
+   "id": "out.reject.wall.r",
+   "module": "output",
+   "name": "ผนังขวาถาดไข่เสีย (สูงจากพื้น 25)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     0.0,
+     5
+    ],
+    [
+     321.0,
+     5
+    ],
+    [
+     321.0,
+     133.2
+    ],
+    [
+     0.0,
+     118.6
+    ]
+   ],
+   "extrude": [
+    303.0,
+    306.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.reject.wall.front",
+   "module": "output",
+   "name": "ผนังหน้าถาดไข่เสีย",
+   "shape": "box",
+   "min": [
+    163.0,
+    0.0,
+    5
+   ],
+   "max": [
+    303.0,
+    3.0,
+    118.8
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.reject.bumper",
+   "module": "output",
+   "name": "กันชนโฟมปลายถาด",
+   "shape": "box",
+   "min": [
+    163.0,
+    3.0,
+    88.8
+   ],
+   "max": [
+    303.0,
+    8.0,
+    118.8
+   ],
+   "material": "eva_reject"
+  },
+  {
+   "id": "out.reject.leg.1",
+   "module": "output",
+   "name": "ขารองพื้นถาด",
+   "shape": "box",
+   "min": [
+    193.0,
+    23.0,
+    5
+   ],
+   "max": [
+    273.0,
+    28.0,
+    89.7
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.reject.leg.2",
+   "module": "output",
+   "name": "ขารองพื้นถาด",
+   "shape": "box",
+   "min": [
+    193.0,
+    303.5,
+    5
+   ],
+   "max": [
+    273.0,
+    308.5,
+    102.4
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.A.floor",
+   "module": "output",
+   "name": "พื้นถาดA บุ EVA ลาด 2.6° (2 แถว × 6 = 12 ฟอง)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     3.0,
+     93.8
+    ],
+    [
+     328.5,
+     108.6
+    ],
+    [
+     328.5,
+     103.6
+    ],
+    [
+     3.0,
+     88.8
+    ]
+   ],
+   "extrude": [
+    306.0,
+    446.0
+   ],
+   "material": "eva_A",
+   "note": "ไข่ตกจากแท่นพักไข่ลงปากถาดแล้วกลิ้งมาทางหน้าเครื่อง กระจายเป็น 2 แถวเมื่อต่อคิวกัน (ยังไม่ได้ทดลอง)"
+  },
+  {
+   "id": "out.A.wall.r",
+   "module": "output",
+   "name": "ผนังขวาถาดA (สูงจากพื้น 25)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     0.0,
+     5
+    ],
+    [
+     321.0,
+     5
+    ],
+    [
+     321.0,
+     133.2
+    ],
+    [
+     0.0,
+     118.6
+    ]
+   ],
+   "extrude": [
+    446.0,
+    449.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.A.wall.front",
+   "module": "output",
+   "name": "ผนังหน้าถาดA",
+   "shape": "box",
+   "min": [
+    306.0,
+    0.0,
+    5
+   ],
+   "max": [
+    446.0,
+    3.0,
+    118.8
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.A.bumper",
+   "module": "output",
+   "name": "กันชนโฟมปลายถาด",
+   "shape": "box",
+   "min": [
+    306.0,
+    3.0,
+    88.8
+   ],
+   "max": [
+    446.0,
+    8.0,
+    118.8
+   ],
+   "material": "eva_A"
+  },
+  {
+   "id": "out.A.leg.1",
+   "module": "output",
+   "name": "ขารองพื้นถาด",
+   "shape": "box",
+   "min": [
+    336.0,
+    23.0,
+    5
+   ],
+   "max": [
+    416.0,
+    28.0,
+    89.7
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.A.leg.2",
+   "module": "output",
+   "name": "ขารองพื้นถาด",
+   "shape": "box",
+   "min": [
+    336.0,
+    303.5,
+    5
+   ],
+   "max": [
+    416.0,
+    308.5,
+    102.4
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.B.floor",
+   "module": "output",
+   "name": "พื้นถาดB บุ EVA ลาด 2.6° (2 แถว × 6 = 12 ฟอง)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     3.0,
+     93.8
+    ],
+    [
+     328.5,
+     108.6
+    ],
+    [
+     328.5,
+     103.6
+    ],
+    [
+     3.0,
+     88.8
+    ]
+   ],
+   "extrude": [
+    449.0,
+    589.0
+   ],
+   "material": "eva_B",
+   "note": "ไข่ตกจากแท่นพักไข่ลงปากถาดแล้วกลิ้งมาทางหน้าเครื่อง กระจายเป็น 2 แถวเมื่อต่อคิวกัน (ยังไม่ได้ทดลอง)"
+  },
+  {
+   "id": "out.B.wall.r",
+   "module": "output",
+   "name": "ผนังขวาถาดB (สูงจากพื้น 25)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     0.0,
+     5
+    ],
+    [
+     321.0,
+     5
+    ],
+    [
+     321.0,
+     133.2
+    ],
+    [
+     0.0,
+     118.6
+    ]
+   ],
+   "extrude": [
+    589.0,
+    592.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.B.wall.front",
+   "module": "output",
+   "name": "ผนังหน้าถาดB",
+   "shape": "box",
+   "min": [
+    449.0,
+    0.0,
+    5
+   ],
+   "max": [
+    589.0,
+    3.0,
+    118.8
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.B.bumper",
+   "module": "output",
+   "name": "กันชนโฟมปลายถาด",
+   "shape": "box",
+   "min": [
+    449.0,
+    3.0,
+    88.8
+   ],
+   "max": [
+    589.0,
+    8.0,
+    118.8
+   ],
+   "material": "eva_B"
+  },
+  {
+   "id": "out.B.leg.1",
+   "module": "output",
+   "name": "ขารองพื้นถาด",
+   "shape": "box",
+   "min": [
+    479.0,
+    23.0,
+    5
+   ],
+   "max": [
+    559.0,
+    28.0,
+    89.7
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "out.B.leg.2",
+   "module": "output",
+   "name": "ขารองพื้นถาด",
+   "shape": "box",
+   "min": [
+    479.0,
+    303.5,
+    5
+   ],
+   "max": [
+    559.0,
+    308.5,
+    102.4
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "cab.wall.right",
+   "module": "cabinet",
+   "name": "ผนังขวาตู้หลัง แผ่นเดียว ขอบบนลาด (ส่วนหนึ่งของฝาครอบ พับไปกับผนังหลัง ; ขอบล่างบากให้ฝาปลายถาดรองหยด)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     321.0,
+     5
+    ],
+    [
+     334.5,
+     5
+    ],
+    [
+     334.5,
+     11.0
+    ],
+    [
+     371.0,
+     11.0
+    ],
+    [
+     371.0,
+     5
+    ],
+    [
+     473.0,
+     5
+    ],
+    [
+     473.0,
+     175.0
+    ],
+    [
+     321.0,
+     128.0
+    ]
+   ],
+   "extrude": [
+    589.0,
+    592.0
+   ],
+   "material": "cabinet"
+  },
+  {
+   "id": "cab.wall.left",
+   "module": "cabinet",
+   "name": "ผนังซ้ายตู้หลัง แผ่นเดียว ขอบบนลาด (ส่วนหนึ่งของฝาครอบ พับไปกับผนังหลัง ; ขอบล่างบากให้ฝาปลายถาดรองหยด)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     318.0,
+     5
+    ],
+    [
+     334.5,
+     5
+    ],
+    [
+     334.5,
+     11.0
+    ],
+    [
+     371.0,
+     11.0
+    ],
+    [
+     371.0,
+     5
+    ],
+    [
+     473.0,
+     5
+    ],
+    [
+     473.0,
+     175.0
+    ],
+    [
+     318.0,
+     127.1
+    ]
+   ],
+   "extrude": [
+    -3.0,
+    0.0
+   ],
+   "material": "cabinet"
+  },
+  {
+   "id": "cab.drip.L",
+   "module": "cabinet",
+   "name": "ถาดรองหยดใต้แถวสถานี ใบซ้าย (สเตนเลส/อะคริลิก ลึก 5 มม. ปูกระดาษซับได้)",
+   "shape": "box",
+   "min": [
+    0.0,
+    337.5,
+    5.0
+   ],
+   "max": [
+    294.0,
+    370.5,
+    6.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.drip.L.lip.f",
+   "module": "cabinet",
+   "name": "ขอบถาดรองหยด",
+   "shape": "box",
+   "min": [
+    0.0,
+    337.5,
+    6.5
+   ],
+   "max": [
+    294.0,
+    339.0,
+    10.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.drip.L.lip.b",
+   "module": "cabinet",
+   "name": "ขอบถาดรองหยด",
+   "shape": "box",
+   "min": [
+    0.0,
+    369.0,
+    6.5
+   ],
+   "max": [
+    294.0,
+    370.5,
+    10.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.drip.L.lip.in",
+   "module": "cabinet",
+   "name": "ขอบถาดรองหยดปลายใน",
+   "shape": "box",
+   "min": [
+    292.5,
+    339.0,
+    6.5
+   ],
+   "max": [
+    294.0,
+    369.0,
+    10.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.drip.L.end",
+   "module": "cabinet",
+   "name": "ฝาปลายถาดรองหยด (อยู่ในช่องผนังข้าง เรียบกับผนัง ; เจาะรูนิ้วจับ)",
+   "shape": "box",
+   "min": [
+    -3.0,
+    337.5,
+    5.0
+   ],
+   "max": [
+    0.0,
+    370.5,
+    10.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.drip.R",
+   "module": "cabinet",
+   "name": "ถาดรองหยดใต้แถวสถานี ใบขวา (สเตนเลส/อะคริลิก ลึก 5 มม. ปูกระดาษซับได้)",
+   "shape": "box",
+   "min": [
+    295.0,
+    337.5,
+    5.0
+   ],
+   "max": [
+    589.0,
+    370.5,
+    6.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.drip.R.lip.f",
+   "module": "cabinet",
+   "name": "ขอบถาดรองหยด",
+   "shape": "box",
+   "min": [
+    295.0,
+    337.5,
+    6.5
+   ],
+   "max": [
+    589.0,
+    339.0,
+    10.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.drip.R.lip.b",
+   "module": "cabinet",
+   "name": "ขอบถาดรองหยด",
+   "shape": "box",
+   "min": [
+    295.0,
+    369.0,
+    6.5
+   ],
+   "max": [
+    589.0,
+    370.5,
+    10.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.drip.R.lip.in",
+   "module": "cabinet",
+   "name": "ขอบถาดรองหยดปลายใน",
+   "shape": "box",
+   "min": [
+    295.0,
+    339.0,
+    6.5
+   ],
+   "max": [
+    296.5,
+    369.0,
+    10.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.drip.R.end",
+   "module": "cabinet",
+   "name": "ฝาปลายถาดรองหยด (อยู่ในช่องผนังข้าง เรียบกับผนัง ; เจาะรูนิ้วจับ)",
+   "shape": "box",
+   "min": [
+    589.0,
+    337.5,
+    5.0
+   ],
+   "max": [
+    592.0,
+    370.5,
+    10.5
+   ],
+   "material": "acrylic_white"
+  },
+  {
+   "id": "cab.wall.back",
+   "module": "cabinet",
+   "name": "ผนังหลังตู้หลัง (ส่วนหนึ่งของฝาครอบ ; บานพับ 3 ตัวที่ขอบล่าง)",
+   "shape": "box",
+   "min": [
+    0.0,
+    470.0,
+    5
+   ],
+   "max": [
+    589.0,
+    473.0,
+    174.1
+   ],
+   "material": "cabinet"
+  },
+  {
+   "id": "cab.lid",
+   "module": "cabinet",
+   "name": "ฝาบนลาด อะคริลิกใส (ส่วนหนึ่งของฝาครอบ ; ขอบหน้าวางบนผนังหน้าเขต servo ยึดแม่เหล็ก ; ไม่คลุมรางไข่)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     376.5,
+     145.2
+    ],
+    [
+     473.0,
+     175.0
+    ],
+    [
+     473.0,
+     178.0
+    ],
+    [
+     376.5,
+     148.2
+    ]
+   ],
+   "extrude": [
+    0.0,
+    589.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "cab.hood.handle",
+   "module": "cabinet",
+   "name": "ที่จับฝาครอบ (แถบจับนูนบนฝาบนใกล้ขอบหน้า ; ยกขึ้นแล้วดันไปข้างหลัง)",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     381.5,
+     149.7
+    ],
+    [
+     393.5,
+     153.4
+    ],
+    [
+     393.5,
+     155.9
+    ],
+    [
+     381.5,
+     152.2
+    ]
+   ],
+   "extrude": [
+    249.5,
+    339.5
+   ],
+   "material": "handle"
+  },
+  {
+   "id": "cab.wall.front.1",
+   "module": "cabinet",
+   "name": "แผ่นหน้าเขต servo อะคริลิกใส 2 มม. แผ่นเดียว (ยึดตาย ; บัง servo แขนปัดไข่ + รับขารับแท่นพักไข่หลัง)",
+   "shape": "box",
+   "min": [
+    0.0,
+    376.5,
+    88.1
+   ],
+   "max": [
+    589.0,
+    378.5,
+    110.0
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "cab.wall.front.2",
+   "module": "cabinet",
+   "name": "แผ่นหน้าเขต servo อะคริลิกใส 2 มม. แผ่นเดียว (ยึดตาย ; บัง servo แขนปัดไข่ + รับขารับแท่นพักไข่หลัง)",
+   "shape": "box",
+   "min": [
+    522.0,
+    376.5,
+    110.0
+   ],
+   "max": [
+    589.0,
+    378.5,
+    145.2
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "cab.wall.front.3",
+   "module": "cabinet",
+   "name": "แผ่นหน้าเขต servo อะคริลิกใส 2 มม. แผ่นเดียว (ยึดตาย ; บัง servo แขนปัดไข่ + รับขารับแท่นพักไข่หลัง)",
+   "shape": "box",
+   "min": [
+    364.0,
+    376.5,
+    110.0
+   ],
+   "max": [
+    504.0,
+    378.5,
+    145.2
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "cab.wall.front.4",
+   "module": "cabinet",
+   "name": "แผ่นหน้าเขต servo อะคริลิกใส 2 มม. แผ่นเดียว (ยึดตาย ; บัง servo แขนปัดไข่ + รับขารับแท่นพักไข่หลัง)",
+   "shape": "box",
+   "min": [
+    206.0,
+    376.5,
+    110.0
+   ],
+   "max": [
+    346.0,
+    378.5,
+    145.2
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "cab.wall.front.5",
+   "module": "cabinet",
+   "name": "แผ่นหน้าเขต servo อะคริลิกใส 2 มม. แผ่นเดียว (ยึดตาย ; บัง servo แขนปัดไข่ + รับขารับแท่นพักไข่หลัง)",
+   "shape": "box",
+   "min": [
+    0.0,
+    376.5,
+    110.0
+   ],
+   "max": [
+    188.0,
+    378.5,
+    145.2
+   ],
+   "material": "acrylic_clear"
+  },
+  {
+   "id": "cab.post.L.a",
+   "module": "cabinet",
+   "name": "ฉากยึดปลายผนังหน้าซ้าย L 15×15: ขาแนบหลังผนังหน้า (ยึดสกรู + ลงแผ่นฐาน)",
+   "shape": "box",
+   "min": [
+    0.0,
+    378.5,
+    5
+   ],
+   "max": [
+    15.0,
+    380.0,
+    140.0
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "cab.post.L.b",
+   "module": "cabinet",
+   "name": "ฉากยึดปลายผนังหน้าซ้าย L 15×15: ขาตั้งฉาก (แนวผนังข้าง ด้านใน)",
+   "shape": "box",
+   "min": [
+    0.0,
+    380.0,
+    5
+   ],
+   "max": [
+    1.5,
+    393.5,
+    140.0
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "cab.post.R.a",
+   "module": "cabinet",
+   "name": "ฉากยึดปลายผนังหน้าขวา L 15×15: ขาแนบหลังผนังหน้า (ยึดสกรู + ลงแผ่นฐาน)",
+   "shape": "box",
+   "min": [
+    574.0,
+    378.5,
+    5
+   ],
+   "max": [
+    589.0,
+    380.0,
+    140.0
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "cab.post.R.b",
+   "module": "cabinet",
+   "name": "ฉากยึดปลายผนังหน้าขวา L 15×15: ขาตั้งฉาก (แนวผนังข้าง ด้านใน)",
+   "shape": "box",
+   "min": [
+    587.5,
+    380.0,
+    5
+   ],
+   "max": [
+    589.0,
+    393.5,
+    140.0
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "cab.post.M.a",
+   "module": "cabinet",
+   "name": "เสากลางแผ่นหน้า L 15×15: ขาแนบหลังแผ่นหน้า (ยึดสกรู + ลงแผ่นฐาน)",
+   "shape": "box",
+   "min": [
+    322.5,
+    378.5,
+    5
+   ],
+   "max": [
+    337.5,
+    380.0,
+    105.1
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "cab.post.M.b",
+   "module": "cabinet",
+   "name": "เสากลางแผ่นหน้า L 15×15: ขาตั้งฉาก",
+   "shape": "box",
+   "min": [
+    322.5,
+    380.0,
+    5
+   ],
+   "max": [
+    324.0,
+    393.5,
+    105.1
+   ],
+   "material": "metal"
+  },
+  {
+   "id": "cab.bus.servo",
+   "module": "cabinet",
+   "name": "แผงไฟ servo SV5–SV9: แถว 5V/GND (ยึดเสารองบนพื้นตู้หลัง ; ไฟจาก buck สายคู่ใหญ่)",
+   "shape": "box",
+   "min": [
+    440.0,
+    425,
+    10
+   ],
+   "max": [
+    500.0,
+    455,
+    11.6
+   ],
+   "material": "pcb_green"
+  },
+  {
+   "id": "cab.bus.servo.cap",
+   "module": "cabinet",
+   "name": "ตัวเก็บประจุ 2200 µF 10V (แผงไฟ servo SV5–SV9)",
+   "shape": "cylinder",
+   "center": [
+    490.0,
+    440,
+    24.6
+   ],
+   "radius": 8.0,
+   "length": 26.0,
+   "axis": "z",
+   "material": "capacitor"
+  },
+  {
+   "id": "cab.wall.skirt",
+   "module": "cabinet",
+   "name": "แผงล่างใต้แถวสถานี (ต่ำกว่าแท่นพักไข่ ไม่ขวางทางไข่ลงถาด)",
+   "shape": "box",
+   "min": [
+    163.0,
+    328.6,
+    5
+   ],
+   "max": [
+    589.0,
+    330.2,
+    97.0
+   ],
+   "material": "cabinet"
+  },
+  {
+   "id": "disp.body",
+   "module": "display",
+   "name": "จอสัมผัส LAFVIN 7\" IPS DSI 800×480 (~193×111×8 ; ไฟเลี้ยงจากขา GPIO ของ Pi)",
+   "shape": "box",
+   "min": [
+    -15.0,
+    190.0,
+    245.0
+   ],
+   "max": [
+    178.0,
+    300.8,
+    253
+   ],
+   "material": "screen_body",
+   "transform": {
+    "rotate": {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "deg": 35.0,
+     "pivot": [
+      81.5,
+      190.0,
+      253
+     ]
+    }
+   }
+  },
+  {
+   "id": "disp.face",
+   "module": "display",
+   "name": "จอภาพ 154.21×85.92 (800×480)",
+   "shape": "box",
+   "min": [
+    4.4,
+    202.4,
+    252.8
+   ],
+   "max": [
+    158.6,
+    288.3,
+    253.2
+   ],
+   "material": "screen_face",
+   "transform": {
+    "rotate": {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "deg": 35.0,
+     "pivot": [
+      81.5,
+      190.0,
+      253
+     ]
+    }
+   }
+  },
+  {
+   "id": "disp.pi5",
+   "module": "display",
+   "name": "Raspberry Pi 5 + Active Cooler (ยึดเสาหลังจอ ต่อสาย DSI 160 มม.)",
+   "shape": "box",
+   "min": [
+    39.0,
+    217.4,
+    213.0
+   ],
+   "max": [
+    124.0,
+    273.4,
+    239.0
+   ],
+   "material": "pcb_green",
+   "transform": {
+    "rotate": {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "deg": 35.0,
+     "pivot": [
+      81.5,
+      190.0,
+      253
+     ]
+    }
+   }
+  },
+  {
+   "id": "disp.bracket.r",
+   "module": "display",
+   "name": "ฉากแท่นจอ 35°",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     194.6,
+     235
+    ],
+    [
+     285.3,
+     235
+    ],
+    [
+     285.3,
+     310.0
+    ],
+    [
+     194.6,
+     246.4
+    ]
+   ],
+   "extrude": [
+    153.0,
+    158.0
+   ],
+   "material": "acrylic_black"
+  },
+  {
+   "id": "disp.bracket.l",
+   "module": "display",
+   "name": "ฉากแท่นจอ 35°",
+   "shape": "prism",
+   "plane": "yz",
+   "points": [
+    [
+     194.6,
+     235
+    ],
+    [
+     285.3,
+     235
+    ],
+    [
+     285.3,
+     310.0
+    ],
+    [
+     194.6,
+     246.4
+    ]
+   ],
+   "extrude": [
+    5.0,
+    10.0
+   ],
+   "material": "acrylic_black"
+  }
+ ],
+ "groups": [
+  {
+   "id": "esc.R",
+   "name": "ประตูปล่อยไข่ เลนขวา",
+   "parts": [
+    "esc.R.horn",
+    "esc.R.rocker",
+    "esc.R.rocker.barP2",
+    "esc.R.rocker.barP1"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     121.0,
+     143.2,
+     108
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "states": {
+     "HOLD": 18.9,
+     "RELEASE": -18.9
+    },
+    "default": "HOLD",
+    "note": "บวก = ฝั่งตู้ AI ยกขึ้น ; หมุดกั้นหน้า/หลัง เลื่อนแนวตั้งตาม"
+   }
+  },
+  {
+   "id": "esc.R.p1",
+   "name": "หมุดกั้นหน้า (คู่)",
+   "parts": [
+    "esc.R.pinP1a",
+    "esc.R.pinP1b"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "HOLD": 8.0,
+     "RELEASE": -8.0
+    },
+    "default": "HOLD",
+    "follows": "esc.R",
+    "note": "HOLD: ปลายหมุดสูงกว่าพื้น 15 มม. / RELEASE: ต่ำกว่าพื้น 1 มม."
+   }
+  },
+  {
+   "id": "esc.R.p2",
+   "name": "หมุดกั้นหลัง (คู่)",
+   "parts": [
+    "esc.R.pinP2a",
+    "esc.R.pinP2b"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "HOLD": -8.0,
+     "RELEASE": 8.0
+    },
+    "default": "HOLD",
+    "follows": "esc.R"
+   }
+  },
+  {
+   "id": "esc.L",
+   "name": "ประตูปล่อยไข่ เลนซ้าย",
+   "parts": [
+    "esc.L.horn",
+    "esc.L.rocker",
+    "esc.L.rocker.barP2",
+    "esc.L.rocker.barP1"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     42.0,
+     143.2,
+     108
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "states": {
+     "HOLD": 18.9,
+     "RELEASE": -18.9
+    },
+    "default": "HOLD",
+    "note": "บวก = ฝั่งตู้ AI ยกขึ้น ; หมุดกั้นหน้า/หลัง เลื่อนแนวตั้งตาม"
+   }
+  },
+  {
+   "id": "esc.L.p1",
+   "name": "หมุดกั้นหน้า (คู่)",
+   "parts": [
+    "esc.L.pinP1a",
+    "esc.L.pinP1b"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "HOLD": 8.0,
+     "RELEASE": -8.0
+    },
+    "default": "HOLD",
+    "follows": "esc.L",
+    "note": "HOLD: ปลายหมุดสูงกว่าพื้น 15 มม. / RELEASE: ต่ำกว่าพื้น 1 มม."
+   }
+  },
+  {
+   "id": "esc.L.p2",
+   "name": "หมุดกั้นหลัง (คู่)",
+   "parts": [
+    "esc.L.pinP2a",
+    "esc.L.pinP2b"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "HOLD": -8.0,
+     "RELEASE": 8.0
+    },
+    "default": "HOLD",
+    "follows": "esc.L"
+   }
+  },
+  {
+   "id": "bay.door",
+   "name": "ประตูช่องอิเล็กทรอนิกส์",
+   "parts": [
+    "bay.door.panel"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     0.0,
+     0.0,
+     82.0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "CLOSED": 0,
+     "OPEN": 100.0
+    },
+    "default": "CLOSED",
+    "speed": 90.0,
+    "handles": [
+     "bay.door.panel"
+    ],
+    "note": "บานพับที่ขอบหน้า (มุมหน้าซ้ายของเครื่อง) เปิดออกไปทางซ้าย 100° แบบประตูตู้"
+   }
+  },
+  {
+   "id": "ai.door.left",
+   "name": "ประตูล่างตู้ AI",
+   "parts": [
+    "ai.door.left"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     0.0,
+     183.0,
+     50.5
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "CLOSED": 0,
+     "OPEN": 100.0
+    },
+    "default": "CLOSED",
+    "speed": 90.0,
+    "handles": [
+     "ai.door.left"
+    ],
+    "note": "บานพับที่ขอบหน้า เปิดออกไปทางซ้ายแบบประตูตู้"
+   }
+  },
+  {
+   "id": "ai.door.upper",
+   "name": "ประตูบนตู้ AI",
+   "parts": [
+    "ai.door.upper"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     0.0,
+     183.0,
+     175.5
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "CLOSED": 0,
+     "OPEN": 100.0
+    },
+    "default": "CLOSED",
+    "speed": 90.0,
+    "handles": [
+     "ai.door.upper"
+    ],
+    "note": "บานพับที่ขอบหน้า เปิดออกไปทางซ้ายแบบประตูตู้"
+   }
+  },
+  {
+   "id": "roller.R",
+   "name": "ลูกกลิ้งเลนขวา",
+   "parts": [
+    "ai.R.roller1",
+    "ai.R.roller2"
+   ],
+   "motion": {
+    "type": "spin",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "rpm": 120,
+    "drive": "N20 ตัวเดียวผ่านเพลา 1 ยาวทะลุทั้งสองเลน — สั่ง roller.L กับ roller.R พร้อมกันเสมอ",
+    "pivots": {
+     "ai.R.roller1": [
+      121.0,
+      216,
+      108.0
+     ],
+     "ai.R.roller2": [
+      121.0,
+      254,
+      108.0
+     ]
+    },
+    "states": {
+     "OFF": 0,
+     "ON": 120
+    },
+    "default": "OFF",
+    "note": "ลูกกลิ้งทั้งสองหมุนทิศเดียวกัน ไข่หมุนสวน ~56 rpm"
+   }
+  },
+  {
+   "id": "k0.R",
+   "name": "ตัวยกส่งไข่ เลนขวา",
+   "parts": [
+    "ai.R.k0.bar",
+    "ai.R.k0.prong1",
+    "ai.R.k0.prong2",
+    "ai.R.k0.yoke.lo",
+    "ai.R.k0.yoke.hi",
+    "ai.R.k0.yoke.l",
+    "ai.R.k0.yoke.r"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "REST": 0,
+     "KICK": 22
+    },
+    "default": "REST",
+    "note": "ดันไข่ให้กลิ้งข้ามลูกกลิ้ง 2 ลงทางลาดไปแท่นพักไข่สถานี 1 (เลนซ้าย) / 2 (เลนขวา)"
+   }
+  },
+  {
+   "id": "k0.R.horn",
+   "name": "แขน servo ตัวยกส่งไข่ เลนขวา",
+   "parts": [
+    "ai.R.k0.horn",
+    "ai.R.k0.horn.pin"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     121.0,
+     213.0,
+     75.5
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "states": {
+     "REST": 66.44,
+     "KICK": -66.44
+    },
+    "default": "REST",
+    "follows": "k0.R",
+    "note": "servo ตัวยกส่งไข่ หมุน ±66.4° หมุดยกแผ่นต่อตัวยกส่งไข่ ขึ้นลง 22 มม. (scotch yoke)"
+   }
+  },
+  {
+   "id": "roller.L",
+   "name": "ลูกกลิ้งเลนซ้าย",
+   "parts": [
+    "ai.L.roller1",
+    "ai.L.roller2"
+   ],
+   "motion": {
+    "type": "spin",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "rpm": 120,
+    "drive": "N20 ตัวเดียวผ่านเพลา 1 ยาวทะลุทั้งสองเลน — สั่ง roller.L กับ roller.R พร้อมกันเสมอ",
+    "pivots": {
+     "ai.L.roller1": [
+      42.0,
+      216,
+      108.0
+     ],
+     "ai.L.roller2": [
+      42.0,
+      254,
+      108.0
+     ]
+    },
+    "states": {
+     "OFF": 0,
+     "ON": 120
+    },
+    "default": "OFF",
+    "note": "ลูกกลิ้งทั้งสองหมุนทิศเดียวกัน ไข่หมุนสวน ~56 rpm"
+   }
+  },
+  {
+   "id": "k0.L",
+   "name": "ตัวยกส่งไข่ เลนซ้าย",
+   "parts": [
+    "ai.L.k0.bar",
+    "ai.L.k0.prong1",
+    "ai.L.k0.prong2",
+    "ai.L.k0.yoke.lo",
+    "ai.L.k0.yoke.hi",
+    "ai.L.k0.yoke.l",
+    "ai.L.k0.yoke.r"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "REST": 0,
+     "KICK": 22
+    },
+    "default": "REST",
+    "note": "ดันไข่ให้กลิ้งข้ามลูกกลิ้ง 2 ลงทางลาดไปแท่นพักไข่สถานี 1 (เลนซ้าย) / 2 (เลนขวา)"
+   }
+  },
+  {
+   "id": "k0.L.horn",
+   "name": "แขน servo ตัวยกส่งไข่ เลนซ้าย",
+   "parts": [
+    "ai.L.k0.horn",
+    "ai.L.k0.horn.pin"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     42.0,
+     213.0,
+     75.5
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "states": {
+     "REST": 66.44,
+     "KICK": -66.44
+    },
+    "default": "REST",
+    "follows": "k0.L",
+    "note": "servo ตัวยกส่งไข่ หมุน ±66.4° หมุดยกแผ่นต่อตัวยกส่งไข่ ขึ้นลง 22 มม. (scotch yoke)"
+   }
+  },
+  {
+   "id": "beam.lift",
+   "name": "คานส่งไข่: ยกขึ้น–ลง",
+   "parts": [
+    "beam.platform",
+    "beam.platform.l",
+    "beam.platform.lo",
+    "beam.platform.hi",
+    "beam.servo.shift",
+    "beam.servo.shift.tabs",
+    "beam.servo.shift.boss",
+    "beam.hw.bot2.head",
+    "beam.hw.bot2.washer",
+    "beam.hw.bot2.spacer",
+    "beam.hw.bot2.washer8",
+    "beam.hw.bot2.nut",
+    "beam.hw.lpa.head",
+    "beam.hw.lpa.spacer",
+    "beam.hw.lpa.washer",
+    "beam.hw.lpa.nut",
+    "beam.hw.lpb.head",
+    "beam.hw.lpb.spacer",
+    "beam.hw.lpb.washer",
+    "beam.hw.lpb.nut"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "DOWN": 0,
+     "UP": 24.0
+    },
+    "default": "DOWN",
+    "note": "แท่นยกขึ้น 24 มม. ด้วยแขนยกแท่น 2 อัน (servo ยก) ; แขนโยกคานและคานซ้อนอยู่บนกลุ่มนี้"
+   }
+  },
+  {
+   "id": "beam.link.a",
+   "name": "แขนยกแท่น A (ขับ)",
+   "parts": [
+    "beam.link.a",
+    "beam.hw.lpa.bearing",
+    "beam.horn.lift"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     12.8,
+     432.8,
+     32.0
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "states": {
+     "DOWN": 17.46,
+     "UP": -17.46
+    },
+    "default": "DOWN",
+    "follows": "beam.lift",
+    "note": "แขนยกแท่นเกือบแนวนอน โยก ±17.5° (แท่นยกส่ายข้าง ~1 มม. ไม่ได้จำลอง)"
+   }
+  },
+  {
+   "id": "beam.link.b",
+   "name": "แขนยกแท่น B (ตาม)",
+   "parts": [
+    "beam.link.b",
+    "beam.hw.lpb.bearing"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     236.8,
+     432.8,
+     32.0
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "states": {
+     "DOWN": 17.46,
+     "UP": -17.46
+    },
+    "default": "DOWN",
+    "follows": "beam.lift",
+    "note": "แขนยกแท่นเกือบแนวนอน โยก ±17.5° (แท่นยกส่ายข้าง ~1 มม. ไม่ได้จำลอง)"
+   }
+  },
+  {
+   "id": "beam.shift",
+   "name": "คานส่งไข่: เลื่อนไป–ถอย",
+   "parts": [
+    "beam.rocker.1",
+    "beam.hw.top1.bearing",
+    "beam.horn.shift"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     101.0,
+     419.1,
+     20.0
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "states": {
+     "BACK": -23.266,
+     "FWD": 23.266
+    },
+    "default": "BACK",
+    "parent": "beam.lift",
+    "speed": 147.253,
+    "note": "แขนโยกคานโยก ±23.3° รอบจุดหมุนล่าง (servo เลื่อน) → คานไปทางขวา 79 มม. ; หนึ่งรอบ: UP → FWD → DOWN → BACK"
+   }
+  },
+  {
+   "id": "beam.shift2",
+   "name": "แขนโยกคาน 2 (ตาม)",
+   "parts": [
+    "beam.rocker.2",
+    "beam.hw.top2.bearing",
+    "beam.hw.bot2.bearing"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     201.0,
+     419.1,
+     20.0
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "states": {
+     "BACK": -23.266,
+     "FWD": 23.266
+    },
+    "default": "BACK",
+    "parent": "beam.lift",
+    "speed": 147.253,
+    "follows": "beam.shift"
+   }
+  },
+  {
+   "id": "beam.carry",
+   "name": "คานส่งไข่: ตัวคาน",
+   "parts": [
+    "beam.f.bar",
+    "beam.f.tooth.1",
+    "beam.f.tooth.2",
+    "beam.f.tooth.3",
+    "beam.f.tooth.4",
+    "beam.f.tooth.5",
+    "beam.f.tooth.6",
+    "beam.f.tooth.7",
+    "beam.b.bar",
+    "beam.b.tooth.1",
+    "beam.b.tooth.2",
+    "beam.b.tooth.3",
+    "beam.b.tooth.4",
+    "beam.b.tooth.5",
+    "beam.b.tooth.6",
+    "beam.b.tooth.7",
+    "beam.tie",
+    "beam.tie.f",
+    "beam.tie.b",
+    "beam.arm.1.v",
+    "beam.arm.1.head",
+    "beam.arm.1.h",
+    "beam.arm.2.v",
+    "beam.arm.2.head",
+    "beam.arm.2.h",
+    "beam.frame.top",
+    "beam.frame.bottom",
+    "beam.frame.post1",
+    "beam.frame.post2",
+    "beam.frame.brace",
+    "beam.hw.top1.head",
+    "beam.hw.top1.spacer",
+    "beam.hw.top1.washer",
+    "beam.hw.top1.nut",
+    "beam.hw.top2.head",
+    "beam.hw.top2.spacer",
+    "beam.hw.top2.washer",
+    "beam.hw.top2.nut"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     101.0,
+     419.1,
+     120.0
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "states": {
+     "BACK": 23.266,
+     "FWD": -23.266
+    },
+    "default": "BACK",
+    "parent": "beam.shift",
+    "follows": "beam.shift",
+    "speed": 147.253,
+    "note": "หมุนสวนแขนโยกคานรอบจุดหมุนบน → คาน + ขาคาน + โครงรับคานไม่เอียง (สี่เหลี่ยมด้านขนาน) เดินเป็นโค้ง"
+   }
+  },
+  {
+   "id": "f1",
+   "name": "แขนปัดไข่เสีย",
+   "parts": [
+    "st3.flipper",
+    "st3.flipper.hub"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     200.0,
+     385.0,
+     132.0
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "states": {
+     "REST": -56.0,
+     "KICK": -8.0
+    },
+    "default": "REST",
+    "note": "ท่าอ้างอิง: แขนปัดไข่ชี้ไปข้างหน้าแนวนอน ; REST แขนปัดไข่หลบใต้ผิวแท่นพักไข่หลัง ; KICK ปลายแขนปัดไข่กวาดขึ้นไปข้างหน้า ดันไข่ข้ามสันแท่นพักไข่หน้า"
+   }
+  },
+  {
+   "id": "k1",
+   "name": "แขนปัดไข่ A",
+   "parts": [
+    "st5.flipper",
+    "st5.flipper.hub"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     358.0,
+     385.0,
+     132.0
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "states": {
+     "REST": -56.0,
+     "KICK": -8.0
+    },
+    "default": "REST",
+    "note": "ท่าอ้างอิง: แขนปัดไข่ชี้ไปข้างหน้าแนวนอน ; REST แขนปัดไข่หลบใต้ผิวแท่นพักไข่หลัง ; KICK ปลายแขนปัดไข่กวาดขึ้นไปข้างหน้า ดันไข่ข้ามสันแท่นพักไข่หน้า (หลังอ่านค่า load cell)"
+   }
+  },
+  {
+   "id": "kB",
+   "name": "แขนปัดไข่ B",
+   "parts": [
+    "st7.flipper",
+    "st7.flipper.hub"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     516.0,
+     385.0,
+     132.0
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "states": {
+     "REST": -56.0,
+     "KICK": -8.0
+    },
+    "default": "REST",
+    "note": "ท่าอ้างอิง: แขนปัดไข่ชี้ไปข้างหน้าแนวนอน ; REST แขนปัดไข่หลบใต้ผิวแท่นพักไข่หลัง ; KICK ปลายแขนปัดไข่กวาดขึ้นไปข้างหน้า ดันไข่ข้ามสันแท่นพักไข่หน้า"
+   }
+  },
+  {
+   "id": "cab.drip.L",
+   "name": "ถาดรองหยด ใบซ้าย",
+   "parts": [
+    "cab.drip.L",
+    "cab.drip.L.lip.f",
+    "cab.drip.L.lip.b",
+    "cab.drip.L.lip.in",
+    "cab.drip.L.end"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "states": {
+     "CLOSED": 0,
+     "OPEN": 300
+    },
+    "default": "CLOSED",
+    "speed": 200.0,
+    "handles": [
+     "cab.drip.L.end"
+    ],
+    "note": "ดึงออกทางซ้ายของเครื่องแล้วล้าง (ไข่แตกหยดลงถาดนี้แทนพื้นเครื่อง)"
+   }
+  },
+  {
+   "id": "cab.drip.R",
+   "name": "ถาดรองหยด ใบขวา",
+   "parts": [
+    "cab.drip.R",
+    "cab.drip.R.lip.f",
+    "cab.drip.R.lip.b",
+    "cab.drip.R.lip.in",
+    "cab.drip.R.end"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "states": {
+     "CLOSED": 0,
+     "OPEN": 300
+    },
+    "default": "CLOSED",
+    "speed": 200.0,
+    "handles": [
+     "cab.drip.R.end"
+    ],
+    "note": "ดึงออกทางขวาของเครื่องแล้วล้าง (ไข่แตกหยดลงถาดนี้แทนพื้นเครื่อง)"
+   }
+  },
+  {
+   "id": "cab.hood",
+   "name": "ฝาครอบตู้หลัง",
+   "parts": [
+    "cab.lid",
+    "cab.hood.handle",
+    "cab.wall.back",
+    "cab.wall.left",
+    "cab.wall.right"
+   ],
+   "motion": {
+    "type": "rotate",
+    "pivot": [
+     294.5,
+     473.0,
+     5.0
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "states": {
+     "CLOSED": 0,
+     "OPEN": 90.0
+    },
+    "default": "CLOSED",
+    "speed": 60.0,
+    "handles": [
+     "cab.hood.handle"
+    ],
+    "note": "ฝาครอบชิ้นเดียว (ฝาบนใส + ผนังหลัง + ผนังข้างทั้งแผ่น) บานพับที่ขอบล่างด้านหลัง พับไปข้างหลัง 90° เพื่อดู/ซ่อม servo แขนปัดไข่ servo คาน และกลไกแขนโยก"
+   }
+  },
+  {
+   "id": "st.pads",
+   "name": "แท่นพักไข่ (ยกออกล้าง)",
+   "parts": [
+    "st1.pad.front",
+    "st1.pad.back",
+    "st1.lip",
+    "st2.pad.front",
+    "st2.pad.back",
+    "st2.lip",
+    "st3.pad.front",
+    "st3.pad.back.l",
+    "st3.pad.back.r",
+    "st4.pad.front",
+    "st4.pad.back",
+    "st6.pad.front",
+    "st6.pad.back",
+    "st7.pad.front",
+    "st7.pad.back.l",
+    "st7.pad.back.r",
+    "st5.pad.front",
+    "st5.pad.back.l",
+    "st5.pad.back.r"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "states": {
+     "CLOSED": 0,
+     "REMOVED": 45
+    },
+    "default": "CLOSED",
+    "note": "ยกแท่นพักไข่ทั้ง 7 สถานีออกไปล้าง (ของจริงยกทีละสถานี)"
+   }
+  }
+ ],
+ "labels": [
+  {
+   "text": "servo ยกแท่น (แกน = จุดหมุนแขนยกแท่น A)",
+   "pos": [
+    12.8,
+    405.8,
+    77.0
+   ]
+  },
+  {
+   "text": "servo โยกคาน (แกน = จุดหมุนล่างแขนโยกคาน 1)",
+   "pos": [
+    91.0,
+    446.1,
+    50.0
+   ]
+  },
+  {
+   "text": "ถาดป้อน 2 เลน + ประตูปล่อยไข่ทีละฟอง",
+   "pos": [
+    81.5,
+    90,
+    200
+   ]
+  },
+  {
+   "text": "ตู้ AI 2 เลน (กล้อง + ลูกกลิ้ง)",
+   "pos": [
+    81.5,
+    249,
+    345
+   ]
+  },
+  {
+   "text": "คานส่งไข่ (walking beam) 7 สถานี",
+   "pos": [
+    279.0,
+    348.0,
+    215
+   ]
+  },
+  {
+   "text": "สถานี 1–2: รับไข่จากตู้ AI",
+   "pos": [
+    81.5,
+    385.0,
+    175
+   ]
+  },
+  {
+   "text": "สถานี 3: ปัดไข่เสีย",
+   "pos": [
+    200.0,
+    385.0,
+    175
+   ]
+  },
+  {
+   "text": "สถานี 4: ว่าง",
+   "pos": [
+    279.0,
+    385.0,
+    160
+   ]
+  },
+  {
+   "text": "สถานี 5: ชั่ง + ปัดไข่ A",
+   "pos": [
+    358.0,
+    385.0,
+    175
+   ]
+  },
+  {
+   "text": "สถานี 6: ว่าง",
+   "pos": [
+    437.0,
+    385.0,
+    160
+   ]
+  },
+  {
+   "text": "สถานี 7: ปัดไข่ B",
+   "pos": [
+    516.0,
+    385.0,
+    175
+   ]
+  },
+  {
+   "text": "ถาด เสีย / A / B",
+   "pos": [
+    376.0,
+    150,
+    135
+   ]
+  },
+  {
+   "text": "แผงปุ่ม E-STOP / START",
+   "pos": [
+    81.5,
+    -40,
+    120
+   ]
+  }
+ ],
+ "devices": [
+  {
+   "id": "SV1",
+   "kind": "servo",
+   "name": "ประตูปล่อยไข่ เลนซ้าย",
+   "model": "MG90S",
+   "parts": [
+    "esc.L.servo"
+   ],
+   "drives": "esc.L"
+  },
+  {
+   "id": "SV2",
+   "kind": "servo",
+   "name": "ประตูปล่อยไข่ เลนขวา",
+   "model": "MG90S",
+   "parts": [
+    "esc.R.servo"
+   ],
+   "drives": "esc.R"
+  },
+  {
+   "id": "SV3",
+   "kind": "servo",
+   "name": "ตัวยกส่งไข่ K0 เลนซ้าย",
+   "model": "MG90S",
+   "parts": [
+    "ai.L.k0.servo"
+   ],
+   "drives": "k0.L"
+  },
+  {
+   "id": "SV4",
+   "kind": "servo",
+   "name": "ตัวยกส่งไข่ K0 เลนขวา",
+   "model": "MG90S",
+   "parts": [
+    "ai.R.k0.servo"
+   ],
+   "drives": "k0.R"
+  },
+  {
+   "id": "SV5",
+   "kind": "servo",
+   "name": "ยกคานส่งไข่",
+   "model": "DS3218MG 20 kg",
+   "parts": [
+    "beam.servo.lift"
+   ],
+   "drives": "beam.lift"
+  },
+  {
+   "id": "SV6",
+   "kind": "servo",
+   "name": "เลื่อนคานส่งไข่",
+   "model": "DS3218MG 20 kg",
+   "parts": [
+    "beam.servo.shift"
+   ],
+   "drives": "beam.shift"
+  },
+  {
+   "id": "SV7",
+   "kind": "servo",
+   "name": "แขนปัดไข่เสีย (สถานี 3)",
+   "model": "MG90S",
+   "parts": [
+    "st3.flipper.servo"
+   ],
+   "drives": "f1"
+  },
+  {
+   "id": "SV8",
+   "kind": "servo",
+   "name": "แขนปัดไข่ A (สถานี 5)",
+   "model": "MG90S",
+   "parts": [
+    "st5.flipper.servo"
+   ],
+   "drives": "k1"
+  },
+  {
+   "id": "SV9",
+   "kind": "servo",
+   "name": "แขนปัดไข่ B (สถานี 7)",
+   "model": "MG90S",
+   "parts": [
+    "st7.flipper.servo"
+   ],
+   "drives": "kB"
+  },
+  {
+   "id": "E1",
+   "kind": "electronics",
+   "name": "PSU 12V",
+   "model": "12V 8–10A",
+   "parts": [
+    "bay.psu"
+   ]
+  },
+  {
+   "id": "E2",
+   "kind": "electronics",
+   "name": "Buck 12→5V ไฟ servo",
+   "model": "Buck 10A กล่องอะลูมิเนียม",
+   "parts": [
+    "bay.board.buck"
+   ]
+  },
+  {
+   "id": "E3",
+   "kind": "electronics",
+   "name": "ไฟ logic 5V",
+   "model": "LM2596",
+   "parts": [
+    "bay.board.lm2596"
+   ]
+  },
+  {
+   "id": "E4",
+   "kind": "electronics",
+   "name": "บอร์ดควบคุม",
+   "model": "ESP32 DevKit 38 ขา + Base G/V/S",
+   "parts": [
+    "bay.board.esp32"
+   ]
+  },
+  {
+   "id": "E5",
+   "kind": "electronics",
+   "name": "ตัวอ่าน load cell (อยู่ที่ตาชั่ง สถานี 5 ; สาย analog สั้น)",
+   "model": "HX711",
+   "parts": [
+    "sc.hx711"
+   ]
+  },
+  {
+   "id": "E6",
+   "kind": "electronics",
+   "name": "MOSFET ×4 (ไฟบน, ไฟส่องล่าง, N20, สำรอง)",
+   "model": "โมดูล MOSFET 4 ช่อง",
+   "parts": [
+    "bay.board.mosfet"
+   ]
+  },
+  {
+   "id": "E7",
+   "kind": "electronics",
+   "name": "ขั้วไฟ AC",
+   "model": "IEC C14",
+   "parts": [
+    "bay.iec"
+   ]
+  },
+  {
+   "id": "E8",
+   "kind": "electronics",
+   "name": "Load cell สถานี 5",
+   "model": "Load cell 1 kg",
+   "parts": [
+    "sc.lc"
+   ]
+  },
+  {
+   "id": "E9",
+   "kind": "electronics",
+   "name": "มอเตอร์ลูกกลิ้ง",
+   "model": "N20 12V 200 rpm",
+   "parts": [
+    "ai.n20"
+   ]
+  },
+  {
+   "id": "E10",
+   "kind": "electronics",
+   "name": "กล้อง",
+   "model": "IMX219 130° M12",
+   "parts": [
+    "ai.camera"
+   ]
+  },
+  {
+   "id": "E11",
+   "kind": "electronics",
+   "name": "ไฟบน ×4",
+   "model": "COB LED 12V",
+   "parts": [
+    "ai.led.top.1",
+    "ai.led.top.2",
+    "ai.led.top.3",
+    "ai.led.top.4"
+   ]
+  },
+  {
+   "id": "E12",
+   "kind": "electronics",
+   "name": "ไฟส่องล่าง ×2",
+   "model": "ไฟตาแมว 3W 12V",
+   "parts": [
+    "ai.L.candle.led",
+    "ai.R.candle.led"
+   ]
+  },
+  {
+   "id": "E13",
+   "kind": "electronics",
+   "name": "เซนเซอร์นับไข่เข้า S1 ×2 คู่",
+   "model": "IR break beam 4 ช่อง",
+   "parts": [
+    "ai.L.s1.tx",
+    "ai.L.s1.rx",
+    "ai.R.s1.tx",
+    "ai.R.s1.rx"
+   ]
+  },
+  {
+   "id": "E14",
+   "kind": "electronics",
+   "name": "คอมพิวเตอร์ vision/UI",
+   "model": "Raspberry Pi 5 + Active Cooler",
+   "parts": [
+    "disp.pi5"
+   ]
+  },
+  {
+   "id": "E15",
+   "kind": "electronics",
+   "name": "จอสัมผัส",
+   "model": "LAFVIN 7\" IPS DSI",
+   "parts": [
+    "disp.body"
+   ]
+  },
+  {
+   "id": "E16",
+   "kind": "electronics",
+   "name": "ปุ่มหยุดฉุกเฉิน",
+   "model": "E-STOP มีไฟ",
+   "parts": [
+    "btn.estop.cap"
+   ]
+  },
+  {
+   "id": "E17",
+   "kind": "electronics",
+   "name": "ปุ่มเริ่ม/พัก",
+   "model": "START/PAUSE มีไฟ",
+   "parts": [
+    "btn.start.cap"
+   ]
+  },
+  {
+   "id": "E18",
+   "kind": "electronics",
+   "name": "แผงไฟ servo SV5–SV9 (ตู้หลัง)",
+   "model": "แถว 5V/GND + C 2200 µF",
+   "parts": [
+    "cab.bus.servo",
+    "cab.bus.servo.cap"
+   ]
+  },
+  {
+   "id": "E19",
+   "kind": "electronics",
+   "name": "แผงไฟ servo SV1–SV4 (ใต้ถาดป้อน)",
+   "model": "แถว 5V/GND + C 1000 µF",
+   "parts": [
+    "bay.bus.servo",
+    "bay.bus.servo.cap"
+   ]
+  }
+ ]
+}

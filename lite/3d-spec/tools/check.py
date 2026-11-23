@@ -1,0 +1,635 @@
+"""Verify Lite (AI 2 เลน + คานส่งไข่) parts.json + animation.json:
+overlaps, motion sweeps (รวมกลุ่มซ้อน parent), egg poses/paths, joints, L8 speed, L3/L5 timing, ไข่ไม่ชนกัน, ไข่ไปถูกถาด."""
+import os
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+import json, math, itertools, fnmatch
+import numpy as np
+
+P = json.load(open(os.path.join(OUT, "parts.json"), encoding="utf-8"))
+A = json.load(open(os.path.join(OUT, "animation.json"), encoding="utf-8"))
+parts = {p["id"]: p for p in P["parts"]}
+groups = {g["id"]: g for g in P["groups"]}
+part_group = {pid: g["id"] for g in P["groups"] for pid in g["parts"]}
+EGG = P["meta"]["egg"]["radii_long_axis_y"]
+LAY = P["meta"]["layout_build"]
+OFF = LAY["OFF"]
+RR = P["meta"]["rolling_resistance"]
+G_MM = 9810.0
+TWEEN = 0.2
+AX = {"x": 0, "y": 1, "z": 2}
+PLANE = {"xz": (0, 2, 1), "yz": (1, 2, 0), "xy": (0, 1, 2)}
+summary = []
+def verdict(name, ok, detail=""):
+    summary.append((name, ok, detail))
+    return "OK" if ok else "FAIL"
+
+def rotm(axis, deg):
+    a = np.array(axis, float); a /= np.linalg.norm(a)
+    th = math.radians(deg); K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    return np.eye(3) + math.sin(th) * K + (1 - math.cos(th)) * K @ K
+
+def part_rot(p):
+    tr = p.get("transform", {}).get("rotate")
+    if not tr: return None
+    return rotm(tr["axis"], tr["deg"]), np.array(tr["pivot"], float)
+
+def pip(u, v, poly):
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        if (y1 > v) != (y2 > v):
+            xi = x1 + (v - y1) * (x2 - x1) / (y2 - y1)
+            if u < xi: inside = not inside
+    return inside
+
+def edge_dist(u, v, poly):
+    d = 1e9
+    n = len(poly)
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        dx, dy = x2 - x1, y2 - y1
+        L2 = dx * dx + dy * dy
+        tt = 0 if L2 == 0 else max(0, min(1, ((u - x1) * dx + (v - y1) * dy) / L2))
+        d = min(d, math.hypot(u - (x1 + tt * dx), v - (y1 + tt * dy)))
+    return d
+
+def inside(p, pt, tol):
+    pt = np.array(pt, float)
+    rr = part_rot(p)
+    if rr is not None:
+        Rm, pv = rr
+        pt = Rm.T @ (pt - pv) + pv
+    sh = p["shape"]
+    if sh == "box":
+        mn, mx = np.array(p["min"]), np.array(p["max"])
+        return bool(np.all(pt > mn + tol) and np.all(pt < mx - tol))
+    if sh == "cylinder":
+        a = AX[p["axis"]]; cc = np.array(p["center"])
+        if abs(pt[a] - cc[a]) > p["length"] / 2 - tol: return False
+        return np.linalg.norm(np.delete(pt - cc, a)) < p["radius"] - tol
+    if sh == "prism":
+        iu, iv, iw = PLANE[p["plane"]]
+        e0, e1 = p["extrude"]
+        if not (e0 + tol < pt[iw] < e1 - tol): return False
+        poly = p["points"]
+        return pip(pt[iu], pt[iv], poly) and edge_dist(pt[iu], pt[iv], poly) > tol
+    raise ValueError(sh)
+
+def samples(p, n=5):
+    sh = p["shape"]; pts = []
+    if sh == "box":
+        mn, mx = np.array(p["min"]), np.array(p["max"])
+        for f in itertools.product(np.linspace(0, 1, n), repeat=3):
+            pts.append(mn + (mx - mn) * np.array(f))
+    elif sh == "cylinder":
+        a = AX[p["axis"]]; cc = np.array(p["center"]); o = [i for i in range(3) if i != a]
+        for w in np.linspace(-p["length"] / 2, p["length"] / 2, n):
+            for rf in (0, 0.5, 1.0):
+                for k in range(8):
+                    q = cc.copy(); q[a] += w
+                    q[o[0]] += rf * p["radius"] * math.cos(k * math.pi / 4)
+                    q[o[1]] += rf * p["radius"] * math.sin(k * math.pi / 4)
+                    pts.append(q)
+    elif sh == "prism":
+        iu, iv, iw = PLANE[p["plane"]]; poly = p["points"]; e0, e1 = p["extrude"]
+        uv = []
+        for i in range(len(poly)):
+            (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % len(poly)]
+            for f in np.linspace(0, 1, 6)[:-1]:
+                uv.append((x1 + f * (x2 - x1), y1 + f * (y2 - y1)))
+        cu = sum(a for a, _ in poly) / len(poly); cv = sum(b for _, b in poly) / len(poly)
+        uv += [(cu, cv)] + [((a + cu) / 2, (b + cv) / 2) for a, b in uv]
+        for w in np.linspace(e0, e1, n):
+            for a, b in uv:
+                q = np.zeros(3); q[iu], q[iv], q[iw] = a, b, w; pts.append(q)
+    rr = part_rot(p)
+    if rr is not None:
+        Rm, pv = rr
+        pts = [Rm @ (q - pv) + pv for q in pts]
+    return np.array(pts)
+
+SAMP = {pid: samples(p) for pid, p in parts.items()}
+BB = {pid: (SAMP[pid].min(0), SAMP[pid].max(0)) for pid in parts}
+
+def overlap_bb(a, b, tol=0.5):
+    return np.all(a[0] < b[1] - tol) and np.all(b[0] < a[1] - tol)
+
+# คู่ที่ตั้งใจให้สอด/ซ้อนกัน
+WHITE = [("esc.*.pin*", "tray.floor"), ("ai.shaft?", "ai.*.roller*"), ("ai.shaft?", "ai.wall.right.a"), ("ai.shaft?", "ai.wall.left"),
+         ("ai.shaft?", "ai.shaft.mid"), ("ai.shaft1", "ai.coupler"), ("ai.coupler", "ai.n20*"), ("ai.n20", "ai.n20.mount"),
+         ("disp.*", "disp.*"), ("ai.camera.lens", "ai.camera"), ("btn.*", "btn.*"), ("bay.psu", "bay.psu.case"),
+         ("ai.*.candle.led", "ai.*.candle.post"), ("esc.*.pin*", "esc.*.rocker*"),
+         ("st*.pad.*", "st*.post.*"), ("st5.*", "st5.*"), ("st*.lip", "st*.pad.back"), ("sc.lc*", "sc.lc*"), ("sc.lc.spacer", "st5.carrier"),
+         ("out.*.bumper", "out.*.floor"),
+         # คานคู่ + กลไกแขนโยก: คู่ที่ยึดติด/ร้อยจุดหมุนเดียวกัน (คู่อื่นในกลไกยังตรวจชนตามปกติ)
+         ("beam.[fb].*", "beam.[fb].*"), ("beam.[fb].*", "beam.tie*"), ("beam.arm.*", "beam.tie*"), ("beam.tie*", "beam.tie*"), ("beam.spacer.*", "beam.tie*"), ("beam.spacer.*", "beam.[fb].*"), ("beam.arm.*", "beam.spacer.*"), ("beam.arm.*", "beam.arm.*"),
+         ("beam.arm.*", "beam.frame*"), ("beam.frame*", "beam.frame*"), ("beam.rocker.*", "beam.frame*"), ("beam.rocker.*", "beam.platform*"),
+         ("beam.link.?", "beam.platform*"), ("beam.link.?", "beam.link.?.base"), ("beam.servo.shift*", "beam.platform*"),
+         # ฮาร์ดแวร์จุดหมุน: แตะ/ร้อยผ่านเฉพาะ 2 แผ่นของจุดหมุนนั้น (หัวสกรูชนชิ้นอื่นยังตรวจตามปกติ)
+         ("beam.hw.*", "beam.hw.*"), ("beam.hw.top*", "beam.frame*"), ("beam.hw.top*", "beam.rocker.*"), ("beam.hw.bot*", "beam.rocker.*"),
+         ("beam.hw.bot*", "beam.platform*"), ("beam.hw.lp*", "beam.platform*"), ("beam.hw.lp*", "beam.link.?"), ("beam.hw.lf*", "beam.link.?"),
+         ("beam.hw.lf*", "beam.link.?.base"),
+         # servo: ตัว + หูยึด + บ่าแกน ; แขน servo แตะชิ้นที่ขับและบ่าแกน
+         ("*.servo*", "*.servo*"), ("beam.platform*", "beam.platform*"), ("beam.horn.*", "beam.servo.*"), ("beam.horn.shift", "beam.rocker.1"),
+         ("beam.horn.lift", "beam.link.a"), ("beam.servo.shift*", "beam.platform*"), ("esc.*.horn", "esc.*.rocker*"), ("esc.*.horn", "esc.*.servo*"),
+         ("ai.*.k0.horn*", "ai.*.k0.servo*"), ("ai.*.k0.horn*", "ai.*.k0.yoke*"), ("ai.*.k0.yoke*", "ai.*.k0.bar"), ("ai.*.k0.yoke*", "ai.*.k0.yoke*"),
+         ("st*.flipper.hub", "st*.flipper.servo*"),
+         ("cab.bus.servo*", "cab.bus.servo*"), ("bay.bus.servo*", "bay.bus.servo*")]
+
+def white(a, b):
+    for x, y in WHITE:
+        if (fnmatch.fnmatch(a, x) and fnmatch.fnmatch(b, y)) or (fnmatch.fnmatch(b, x) and fnmatch.fnmatch(a, y)):
+            return True
+    return False
+
+def collide(ptsA, idsB, tol, skip=lambda b: False):
+    hits = {}
+    for b in idsB:
+        if skip(b): continue
+        lo, hi = BB[b]
+        m = np.all((ptsA > lo - 1) & (ptsA < hi + 1), axis=1)
+        if not m.any(): continue
+        cnt = sum(1 for q in ptsA[m] if inside(parts[b], q, tol))
+        if cnt: hits[b] = cnt
+    return hits
+
+# ---------------- motion helpers (กลุ่มซ้อน: ท่าของลูก = ขยับของตัวเอง แล้วขยับตามแม่)
+def chain(gid):
+    out = []
+    while gid:
+        out.append(gid); gid = groups[gid]["motion"].get("parent")
+    return out
+
+def apply(pts, motion, v, inverse=False):
+    v = -v if inverse else v
+    if motion["type"] == "rotate":
+        Rm = rotm(motion["axis"], v); pv = np.array(motion["pivot"], float)
+        return (Rm @ (pts - pv).T).T + pv
+    if motion["type"] == "translate":
+        return pts + np.array(motion["axis"], float) * v
+    return pts
+
+def to_world(pts, gid, vals):
+    for g in chain(gid): pts = apply(pts, groups[g]["motion"], vals[g])
+    return pts
+
+def to_ref(pts, gid, vals):
+    for g in reversed(chain(gid)): pts = apply(pts, groups[g]["motion"], vals[g], inverse=True)
+    return pts
+
+MOVING = [gid for gid, g in groups.items() if g["motion"]["type"] != "spin"]
+
+def follow_value(gid, lead_val):
+    """ค่าของกลุ่มที่ follows จากค่าของกลุ่มหลัก (เทียบสถานะชื่อเดียวกันแบบเส้นตรง)"""
+    mo = groups[gid]["motion"]; lmo = groups[mo["follows"]]["motion"]
+    names = list(lmo["states"]); a, b = names[0], names[-1]
+    la, lb = lmo["states"][a], lmo["states"][b]
+    f = 0.0 if lb == la else (lead_val - la) / (lb - la)
+    return mo["states"][a] + f * (mo["states"][b] - mo["states"][a])
+
+def couple(vals):
+    """ตั้งค่ากลุ่มที่ follows ให้ตรงกับกลุ่มหลัก (กลไกต่อกันจริง เช่น แขนโยกคาน 2 อัน / คานหมุนสวนแขนโยกคาน)"""
+    for gid in MOVING:
+        if groups[gid]["motion"].get("follows"):
+            vals[gid] = follow_value(gid, vals[groups[gid]["motion"]["follows"]])
+    return vals
+DEFAULTS = {gid: groups[gid]["motion"]["states"][groups[gid]["motion"]["default"]] for gid in MOVING}
+
+# ---------------- 1. static overlaps
+static_ids = [pid for pid in parts if pid not in part_group]
+print("== 1. static overlaps ==")
+bad = 0
+for a, b in itertools.combinations(static_ids, 2):
+    if white(a, b) or not overlap_bb(BB[a], BB[b]): continue
+    n1 = sum(1 for q in SAMP[a] if inside(parts[b], q, 0.5))
+    n2 = sum(1 for q in SAMP[b] if inside(parts[a], q, 0.5))
+    if n1 + n2:
+        bad += 1; print(f"  {a}  x  {b}  ({n1}+{n2})")
+# 1 (ต่อ) กล่องกับกล่องเทียบกรอบจริง: การสุ่มจุด 5 ช่องต่อแกนข้ามชิ้นบางที่ทะลุกันได้ (เช่น หูยึด servo ทะลุผนังหน้า 2 มม.)
+static_boxes = [pid for pid in static_ids if parts[pid]["shape"] == "box" and not parts[pid].get("transform")]
+for a, b in itertools.combinations(static_boxes, 2):
+    if white(a, b): continue
+    pa, pb = parts[a], parts[b]
+    ov = [min(pa["max"][i], pb["max"][i]) - max(pa["min"][i], pb["min"][i]) for i in range(3)]
+    if min(ov) > 0.3:
+        bad += 1; print(f"  {a}  x  {b}  (กล่องซ้อน {ov[0]:.1f} × {ov[1]:.1f} × {ov[2]:.1f} มม.)")
+print("  total", bad, verdict("1 static overlaps", bad == 0, f"{bad} คู่"))
+
+# ---------------- 2. moving groups through their states (กลุ่มลูกกวาดทุกค่าของแม่ด้วย = คานเดินครบสี่เหลี่ยม)
+print("== 2. moving groups (all states, swept 10 steps) ==")
+bad2 = 0
+spin_parts = [pid for g in groups.values() if g["motion"]["type"] == "spin" for pid in g["parts"]]
+for gid in MOVING:
+    g = groups[gid]; mo = g["motion"]
+    if not g["parts"]: continue
+    lead = mo.get("follows")
+    # ตัวแปรอิสระ = กลุ่มหลัก (ถ้า follows) หรือกลุ่มนี้เอง + กลุ่มแม่ทุกชั้นที่ไม่ใช่กลุ่มที่ตามกัน ; กลุ่มที่ follows คำนวณจากกลุ่มหลัก
+    free = [lead or gid] + [a for a in chain(gid)[1:] if a != lead and not groups[a]["motion"].get("follows")]
+    free = list(dict.fromkeys(free))
+    ranges = []
+    for fg in free:
+        sv = list(groups[fg]["motion"]["states"].values())
+        ranges.append(np.linspace(min(sv + [0]) if fg == gid else min(sv), max(sv + [0]) if fg == gid else max(sv), 11 if fg == (lead or gid) else 6))
+    others = [g2 for g2 in MOVING if g2 not in chain(gid) and groups[g2]["parts"]
+              and groups[g2]["motion"].get("follows") != gid and mo.get("follows") != g2
+              and not (lead and groups[g2]["motion"].get("follows") == lead)]
+    issues = {}
+    for combo in itertools.product(*ranges):
+        vals = dict(DEFAULTS)
+        for fg, v in zip(free, combo): vals[fg] = float(v)
+        couple(vals)
+        v = vals[gid]
+        for pid in g["parts"]:
+            pts = to_world(SAMP[pid], gid, vals)
+            for b in collide(pts, static_ids + spin_parts, 0.5, skip=lambda b: white(pid, b)):
+                issues.setdefault(b, set()).add(round(float(v), 1))
+            # ตรวจกลับด้าน: จุดของชิ้นที่อยู่กับที่ตกในชิ้นที่ขยับไหม (จับกรณีชิ้นยาวทะลุแผ่นบาง ที่จุดสุ่มของชิ้นยาวข้ามแผ่นไป)
+            lo, hi = pts.min(0), pts.max(0)
+            for b in static_ids + spin_parts:
+                if white(pid, b) or not overlap_bb(BB[b], (lo, hi)): continue
+                if any(inside(parts[pid], q, 0.5) for q in to_ref(SAMP[b], gid, vals)):
+                    issues.setdefault(b, set()).add(round(float(v), 1))
+            for g2 in others:
+                back = to_ref(pts, g2, vals)
+                for oid in groups[g2]["parts"]:
+                    if not white(pid, oid) and any(inside(parts[oid], q, 0.5) for q in back):
+                        issues.setdefault(oid, set()).add(round(float(v), 1))
+    bad2 += bool(issues)
+    print(f"  {gid:10s} {'OK' if not issues else issues}")
+verdict("2 moving groups sweep", bad2 == 0, f"{bad2} กลุ่มชน")
+
+# ---------------- egg helpers
+def egg_pts(pos, long_axis):
+    rx, ry, rz = (EGG[0], EGG[1], EGG[2]) if long_axis == "y" else (EGG[1], EGG[0], EGG[2])
+    pts = []
+    for th in np.linspace(0, math.pi, 9):
+        for ph in np.linspace(0, 2 * math.pi, 16, endpoint=False):
+            pts.append([pos[0] + rx * math.sin(th) * math.cos(ph), pos[1] + ry * math.sin(th) * math.sin(ph), pos[2] + rz * math.cos(th)])
+    return np.array(pts)
+
+PUSHERS = tuple(f"st{k}.flipper{x}" for k in (3, 5, 7) for x in ("", ".hub"))   # แขนปัดไข่แตะไข่โดยตั้งใจ
+def egg_hits(pos, la, vals, tol=1.0):
+    pts = egg_pts(pos, la)
+    hits = collide(pts, static_ids + spin_parts, tol)
+    for gid in MOVING:
+        if not groups[gid]["parts"]: continue
+        back = to_ref(pts, gid, vals)
+        for pid in groups[gid]["parts"]:
+            n = sum(1 for q in back if inside(parts[pid], q, tol))
+            if n: hits[pid] = n
+    return hits
+
+def smooth(x):
+    x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
+
+def tween_d(mo, a, b):
+    sp = mo.get("speed")
+    return max(TWEEN, abs(b - a) / sp) if sp else TWEEN
+
+def timeline(entries):
+    """ค่าของทุกกลุ่มตามเวลา จาก [(start, sequence)] ; คำสั่งซ้ำ (เวลา/สถานะเดียวกัน) นับครั้งเดียว ; กลุ่ม follows ใช้เหตุการณ์ของกลุ่มหลัก"""
+    raw = {gid: [] for gid in MOVING}
+    for st, sq in entries:
+        for kf in sq["keyframes"]:
+            for k, v in kf.get("set", {}).items():
+                if k not in groups or groups[k]["motion"]["type"] == "spin": continue
+                for gid in [k] + [g2 for g2 in MOVING if groups[g2]["motion"].get("follows") == k]:
+                    raw[gid].append((round(st + kf["t"], 6), v))
+    ev = {}
+    for gid, lst in raw.items():
+        lst = sorted(set(lst))
+        mo = groups[gid]["motion"]; cur = mo["default"]; out = []
+        for tt, v in lst:
+            a, b = mo["states"][cur], mo["states"][v]
+            out.append((tt, a, b, tween_d(mo, a, b), v)); cur = v
+        ev[gid] = out
+    def values(tt):
+        vals = {}
+        for gid in MOVING:
+            mo = groups[gid]["motion"]; val = mo["states"][mo["default"]]
+            for ts, a, b, d, _ in ev[gid]:
+                if tt >= ts - 1e-9: val = a + (b - a) * smooth((tt - ts) / d)
+            vals[gid] = val
+        return vals
+    return values, ev
+
+def walk(sq):
+    la, prev, prev_t = "x", None, 0.0
+    for kf in sq["keyframes"]:
+        e = kf.get("egg", {})
+        prev_la = la
+        la = e.get("long_axis", la)
+        yield kf, prev_la, la, prev, prev_t
+        if "pos" in e: prev, prev_t = e["pos"], kf["t"]
+
+# ---------------- 3. egg rest poses
+print("== 3. egg rest poses ==")
+bad3 = 0
+for sq in A["sequences"]:
+    vals_at, _ = timeline([(0.0, sq)])
+    for kf, _, la, prev, _ in walk(sq):
+        if not kf.get("rest") or "pos" not in kf.get("egg", {}): continue
+        hits = egg_hits(kf["egg"]["pos"], la, vals_at(kf["t"] + 1.5))
+        if not hits: continue
+        bad3 += 1
+        print(f"  {sq['id']:9s} t={kf['t']:6.3f}: {hits}")
+print(f"  {verdict('3 egg rest poses', bad3 == 0, f'{bad3} ท่า')}")
+
+# ---------------- 4. egg along path segments (path: true) ทุก ~2 มม. (ค่ากลไกตามเวลา รวม tween)
+print("== 4. egg along path segments (tol 1.0) ==")
+bad4 = 0
+for sq in A["sequences"]:
+    vals_at, _ = timeline([(0.0, sq)])
+    bad = []; n_pts = 0
+    for kf, pla, la, prev, prev_t in walk(sq):
+        if not kf.get("path") or prev is None: continue
+        p0, p1 = np.array(prev, float), np.array(kf["egg"]["pos"], float)
+        steps = max(2, int(np.linalg.norm(p1 - p0) / 2) + 1)
+        for f in np.linspace(0, 1, steps)[1:]:
+            q = p0 + (p1 - p0) * f
+            n_pts += 1
+            h = egg_hits(q, la, vals_at(prev_t + (kf["t"] - prev_t) * f))
+            for pid in PUSHERS: h.pop(pid, None)
+            if h: bad.append((kf["t"], [round(float(v), 1) for v in q], h))
+    bad4 += bool(bad)
+    print(f"  {sq['id']:9s} {n_pts:4d} pts: {'OK' if not bad else bad[:4]}")
+verdict("4 egg along paths", bad4 == 0, f"{bad4} ลำดับ")
+
+# ---------------- 4b. ไข่บนแถวสถานีต้องห่างตู้ AI / ตู้หลังอย่างน้อย 3 มม. (ทั้งตอนพักและตลอดทางที่คานพาไป ; ไม่มีค่ายอมทับ)
+print("== 4b. egg clearance to AI box / rear cabinet along the station row (≥ 3 mm) ==")
+RK0 = LAY["rocker"]; ST0 = LAY["stations"]; BM0 = LAY["beam"]
+near_ids = [pid for pid in static_ids if (pid.startswith("ai.") and not fnmatch.fnmatch(pid, "ai.*.exit.ramp")) or pid.startswith("cab.")]
+near_ids += [pid for g in groups.values() if g["id"] in ("cab.hood",) for pid in g["parts"]]
+def box_sd(p, q):
+    """ระยะมีเครื่องหมายจากจุดถึงกล่อง (ลบ = อยู่ข้างใน) ; ชิ้นที่ไม่ใช่กล่องใช้กรอบสี่เหลี่ยมของตัวอย่างจุด"""
+    mn, mx = (np.array(p["min"], float), np.array(p["max"], float)) if p["shape"] == "box" else BB[p["id"]]
+    d = np.maximum(np.maximum(mn - q, q - mx), 0)
+    out = np.linalg.norm(d, axis=1)
+    ins = np.all((q > mn) & (q < mx), axis=1)
+    out[ins] = -np.min(np.minimum(q[ins] - mn, mx - q[ins]), axis=1)
+    return out
+th, ph = np.meshgrid(np.linspace(0, math.pi, 37), np.linspace(0, 2 * math.pi, 72, endpoint=False))
+unit = np.stack([np.sin(th) * np.cos(ph), np.sin(th) * np.sin(ph), np.cos(th)], -1).reshape(-1, 3)
+egg_surf = unit * np.array([EGG[1], EGG[0], EGG[2]])        # แกนยาวขนาน X (พิกัดสเปก)
+Lr, phr = RK0["length"], math.radians(RK0["phi"])
+worst4b = (1e9, None, None)
+for k, v_st in {int(k): v for k, v in ST0["v"].items()}.items():
+    poses = [("พัก", 0.0, 0.0)]
+    if k < 7:
+        for f in np.linspace(0, 1, 25):
+            a = -phr + 2 * phr * f
+            poses.append((f"พาไป {f:.2f}", -Lr * (math.sin(a) + math.sin(phr)), BM0["egg_lifted"] + Lr * (math.cos(a) - math.cos(phr))))
+    for nm, dv, dz in poses:
+        q = egg_surf + np.array([OFF - (v_st + dv), ST0["u"], ST0["z"] + dz])
+        for pid in near_ids:
+            lo, hi = BB[pid]
+            if np.any(q.max(0) < lo - 5) or np.any(q.min(0) > hi + 5): continue
+            g = float(box_sd(parts[pid], q).min())
+            if g < worst4b[0]: worst4b = (g, pid, f"สถานี {k} {nm}")
+ok4b = worst4b[0] >= 3.0
+print(f"  ระยะใกล้สุด {worst4b[0]:.1f} มม. ที่ {worst4b[1]} ({worst4b[2]}) {'OK' if ok4b else 'FAIL'}")
+verdict("4b egg clearance to AI box / rear cabinet ≥ 3 mm", ok4b, f"{worst4b[0]:.1f} มม.")
+
+# ---------------- 5. รูปทรงสำคัญของ คานส่งไข่ และช่องต่อ
+print("== 5. คานส่งไข่ geometry / joints ==")
+ok5 = True
+ST = LAY["stations"]; BEAM = LAY["beam"]
+st_v = {int(k): v for k, v in ST["v"].items()}
+lanes = LAY["lanes"]
+ok = abs(ST["pitch"] - (lanes["L"] - lanes["R"])) < 1e-6 and abs(st_v[1] - lanes["L"]) < 1e-6 and abs(st_v[2] - lanes["R"]) < 1e-6
+ok5 &= ok
+print(f"  สถานี 1–2 อยู่หลังเลน AI ซ้าย/ขวาพอดี ระยะห่างสถานี {ST['pitch']:g} = ระยะห่างเลน: {'OK' if ok else 'FAIL'}")
+nv = BEAM["notch_v"]
+ok = all(abs(nv[i] - st_v[i + 1]) < 1e-6 and abs(nv[i] - ST["pitch"] - st_v[i + 2]) < 1e-6 for i in range(len(nv)))
+ok5 &= ok
+print(f"  ร่อง V ตรงสถานี 1–6 ตอนถอย และตรงสถานี 2–7 ตอนเลื่อน: {'OK' if ok else 'FAIL'}")
+seat_down = BEAM["z_notch_down"] + BEAM["notch_seat"]
+clear_down = ST["z"] - seat_down
+ok = clear_down >= 3
+ok5 &= ok
+print(f"  คานลง: ก้นร่องต่ำกว่าที่ต้องรับไข่ {clear_down:.1f} มม. (ไข่วางบนแท่นพักไข่โดยไม่แตะคาน) {'OK' if ok else 'FAIL'}")
+print(f"  คานยก: ไข่ลอยจากแท่นพักไข่ {BEAM['egg_lifted']:g} มม. ระหว่างเลื่อน (ข้อ 4 ตรวจตลอดทางแล้ว)")
+trays = LAY["trays"]
+hu, hz = LAY["hump"]
+for key, T in trays.items():
+    drop, gap = hz - T["z_back"], hu - T["x_back"]
+    ok = 0 < drop <= 5.0 and 0 < gap <= 2.0
+    ok5 &= ok
+    print(f"  สันแท่นพักไข่หน้าสถานี {T['station']} → ปากถาด {key}: ห่าง {gap:.1f} มม. ต่ำกว่า {drop:.1f} มม. {'OK (≤ 5)' if ok else 'FAIL'}")
+# ไข่ทรงตัวบนคานคู่: ไข่กลิ้งหน้า–หลังหลุดเมื่อแรงด้านข้างเกิน (ระยะขอบในของแผ่นคานจากกึ่งกลาง) / (ความสูงกึ่งกลางเหนือจุดรับ)
+# กลไกแขนโยก: ระยะเลื่อนจริง = ระยะห่างสถานี · คานไม่เอียงทุกท่า · ตอนโยกกลับ (คานลง) คานพ้นไข่บนแท่นพักทุกสถานี ≥ 3 มม.
+RK = LAY["rocker"]
+gsh, gca = groups["beam.shift"]["motion"], groups["beam.carry"]["motion"]
+def beam_pt(lift_v, sh_v, pt):
+    vals = dict(DEFAULTS); vals["beam.lift"] = lift_v; vals["beam.shift"] = sh_v; couple(vals)
+    return to_world(np.array([pt], float), "beam.carry", vals)[0]
+ref = SAMP["beam.tie"].mean(0)
+p_back = beam_pt(0.0, gsh["states"]["BACK"], ref); p_fwd = beam_pt(0.0, gsh["states"]["FWD"], ref)
+travel = p_fwd[0] - p_back[0]                      # พิกัดสเปก: ไข่ไหลไป +X
+ok = abs(travel - ST["pitch"]) < 0.05 and abs(p_back[2] - p_fwd[2]) < 0.05 and abs(p_back[1] - p_fwd[1]) < 0.05
+ok5 &= ok
+print(f"  แขนโยก ±{RK['phi']:.1f}° ยาว {RK['length']:g}: คานเลื่อน {travel:.2f} มม. (= ระยะห่างสถานี {ST['pitch']:g}) ปลายทางระดับเดียวกัน: {'OK' if ok else 'FAIL'}")
+tilt = 0.0
+for sh in np.linspace(gsh["states"]["BACK"], gsh["states"]["FWD"], 9):
+    vals = dict(DEFAULTS); vals["beam.shift"] = float(sh); couple(vals)
+    tilt = max(tilt, abs(vals["beam.shift"] + vals["beam.carry"]))
+ok = tilt < 1e-6
+ok5 &= ok
+print(f"  คานไม่เอียงระหว่างโยก (มุมแขนโยกคาน + มุมคาน = {tilt:.1e}°): {'OK' if ok else 'FAIL'}")
+egg_r = np.array([EGG[1], EGG[0], EGG[2]])          # ไข่ในแถวหลัง: แกนยาวขนาน X (พิกัดสเปก)
+beam_ids = [pid for pid in groups["beam.carry"]["parts"] if pid.startswith("beam.") and not pid.startswith(("beam.arm", "beam.frame", "beam.hw"))]
+beam_pts = np.vstack([SAMP[pid] for pid in beam_ids])
+min_gap = 1e9
+for sh in np.linspace(gsh["states"]["FWD"], gsh["states"]["BACK"], 41):
+    vals = dict(DEFAULTS); vals["beam.lift"] = 0.0; vals["beam.shift"] = float(sh); couple(vals)
+    w = to_world(beam_pts, "beam.carry", vals)
+    for v_st in st_v.values():
+        d = (w - np.array([OFF - v_st, LAY["stations"]["u"], ST["z"]])) / egg_r
+        rr = np.sqrt((d ** 2).sum(1))
+        # ระยะห่างจากผิวไข่โดยประมาณ (มม.) ตามแนวแกนสั้น
+        min_gap = min(min_gap, float((rr.min() - 1) * EGG[0]))
+ok = min_gap >= 3.0
+ok5 &= ok
+print(f"  โยกกลับขณะคานลง: คานห่างผิวไข่บนแท่นพักอย่างน้อย ~{min_gap:.1f} มม. (≥ 3, กลางทางคานสูงขึ้น {RK['sag']:.1f}): {'OK' if ok else 'FAIL'}")
+side_g = BEAM["side_g"]
+ok = side_g >= 0.3
+ok5 &= ok
+single = 3.0 / math.sqrt(EGG[0] ** 2 - 9.0)
+print(f"  ไข่บนคานคู่ (แผ่นห่างกึ่งกลาง ±{BEAM['plate_in']:g}–{BEAM['plate_out']:g} มม.) ทนแรงด้านข้างได้ {side_g:.2f} g "
+      f"(คานแผ่นเดียวหนา 6 ได้แค่ {single:.2f} g) {'OK (≥ 0.3 g)' if ok else 'FAIL'}")
+# แขนปัดไข่: แรงจากปลายแขนปัดไข่ผ่านกึ่งกลางไข่ ระยะแขนรอบสันแท่นพักไข่หน้าต้องพอ (ไม่กดไข่ลง) ตลอดช่วงที่ไข่พลิกถึงจุดสูงสุด
+FL = LAY["flipper"]
+sh, zh = ST["u"] - hu, hz - ST["z"]
+dd = math.hypot(sh, zh); phi0 = math.degrees(math.atan2(-zh, -sh))
+rho = FL["thick"] / 2
+tip = lambda th: (-FL["du"] + FL["length"] * math.cos(math.radians(th)), FL["dz"] + FL["length"] * math.sin(math.radians(th)))
+th, worst_fw, worst_arm, reached = FL["rest"], 0.0, 1e9, False
+for i in range(201):
+    phi = phi0 - (phi0 - 90) * i / 200
+    C = (sh + dd * math.cos(math.radians(phi)), zh + dd * math.sin(math.radians(phi)))
+    while th <= FL["kick"] and math.dist(tip(th), C) > EGG[0] + rho: th += 0.05
+    if th > FL["kick"]: break
+    T = tip(th); dx, dz = C[0] - T[0], C[1] - T[1]; L = math.hypot(dx, dz)
+    arm = abs((sh - T[0]) * dz - (zh - T[1]) * dx) / L
+    worst_arm = min(worst_arm, arm); worst_fw = max(worst_fw, abs(C[0] - sh) / arm)
+    reached = i == 200
+ok = reached and worst_arm >= 15 and worst_fw <= 1.0
+ok5 &= ok
+print(f"  แขนปัดไข่: ไข่ถึงจุดสูงสุดเหนือสันก่อนแขนปัดไข่ถึงท่า KICK {'ได้' if reached else 'ไม่ได้'} · ระยะแขนต่ำสุด {worst_arm:.1f} มม. (≥ 15) · "
+      f"แรงสูงสุด {worst_fw:.2f} เท่าน้ำหนักไข่ (≤ 1.0) {'OK' if ok else 'FAIL'}")
+pz = ST["z"] - EGG[0] * math.cos(math.radians(ST["pad_deg"]))
+print(f"  ไข่บนแท่นพัก V {ST['pad_deg']:g}° (จุดรับห่างกึ่งกลาง ±{EGG[0] * math.sin(math.radians(ST['pad_deg'])):.1f}) ทนแรงด้านข้างได้ "
+      f"{math.tan(math.radians(ST['pad_deg'])):.2f} g")
+verdict("5 คานส่งไข่ geometry / joints", ok5)
+
+# ---------------- 6. L8 ความเร็วไข่ที่ปลายถาด
+def crr_of(material):
+    for pat, v in RR.items():
+        if pat != "note" and fnmatch.fnmatch(material, pat): return v
+    return RR["*"]
+
+def surface_material(q, vals):
+    probe = np.array([q[0], q[1], q[2] - EGG[0] - 1.5])
+    for pid in static_ids:
+        lo, hi = BB[pid]
+        if np.all(probe > lo - 1) and np.all(probe < hi + 1) and inside(parts[pid], probe, 0.0):
+            return parts[pid]["material"]
+    for gid in MOVING:
+        if not groups[gid]["parts"]: continue
+        bk = to_ref(probe[None, :], gid, vals)[0]
+        for pid in groups[gid]["parts"]:
+            if inside(parts[pid], bk, 0.0): return parts[pid]["material"]
+    return None
+
+V_LIMIT = 400.0
+print(f"== 6. L8 egg speed at tray end (≤ {V_LIMIT / 1000:g} m/s ; provisional rolling resistance {', '.join(f'{k} {v}' for k, v in RR.items() if k != 'note')}) ==")
+ok6 = True
+for sq in A["sequences"]:
+    vals_at, _ = timeline([(0.0, sq)])
+    seg, v0 = [], None
+    for kf, _, la, prev, _ in walk(sq):
+        if "launch" in kf: v0, seg = kf["launch"], []
+        if v0 is not None and "pos" in kf.get("egg", {}): seg.append((np.array(kf["egg"]["pos"], float), kf["t"]))
+    z_top = seg[0][0][2]; loss = 0.0; mats = {}; stopped = False; v2l = v0 ** 2
+    for (p, tp), (q, tq) in zip(seg, seg[1:]):
+        ds = float(np.linalg.norm(q - p))
+        mat = surface_material((p + q) / 2, vals_at(tq)) or "?"
+        mats[mat] = mats.get(mat, 0) + ds
+        loss += crr_of(mat) * ds
+        v2l = v0 ** 2 + 10 / 7 * G_MM * ((z_top - q[2]) - loss)
+        if v2l < 0: stopped = True
+    v2n = v0 ** 2 + 10 / 7 * G_MM * (z_top - seg[-1][0][2])
+    vl, vn = math.sqrt(max(v2l, 0)), math.sqrt(max(v2n, 0))
+    ok = vl <= V_LIMIT and not stopped
+    ok6 &= ok
+    print(f"  {sq['id']:9s} คิดแรงต้าน {vl / 1000:.2f} m/s {'OK' if ok else ('FAIL: ไข่หยุดก่อนถึงปลายถาด' if stopped else 'FAIL')}"
+          f" | ไม่คิดแรงต้าน {vn / 1000:.2f} m/s | ลดระดับ {z_top - seg[-1][0][2]:.1f} มม. | ผิว {', '.join(f'{m} {d:.0f}' for m, d in mats.items())} มม.")
+verdict("6 L8 speed at tray end (with provisional resistance)", ok6)
+
+# ---------------- 7. ไข่จากทางลาดลงแท่นพักไข่สถานี 1–2 (ข้อมูลประกอบ)
+print("== 7. egg arriving at station 1–2 cradle (ข้อมูลประกอบ) ==")
+for sid in ("L_A", "R_A"):
+    kfs = [kf for kf in next(s for s in A["sequences"] if s["id"] == sid)["keyframes"] if "pos" in kf.get("egg", {})]
+    i_rest = next(i for i, kf in enumerate(kfs) if "ไข่ถึงแท่นพัก" in (kf.get("event") or ""))
+    i_top = max((i for i in range(i_rest) if kfs[i]["t"] >= 5.9), key=lambda i: kfs[i]["egg"]["pos"][2])
+    dz = max(kfs[i]["egg"]["pos"][2] for i in range(i_top, i_rest)) - min(kfs[i]["egg"]["pos"][2] for i in range(i_top, i_rest + 1))
+    vn = math.sqrt(300 ** 2 + 10 / 7 * G_MM * dz)
+    print(f"  {sid}: ไข่ลดระดับสูงสุด {dz:.1f} มม. → ≤ {vn / 1000:.2f} m/s ตอนลงร่อง V (แท่นพักไข่หลังและขอบกั้นบุ EVA)")
+
+# ---------------- 8. playlist: L5 / L3 / ไข่ไม่ชนกัน / ไข่ไปถูกถาด
+print("== 8. playlist timing ==")
+ok8 = True
+seq_by = {sq["id"]: sq for sq in A["sequences"]}
+entries = [(e["start"], seq_by[e["seq"]]) for e in A["demo_playlist"]]
+vals_at, EV = timeline(entries)
+starts = sorted({e["start"] for e in A["demo_playlist"]})
+per_start = len(A["demo_playlist"]) / len(starts)
+cyc = min(b - a for a, b in zip(starts, starts[1:]))
+rate = 3600 / cyc * per_start
+ok = rate >= 1000
+ok8 &= ok
+print(f"  L5 ป้อนไข่ {per_start:.0f} ฟองทุก {cyc:.1f} s → {rate:.0f} ฟอง/ชม. {'OK (≥ 1,000)' if ok else 'FAIL'}")
+servo_events = [(ts, ts + d, gid, v) for gid, lst in EV.items() for ts, a, b, d, v in lst if a != b]
+windows = [(st + kf["weigh"][0], st + kf["weigh"][1], sq["id"]) for st, sq in entries for kf in sq["keyframes"] if "weigh" in kf]
+for w0, w1, sid in windows:
+    moving = sorted({gid for a, b, gid, _ in servo_events if a < w1 and b > w0})
+    ok = not moving
+    ok8 &= ok
+    print(f"  L3 {sid:9s} อ่าน load cell {w0:5.2f}–{w1:5.2f} s: {'servo นิ่งทุกตัว OK' if ok else 'FAIL servo ขยับ ' + str(moving)}")
+real = {gid: [e for e in lst if e[1] != e[2]] for gid, lst in EV.items()}      # เฉพาะคำสั่งที่เปลี่ยนท่าจริง
+over = [(gid, round(a[0], 2), round(b[0], 2)) for gid, lst in real.items() for a, b in zip(lst, lst[1:]) if b[0] < a[0] + a[3] - 1e-6]
+ok8 &= not over
+print(f"  ทุกกลไกได้รับคำสั่งใหม่หลังขยับเสร็จ: {'OK' if not over else 'FAIL ' + str(over[:6])}")
+# N20 ตัวเดียวขับลูกกลิ้งทั้งสองเลน: คำสั่ง roller.L กับ roller.R ต้องตรงกันทุกจังหวะ
+spin_ev = {g: sorted({(round(st + kf["t"], 6), kf["set"][g]) for st, sq in entries for kf in sq["keyframes"] if g in kf.get("set", {})})
+           for g in ("roller.L", "roller.R")}
+ok = spin_ev["roller.L"] == spin_ev["roller.R"]
+ok8 &= ok
+print(f"  ลูกกลิ้งสองเลนเปิด/ปิดพร้อมกันทุกจังหวะ (N20 ตัวเดียว, {len(spin_ev['roller.L'])} คำสั่ง): {'OK' if ok else 'FAIL ' + str(sorted(set(spin_ev['roller.L']) ^ set(spin_ev['roller.R']))[:6])}")
+# ตำแหน่งไข่ทุกฟองตามเวลา (คิว + keyframe + end_pos)
+def track(e):
+    sq = seq_by[e["seq"]]; st = e["start"]
+    pts = [(q["t"], q["pos"]) for q in e.get("queue", [])]
+    kp = [(st + kf["t"], kf["egg"]["pos"]) for kf in sq["keyframes"] if "pos" in kf.get("egg", {})]
+    kp[-1] = (kp[-1][0], e["end_pos"])
+    pts = sorted(pts + kp, key=lambda p: p[0])
+    return pts
+def pos_at(tr, tt):
+    if tt < tr[0][0]: return None
+    for (t0, p0), (t1, p1) in zip(tr, tr[1:]):
+        if t0 <= tt <= t1:
+            f = 0 if t1 == t0 else (tt - t0) / (t1 - t0)
+            return [a + (b - a) * f for a, b in zip(p0, p1)]
+    return tr[-1][1]
+tracks = [track(e) for e in A["demo_playlist"]]
+t_end = max(tr[-1][0] for tr in tracks) + 0.5
+min_d, where = 1e9, None
+for tt in np.arange(0, t_end, 0.02):
+    ps = [pos_at(tr, tt) for tr in tracks]
+    for i, j in itertools.combinations(range(len(ps)), 2):
+        if ps[i] is None or ps[j] is None: continue
+        d = math.dist(ps[i], ps[j])
+        if d < min_d: min_d, where = d, (round(float(tt), 2), i, j)
+ok = min_d >= EGG[0] * 2 - 1
+ok8 &= ok
+print(f"  ไข่ไม่ชนกัน: ระยะกึ่งกลางใกล้สุด {min_d:.1f} มม. (≥ {EGG[0] * 2 - 1:g}) ที่ t, ฟอง = {where} {'OK' if ok else 'FAIL'}")
+bad_tray = []
+for e in A["demo_playlist"]:
+    key = seq_by[e["seq"]]["outcome"]
+    x0, x1 = P["meta"]["trays"][key]["x_range"]
+    if not (x0 + EGG[1] - 1 <= e["end_pos"][0] <= x1 - EGG[1] + 1): bad_tray.append((e["seq"], e["end_pos"]))
+ok8 &= not bad_tray
+print(f"  ไข่ทุกฟองไปถูกถาด (เสีย / A / B): {'OK' if not bad_tray else 'FAIL ' + str(bad_tray)}")
+verdict("8 playlist timing L5 / L3 / no egg collision / correct tray / rollers in sync", ok8)
+
+# ---------------- 9. ขนาดเครื่อง
+bb = P["meta"]["bounding_box"]
+dims = [bb["max"][i] - bb["min"][i] for i in range(3)]
+front = min(T["y_front"] for T in P["meta"]["trays"].values())
+ok9 = front >= -0.5
+print(f"== 9. machine size: กว้าง (X) {dims[0]:.0f} × ลึก (Y) {dims[1]:.0f} × สูง (Z) {dims[2]:.0f} มม. ; หน้าถาดที่ Y {front:g} ==")
+for k, T in P["meta"]["trays"].items():
+    print(f"  ถาด {k:6s} X {T['x_range'][0]:.0f}–{T['x_range'][1]:.0f}  2 แถว × {T['per_row']} = {T['capacity']} ฟอง (สถานี {T['station']})")
+verdict("9 trays do not protrude past the feed tray front", ok9, f"หน้าถาด Y {front:g}")
+
+# ---------------- 10. เลขอุปกรณ์ (devices): เลขไม่ซ้ำ ชิ้น/กลุ่มที่อ้างมีจริง servo ครบ 9 ตัวตาม L7 และทุกชิ้น servo มีเลข
+DEV = P.get("devices", [])
+dev_ids = [d["id"] for d in DEV]
+bad_dev = [d["id"] for d in DEV if not d["parts"] or any(pid not in parts for pid in d["parts"]) or (d.get("drives") and d["drives"] not in groups)]
+servo_dev = [d for d in DEV if d["kind"] == "servo"]
+servo_bodies = {pid for pid, p in parts.items() if p["material"] == "servo" and not pid.endswith(".tabs")}
+unnumbered = sorted(servo_bodies - {pid for d in servo_dev for pid in d["parts"]})
+ok10 = len(set(dev_ids)) == len(dev_ids) and not bad_dev and len(servo_dev) == 9 and not unnumbered
+print(f"== 10. devices: {len(DEV)} รายการ (servo {len(servo_dev)} / อื่น {len(DEV) - len(servo_dev)}) ==")
+for d in DEV:
+    print(f"  {d['id']:4s} {d['model']:32s} {d['name']}")
+if bad_dev: print(f"  FAIL อ้างชิ้น/กลุ่มที่ไม่มี: {bad_dev}")
+if unnumbered: print(f"  FAIL ตัว servo ที่ยังไม่มีเลข: {unnumbered}")
+verdict("10 device numbers: unique, parts exist, 9 servos all numbered", ok10, f"{len(DEV)} รายการ")
+
+print("\n== สรุป ==")
+for name, ok, detail in summary:
+    print(f"  {'✅' if ok else '❌'} {name}{'  — ' + detail if detail else ''}")
+print("done")

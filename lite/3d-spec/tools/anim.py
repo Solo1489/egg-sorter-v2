@@ -1,0 +1,422 @@
+"""Egg path keyframes for Lite (AI 2 เลน + คานส่งไข่) -> animation.json
+ลำดับ 6 แบบ: เลน L/R × เสีย/A/B ; demo_playlist ป้อนไข่คู่ทุก 6 s คานเลื่อนทุก 3 s (L5 แบบ 1)
+คำนวณในกรอบสร้างของ gen.py (u = ทิศไข่ไหลผ่าน AI, v = ไปทางซ้าย) แล้วแปลงเป็นพิกัดสเปกตอนเขียนไฟล์ (ดู frame.py)
+"""
+import os, sys
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import json, math, fnmatch
+import frame
+
+t = lambda d: math.tan(math.radians(d))
+s = lambda d: math.sin(math.radians(d))
+c = lambda d: math.cos(math.radians(d))
+PARTS = json.load(open(os.path.join(OUT, "parts.json"), encoding="utf-8"))   # รัน gen.py ก่อน anim.py
+META = PARTS["meta"]
+LAY = META["layout_build"]
+EGG_RADII = tuple(META["egg"]["radii_long_axis_y"])
+r = EGG_RADII[0]
+R = lambda v: [round(a, 2) for a in v]
+PART = {p["id"]: frame.map_part(p, inverse=True) for p in PARTS["parts"]}
+GROUP = {g["id"]: dict(g, motion=frame.map_motion(g["motion"], inverse=True)) for g in PARTS["groups"]}
+GROUP_SPEC = {g["id"]: g for g in PARTS["groups"]}
+LANES = LAY["lanes"]
+ST = LAY["stations"]
+U_E, Z_E = ST["u"], ST["z"]
+ST_V = {int(k): v for k, v in ST["v"].items()}
+LANE_ST = LAY["lane_station"]
+BEAM = LAY["beam"]
+ROCK = LAY["rocker"]
+HUMP = LAY["hump"]
+PUSHERS = {int(k): v for k, v in LAY["pushers"].items()}
+Z_GAP = Z_E - 70.0                              # ช่องกลางแท่นพักไข่ (คานคู่ลอดผ่าน) ไม่มีผิวรับไข่
+TRAYS = LAY["trays"]
+TRAY_DEG = LAY["tray_slope_deg"]
+Ztray = lambda x: 123.4 + (180 - x) * t(6)
+G_ACC = 9810.0
+V_START = 300.0
+V_MIN = 60.0
+TWEEN = 0.2
+PAD = math.radians(ST["pad_deg"])
+P_U, P_Z = r * math.sin(PAD), r * math.cos(PAD)
+pad_front_z = lambda u: Z_E - P_Z + ((U_E - P_U) - u) * math.tan(PAD)
+pad_back_z = lambda u: Z_E - P_Z + (u - (U_E + P_U)) * math.tan(PAD)
+PF, PB = ST["pad_front"], ST["pad_back"]
+EGG_SPIN_AXIS = [-v for v in GROUP_SPEC["roller.L"]["motion"]["axis"]]
+
+def tween_s(gid, a, b):
+    mo = GROUP[gid]["motion"]; sp = mo.get("speed")
+    return max(TWEEN, abs(mo["states"][b] - mo["states"][a]) / sp) if sp else TWEEN
+
+def smooth(x):
+    x = min(max(x, 0.0), 1.0)
+    return x * x * (3 - 2 * x)
+
+# ------------------------------------------------------------------ เรขาคณิตไข่ (จาก v2)
+def roller_valley_z(L):
+    r1, r2 = PART[f"ai.{L}.roller1"], PART[f"ai.{L}.roller2"]
+    half = (r2["center"][0] - r1["center"][0]) / 2
+    return r1["center"][2] + math.sqrt((r + r1["radius"]) ** 2 - half ** 2)
+
+def gate_rest(L, y):
+    pins = [p for p in PART.values() if p["id"].startswith(f"esc.{L}.pinP1")]
+    hold = GROUP[f"esc.{L}.p1"]["motion"]
+    lift = hold["states"][hold["default"]]
+    a, b, cz = EGG_RADII
+    ux, uz = (c(6), -s(6)), (s(6), c(6))
+    centre = lambda x: (x, y, Ztray(x) + cz / c(6))
+    samples = []
+    for p in pins:
+        px, py, pz = p["center"]; top = pz + p["length"] / 2 + lift; bottom = pz - p["length"] / 2 + lift
+        for i in range(41):
+            zz = bottom + (top - bottom) * i / 40
+            for k in range(48):
+                th = 2 * math.pi * k / 48
+                for rr in (0.0, p["radius"] / 2, p["radius"]):
+                    samples.append((px + rr * math.cos(th), py + rr * math.sin(th), zz))
+    def touches(x):
+        cx, cy, cc = centre(x)
+        for qx, qy, qz in samples:
+            dx, dy, dz = qx - cx, qy - cy, qz - cc
+            if ((dx * ux[0] + dz * ux[1]) / a) ** 2 + (dy / b) ** 2 + ((dx * uz[0] + dz * uz[1]) / cz) ** 2 < 1:
+                return True
+        return False
+    lo = min(p["center"][0] for p in pins) - 60
+    hi = min(p["center"][0] for p in pins)
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if touches(mid) else (mid, hi)
+    return centre(lo)
+
+def circle_cross(c1, r1, c2, r2):
+    dx, dz = c2[0] - c1[0], c2[1] - c1[1]; d = math.hypot(dx, dz)
+    a = (r1 * r1 - r2 * r2 + d * d) / (2 * d); h = math.sqrt(max(r1 * r1 - a * a, 0))
+    mx, mz = c1[0] + a * dx / d, c1[1] + a * dz / d
+    cands = [(mx + h * dz / d, mz - h * dx / d), (mx - h * dz / d, mz + h * dx / d)]
+    return max(cands, key=lambda q: q[1])
+
+def arc(center, rad, th0, th1, n):
+    return [(center[0] + rad * c(th0 + (th1 - th0) * k / n), center[1] + rad * s(th0 + (th1 - th0) * k / n)) for k in range(1, n + 1)]
+
+RAMP0, RAMP1 = LAY["ramp"]
+RAMP_DEG = math.degrees(math.atan2(RAMP1[1] - RAMP0[1], RAMP1[0] - RAMP0[0]))
+
+def over_roller_onto_ramp(L):
+    rl = PART[f"ai.{L}.roller2"]; rc = (rl["center"][0], rl["center"][2]); rr = rl["radius"]
+    hx, hz = RAMP0
+    p = circle_cross(rc, rr + r, (hx, hz), r)
+    th_r = math.degrees(math.atan2(p[1] - rc[1], p[0] - rc[0]))
+    th_h = math.degrees(math.atan2(p[1] - hz, p[0] - hx))
+    th_n = math.degrees(math.atan2(c(RAMP_DEG), -s(RAMP_DEG)))
+    pts = arc(rc, rr + r, 90, th_r, 2)
+    if th_h > th_n + 1:
+        pts += arc((hx, hz), r, th_h, th_n, max(1, round((th_h - th_n) / 15)))
+    return pts
+
+def envelope(prof, s0, s1, step=1.0, tol=0.15):
+    """เส้นทางกึ่งกลางไข่ (หน้าตัดวงกลม r) บนผิว polyline prof [(s, z)] จาก s0 ถึง s1 (เปลือกบนของวงกลมรอบผิว) แล้วลดจุด"""
+    dense = []
+    for (a, za), (b, zb) in zip(prof, prof[1:]):
+        n = max(1, int(math.hypot(b - a, zb - za) / 0.25))
+        dense += [(a + (b - a) * i / n, za + (zb - za) * i / n) for i in range(n + 1)]
+    def zc(sv):
+        return max(pz + math.sqrt(r * r - (ps - sv) ** 2) for ps, pz in dense if abs(ps - sv) < r)
+    pts, sv = [], s0
+    while sv < s1:
+        pts.append((sv, zc(sv))); sv += step
+    pts.append((s1, zc(s1)))
+    def dp(a, b):
+        (x0, z0), (x1, z1) = pts[a], pts[b]
+        L = math.hypot(x1 - x0, z1 - z0) or 1.0
+        far, i_far = 0.0, None
+        for i in range(a + 1, b):
+            d = abs((x1 - x0) * (z0 - pts[i][1]) - (x0 - pts[i][0]) * (z1 - z0)) / L
+            if d > far: far, i_far = d, i
+        if far <= tol: return [a, b]
+        return dp(a, i_far)[:-1] + dp(i_far, b)
+    return [pts[i] for i in dp(0, len(pts) - 1)]
+
+def timed(path, t0, v0=V_START, crr=lambda sv: 0.0):
+    """เวลาที่ไข่ถึงแต่ละจุด [(s, z)]: กลิ้งไม่ไถล v² = v0² + 10/7·g·(Δz − Σ Crr·ds) (ต่ำสุด V_MIN)"""
+    ts, tt, loss = [], t0, 0.0
+    z_top = path[0][1]
+    for p, q in zip(path, path[1:]):
+        ds = math.hypot(q[0] - p[0], q[1] - p[1])
+        loss += crr((p[0] + q[0]) / 2) * ds
+        v2 = v0 ** 2 + 10 / 7 * G_ACC * ((z_top - (p[1] + q[1]) / 2) - loss)
+        tt += ds / max(math.sqrt(max(v2, 0.0)), V_MIN)
+        ts.append(round(tt, 3))
+    for i in range(len(ts)):
+        ts[i] = max(ts[i], round((ts[i - 1] if i else t0) + 0.001, 3))
+    return ts
+
+def plan_point(poly, sv):
+    acc = 0.0
+    for p, q in zip(poly, poly[1:]):
+        L = math.hypot(q[0] - p[0], q[1] - p[1])
+        if sv <= acc + L or q is poly[-1]:
+            f = 0 if L == 0 else min(max((sv - acc) / L, 0), 1)
+            return (p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]))
+        acc += L
+    return poly[-1]
+
+def cum(poly):
+    out = [0.0]
+    for p, q in zip(poly, poly[1:]): out.append(out[-1] + math.hypot(q[0] - p[0], q[1] - p[1]))
+    return out
+
+def zf_of(key):
+    T = TRAYS[key]
+    return lambda x: T["z_back"] + (x - T["x_back"]) * t(TRAY_DEG)
+
+def tray_slot(key, k_row=0, row=None):
+    T = TRAYS[key]
+    zf = zf_of(key)
+    if row is None:
+        row = min(range(len(T["rows"])), key=lambda i: abs(T["rows"][i] - T["mouth_y"]))
+    x = T["slot_x"][k_row]
+    return (x, T["rows"][row], zf(x) + r / c(TRAY_DEG)), zf
+
+# ------------------------------------------------------------------ ช่วงที่ 1: ถาดป้อน → AI → แท่นพักไข่สถานี 1 / 2 (คู่ละ 6 s)
+ESC_HOLD_T = 0.30
+T_K0 = 5.85                                    # = จังหวะคานรอบ T0 + 0.85 (T0 = 5.0 คือรอบที่คานพาไข่คู่ก่อนออกจากสถานี 1–2 ครบ)
+BEAM_T0 = 5.0
+def common_ai(L):
+    y = LANES[L]
+    gate = gate_rest(L, y)
+    ramp = (195, y, 123.1 - 12 * t(10) + r / c(10))
+    valley = (235, y, roller_valley_z(L))
+    k = [
+        {"t": 0.0, "egg": {"pos": gate, "long_axis": "y"}, "rest": True, "set": {f"esc.{L}": "HOLD"}, "note": "ไข่ฟองแรกพิงหมุดกั้นหน้า รอปล่อย"},
+        {"t": 0.05, "set": {f"esc.{L}": "RELEASE"}, "note": "ประตูปล่อยไข่ ทั้ง 2 เลนปล่อยไข่พร้อมกัน"},
+        {"t": ESC_HOLD_T, "egg": {"pos": ramp}, "set": {f"esc.{L}": "HOLD"}, "event": f"เซนเซอร์นับไข่เข้า เลน {L} นับ +1"},
+        {"t": 0.55, "egg": {"pos": valley, "spin_rpm": 56, "spin_axis": EGG_SPIN_AXIS}, "rest": True,
+         "set": {f"roller.{L}": "ON", "light.top": "ON"}, "note": "ไข่คู่ลงร่องลูกกลิ้ง หมุนไข่ ถ่ายด้วยไฟบน"},
+        {"t": 2.95, "set": {"light.top": "OFF", "light.candle": "ON"}, "note": "ถ่ายโหมดส่องล่าง (candling)"},
+        {"t": 5.35, "set": {f"roller.{L}": "OFF", "light.candle": "OFF"}, "egg": {"spin_rpm": 0}, "note": "YOLO ตัดสินผลทั้ง 2 ฟอง"},
+    ]
+    rl = PART[f"ai.{L}.roller2"]
+    top2 = (rl["center"][0], rl["center"][2] + rl["radius"] + r)
+    k += [{"t": T_K0, "set": {f"k0.{L}": "KICK"}, "egg": {"pos": (241, y, valley[2] + 7.9)}, "note": "สถานี 1–2 ว่างแล้ว ตัวยกส่งไข่ทั้งคู่ดันไข่ลงแท่นพัก"},
+          {"t": round(T_K0 + 0.15, 2), "egg": {"pos": (top2[0], y, top2[1])}}]
+    tt = round(T_K0 + 0.15, 2)
+    arcs = over_roller_onto_ramp(L)
+    for q in arcs:
+        tt = round(tt + 0.05, 2)
+        k.append({"t": tt, "egg": {"pos": (q[0], y, q[1])}, "path": True})
+    k[-len(arcs)]["set"] = {f"k0.{L}": "REST"}          # ตัวยกส่งไข่ กลับเมื่อขึ้นสุดแล้ว (tween 0.2 s)
+    lip = ST["lip_u"]
+    surface = [tuple(RAMP0), tuple(RAMP1), (PF[0], pad_front_z(PF[0])), (PF[1], pad_front_z(PF[1])), (PF[1], Z_GAP),
+               (PB[0], Z_GAP), (PB[0], pad_back_z(PB[0])), (PB[1], pad_back_z(PB[1])), (lip, pad_back_z(PB[1])), (lip, Z_E + 4)]
+    path = envelope(surface, arcs[-1][0], U_E)
+    ts = timed(path, tt)
+    v_st = ST_V[LANE_ST[L]]
+    for (x, z), t1 in zip(path[1:], ts):
+        k.append({"t": t1, "egg": {"pos": (x, y, z)}, "path": True})
+    k[-1]["egg"]["pos"] = (U_E, v_st, Z_E)
+    k[-1].update({"rest": True, "event": f"ไข่ถึงแท่นพักสถานี {LANE_ST[L]}"})
+    return k
+
+# ------------------------------------------------------------------ คานส่งไข่: 1 รอบ = UP → FWD → DOWN → BACK
+T_UP, T_FWD, T_DOWN, T_BACK = 0.0, 0.25, 0.6, 0.85
+def beam_step(k, S, v_from):
+    """ไข่ที่สถานี v_from ถูกคานยกไปสถานีถัดไป ; คืน v ใหม่"""
+    lift, seat_gap = BEAM["lift"], BEAM["lift"] - BEAM["egg_lifted"]
+    up = BEAM["egg_lifted"]
+    T_sh = tween_s("beam.shift", "BACK", "FWD")
+    pitch = ST["pitch"]
+    k.append({"t": round(S + T_UP, 3), "set": {"beam.lift": "UP"}, "egg": {"pos": (U_E, v_from, Z_E)}, "path": True,
+              "note": "คานยก → เลื่อนไปทางขวา 1 สถานี → วาง → ถอย"})
+    for f in (0.64, 0.8, 1.0):
+        k.append({"t": round(S + T_UP + TWEEN * f, 3), "egg": {"pos": (U_E, v_from, Z_E + max(0.0, lift * smooth(f) - seat_gap))}, "path": True})
+    k.append({"t": round(S + T_FWD, 3), "set": {"beam.shift": "FWD"}, "egg": {"pos": (U_E, v_from, Z_E + up)}, "path": True})
+    # แขนโยก: มุม a จาก −PHI → +PHI ; คานไม่เอียงแต่เดินเป็นโค้ง (สูงขึ้น SAG กลางทาง)
+    L, phi = ROCK["length"], math.radians(ROCK["phi"])
+    for i in range(1, 13):
+        f = i / 12
+        ang = -phi + 2 * phi * smooth(f)
+        dv = -L * (math.sin(ang) + math.sin(phi))
+        dz = L * (math.cos(ang) - math.cos(phi))
+        k.append({"t": round(S + T_FWD + T_sh * f, 3), "egg": {"pos": (U_E, round(v_from + dv, 3), round(Z_E + up + dz, 3))}, "path": True})
+    v_to = v_from - pitch
+    k.append({"t": round(S + T_DOWN, 3), "set": {"beam.lift": "DOWN"}, "egg": {"pos": (U_E, v_to, Z_E + up)}, "path": True})
+    for f in (0.2, 0.36):
+        k.append({"t": round(S + T_DOWN + TWEEN * f, 3), "egg": {"pos": (U_E, v_to, Z_E + max(0.0, lift * (1 - smooth(f)) - seat_gap))}, "path": True})
+    k[-1]["egg"]["pos"] = (U_E, v_to, Z_E)
+    k.append({"t": round(S + T_BACK, 3), "set": {"beam.shift": "BACK"}, "egg": {"pos": (U_E, v_to, Z_E)}, "rest": True})
+    return v_to
+
+def station_of(v):
+    return min(ST_V, key=lambda kk: abs(ST_V[kk] - v))
+
+# ------------------------------------------------------------------ ทางออก
+def roll_to_tray(k, key, v_st, s_start, t0, v0, prof_head, crr_head):
+    """ไข่กลิ้งจากแท่นพักไข่ไปทางหน้าเครื่องลงถาด key ; prof_head = ผิวช่วงแท่นพักไข่ [(s, z)] (s = U_E − u)"""
+    T = TRAYS[key]
+    slot, zf = tray_slot(key)
+    appr = (slot[0] + 2 * (META["egg"]["diameter"] + 1), slot[1])
+    poly = [(U_E, v_st), (T["x_back"], v_st), appr, slot[:2]]
+    S = cum(poly)
+    prof = prof_head + [(S[1], zf(T["x_back"])), (S[2], zf(appr[0])), (S[3], zf(slot[0]))]
+    path = envelope(prof, s_start, S[-1])
+    crr = lambda sv: crr_head if sv < S[1] else 0.05
+    ts = timed(path, t0, v0, crr)
+    for (sv, z), t1 in zip(path[1:], ts):
+        u, v = plan_point(poly, sv)
+        k.append({"t": t1, "egg": {"pos": (u, v, z)}, "path": True})
+    k[-1].update({"rest": True, "note": f"ถึงถาด{'ไข่เสีย' if key == 'reject' else ' ' + key}"})
+    return k
+
+def cradle_prof():
+    """ผิวแท่นพักไข่ตามแนวหน้า (s = U_E − u): แท่นพักไข่หลัง → ช่องกลาง (ไม่มีผิว) → สันแท่นพักไข่หน้า"""
+    return [(U_E - PB[1], pad_back_z(PB[1])), (U_E - PB[0], pad_back_z(PB[0])), (U_E - PB[0], Z_GAP),
+            (U_E - PF[1], Z_GAP), (U_E - PF[1], pad_front_z(PF[1])), (U_E - PF[0], pad_front_z(PF[0]))]
+
+FLIP = LAY["flipper"]
+V_PUSH = 200.0                                   # ความเร็วไข่ตอนแขนปัดไข่ส่งพ้นสันแท่นพักไข่ (ปลายแขนปัดไข่ ~0.19 m/s)
+def flip_tip(theta):
+    """ปลายแขนปัดไข่ในระนาบ (s, z) เทียบกึ่งกลางไข่ที่พัก ; s = ไปทางหน้าเครื่อง"""
+    return (-FLIP["du"] + FLIP["length"] * c(theta), FLIP["dz"] + FLIP["length"] * s(theta))
+
+def exit_push(k, key, S_kick, v_st):
+    """แขนปัดไข่ (เสีย / A / B) หมุนขึ้นดันส่วนล่างด้านหลังของไข่ ไข่พลิกรอบสันแท่นพักไข่หน้าแล้วกลิ้งลงถาด"""
+    gid = PUSHERS[station_of(v_st)]
+    t_k = round(S_kick, 3)
+    name = {"f1": "แขนปัดไข่เสีย", "k1": "แขนปัดไข่ A", "kB": "แขนปัดไข่ B"}[gid]
+    k.append({"t": t_k, "set": {gid: "KICK"}, "egg": {"pos": (U_E, v_st, Z_E)},
+              "note": f"{name} ดันส่วนล่างด้านหลังของไข่ → ถาด{'ไข่เสีย' if key == 'reject' else ' ' + key}"})
+    sh, zh = U_E - HUMP[0], HUMP[1] - Z_E
+    d = math.hypot(sh, zh)
+    phi = math.degrees(math.atan2(-zh, -sh))           # ไข่พลิกรอบสัน: กึ่งกลาง = H + d (cos φ, sin φ)
+    rho = FLIP["thick"] / 2
+    t_l = None
+    for i in range(1, 21):
+        f = i / 20
+        th = FLIP["rest"] + (FLIP["kick"] - FLIP["rest"]) * smooth(f)
+        T = flip_tip(th)
+        while phi > 90 and math.dist(T, (sh + d * c(phi), zh + d * s(phi))) < r + rho:
+            phi -= 0.1
+        cs, cz = sh + d * c(max(phi, 90)), zh + d * s(max(phi, 90))
+        tt = round(t_k + TWEEN * f, 3)
+        k.append({"t": tt, "egg": {"pos": (U_E - cs, v_st, Z_E + cz)}, "path": True})
+        if phi <= 90:
+            t_l = tt; break
+    assert t_l is not None, "แขนปัดไข่ดันไข่ไม่ถึงสันแท่นพักไข่"
+    k[-1].update({"launch": V_PUSH, "note": "ไข่พ้นสันแท่นพักไข่หน้า"})
+    k[-1].pop("path", None)
+    n0 = len(k)
+    k = roll_to_tray(k, key, v_st, sh, t_l, V_PUSH, cradle_prof(), 0.02)
+    i_rest = next(i for i in range(n0, len(k)) if k[i]["t"] >= t_k + TWEEN + 0.01)   # แขนปัดไข่กลับเมื่อหมุนถึงท่าแล้ว
+    k[i_rest].setdefault("set", {})[gid] = "REST"
+    return k
+
+def weigh(k, S, grade):
+    w0, w1 = round(S + 2.0, 3), round(S + 2.3, 3)
+    k.append({"t": w0, "weigh": [w0, w1], "event": f"load cell อ่านค่า (servo ทุกตัวนิ่ง) → {'≥' if grade == 'A' else '<'} 65 g → เกรด {grade}"})
+    return k
+
+def sequence(L, outcome):
+    k = common_ai(L)
+    v = ST_V[LANE_ST[L]]
+    exit_st = {"reject": 3, "A": 5, "B": 7}[outcome]
+    S = BEAM_T0 + 3.0
+    while True:
+        v = beam_step(k, S, v)
+        if station_of(v) == 5 and outcome in ("A", "B"):
+            k = weigh(k, S, outcome)
+        if station_of(v) == exit_st:
+            break
+        S += 3.0
+    # แขนปัดไข่ F1 / KB ดันเมื่อคานลงและหยุดสนิท (S + 1.2) ; แขนปัดไข่ K1 ดันหลังอ่านค่า load cell
+    k = exit_push(k, outcome, S + (2.35 if outcome == "A" else 1.2), v)
+    k.sort(key=lambda kf: kf["t"])
+    return k
+
+SEQ_BUILD = {(L, o): sequence(L, o) for L in ("L", "R") for o in ("reject", "A", "B")}
+
+LONG_AXIS = {"y": "x", "x": "y"}
+def to_spec(kfs):
+    out = []
+    for kf in kfs:
+        q = {"t": kf["t"]}
+        if "egg" in kf:
+            e = dict(kf["egg"])
+            if "pos" in e: e["pos"] = R(frame.pt(e["pos"]))
+            if "long_axis" in e: e["long_axis"] = LONG_AXIS[e["long_axis"]]
+            q["egg"] = e
+        q.update({k_: v_ for k_, v_ in kf.items() if k_ not in ("t", "egg")})
+        out.append(q)
+    return out
+
+seqs = [{"id": f"{L}_{o}", "lane": L, "outcome": o, "keyframes": to_spec(SEQ_BUILD[(L, o)])} for L in ("L", "R") for o in ("reject", "A", "B")]
+GROUPS = {g["id"]: g for g in PARTS["groups"]}
+ACTUATORS = {gid: list(GROUPS[gid]["motion"]["states"])
+             for gid in sorted({k for sq in seqs for kf in sq["keyframes"] for k in kf.get("set", {}) if k in GROUPS})}
+def led_parts(pattern):
+    return [p["id"] for p in PARTS["parts"] if fnmatch.fnmatch(p["id"], pattern) and p["material"] == "led"]
+LIGHTS = {"light.top": {"parts": led_parts("ai.led.top.*"), "states": ["OFF", "ON"], "default": "OFF"},
+          "light.candle": {"parts": led_parts("ai.*.candle.led"), "states": ["OFF", "ON"], "default": "OFF"}}
+
+# ------------------------------------------------------------------ demo_playlist: ไข่คู่ทุก 6 s (L5 แบบ 1 ~1,200 ฟอง/ชม.)
+PAIR_CYCLE = 6.0
+PAIRS = [("A", "reject"), ("B", "A"), ("reject", "B"), ("A", "B")]      # (เลนซ้าย, เลนขวา)
+QUEUE_SLOTS, QUEUE_MOVE_T = 3, 0.3
+def queue_slot(L, kq):
+    gx, gy, _ = SEQ_BUILD[(L, "A")][0]["egg"]["pos"]
+    x = gx - kq * EGG_RADII[0] * 2 * c(6)
+    return R(frame.pt((x, gy, Ztray(x) + EGG_RADII[2] / c(6))))
+used = {}
+PLAYLIST = []
+lane_starts = {"L": [], "R": []}
+for m, pair in enumerate(PAIRS):
+    start = round(m * PAIR_CYCLE, 2)
+    for L, outcome in zip(("L", "R"), pair):
+        n = used.get(outcome, 0); used[outcome] = n + 1
+        rows = TRAYS[outcome]["rows"]
+        near = min(range(len(rows)), key=lambda i: abs(rows[i] - TRAYS[outcome]["mouth_y"]))
+        order = [(0, near), (0, 1 - near), (1, near), (1, 1 - near), (2, near), (2, 1 - near)]
+        kr, row = order[n]
+        slot, _ = tray_slot(outcome, kr, row)
+        before = lane_starts[L]
+        i = len(before)
+        if i < QUEUE_SLOTS:
+            appear, slot_k, pending = 0.0, i, before
+        else:
+            appear = round(before[i - QUEUE_SLOTS] + ESC_HOLD_T + QUEUE_MOVE_T, 2)
+            slot_k, pending = QUEUE_SLOTS - 1, before[i - QUEUE_SLOTS + 1:]
+        queue = [{"t": appear, "pos": queue_slot(L, slot_k)}]
+        for st in pending:
+            queue += [{"t": round(st + ESC_HOLD_T, 2), "pos": queue_slot(L, slot_k)},
+                      {"t": round(st + ESC_HOLD_T + QUEUE_MOVE_T, 2), "pos": queue_slot(L, slot_k - 1)}]
+            slot_k -= 1
+        PLAYLIST.append({"seq": f"{L}_{outcome}", "start": start, "end_pos": R(frame.pt(slot)), "queue": queue})
+        lane_starts[L].append(start)
+
+anim = {
+    "meta": {"units": {"length": "mm", "time": "s"}, "egg_radii_long_axis_y": list(EGG_RADII),
+             "long_axis": "x = แกนยาวของไข่ขนาน X (เครื่อง Lite ใช้ท่านี้ตลอด: กลิ้งไป ±Y, ถูกคานพาไปตาม X) ; y = แกนยาวขนาน Y",
+             "interpolation": "egg.pos เชิงเส้นระหว่าง keyframe ; actuator tween แบบ smoothstep 0.2 s หรือ |Δ| / motion.speed ; กลุ่มที่มี motion.parent ขยับซ้อนบนกลุ่มแม่",
+             "rolling": f"มุมกลิ้งของไข่ = ระยะทางตั้งฉากกับแกนยาว / {r:g} rad รอบแกนยาว",
+             "pair_cycle_s": PAIR_CYCLE, "beam_cycle_s": 3.0,
+             "weigh": "keyframe ที่มี weigh = [t0, t1] คือช่วงที่ load cell อ่านค่า (ห้าม servo ขยับ, L3)",
+             "launch": "keyframe ที่มี launch = ความเร็วเริ่ม (มม./s) ของช่วงที่ไข่กลิ้งลงถาด ใช้ใน check.py ข้อ L8",
+             "shared": "ไข่หลายฟองใน playlist สั่งคานและไฟด้วยคำสั่งเดียวกันในเวลาเดียวกัน ให้นับเป็นคำสั่งเดียว"},
+    "actuators": ACTUATORS,
+    "lights": LIGHTS,
+    "sequences": seqs,
+    "demo_playlist": PLAYLIST,
+    "rules": [
+        "ประตูปล่อยไข่ ทั้ง 2 เลนปล่อยไข่พร้อมกันทุก 6 s ; ตัวยกส่งไข่ดันไข่คู่ลงสถานี 1–2 ได้เมื่อคานพาไข่คู่ก่อนหน้าออกไปครบ 2 รอบแล้ว",
+        "คานส่งไข่ เลื่อน 1 สถานีทุก 3 s: ยก → แขนโยกพาไปขวา (โค้ง) → วาง → โยกกลับ",
+        "ไข่ร้าว: แขนปัดไข่เสียที่สถานี 3 ดันไข่ลงถาดเสีย (ไม่ผ่านตาชั่ง)",
+        "สถานี 5: อ่าน load cell เมื่อคานลงและถอยแล้ว และ servo ทุกตัวนิ่ง (L3) ; ≥ 65 g → แขนปัดไข่ A ดันลงถาด A",
+        "ไข่ที่เหลือ (< 65 g / ค่าชั่งเชื่อไม่ได้ / ไม่มีผลชั่ง): แขนปัดไข่ B ที่สถานี 7 ดันไข่ลงถาด B",
+        "ESP32 เก็บสถานะไข่รายสถานีเป็น shift register เลื่อนตามคาน",
+    ],
+}
+json.dump(anim, open(os.path.join(OUT, "animation.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+for sq in seqs:
+    kf = sq["keyframes"]
+    print(f"{sq['id']:9s} end t = {kf[-1]['t']:6.2f}  final pos {kf[-1]['egg']['pos']}  keyframes {len(kf)}")
+print("playlist", [(p["seq"], p["start"], p["end_pos"][:2]) for p in PLAYLIST])

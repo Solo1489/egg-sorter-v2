@@ -1,4 +1,7 @@
 # ตรวจสเปก (npm run verify) แล้ว build เว็บโมเดล 3D ขึ้น GitHub Pages ทุกครั้งที่ push เข้า main
+#   /<repo>/     = เครื่อง Lite (lite/web3d อ่านสเปกจาก lite/3d-spec) — แบบหลัก
+#   /<repo>/v2/  = เครื่อง v2 (web3d อ่านสเปกจาก 3d-spec) — git tag v2
+# สเปกของเครื่องใดไม่ผ่าน verify → ไม่ deploy ทั้งคู่
 name: Deploy 3D model to GitHub Pages
 
 on:
@@ -18,24 +21,43 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web3d
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: web3d/package-lock.json
-      - run: npm ci
-      - run: npm run verify
-      - run: npm run build
+          cache-dependency-path: |
+            lite/web3d/package-lock.json
+            web3d/package-lock.json
+
+      - name: Lite — install, verify, build
+        working-directory: lite/web3d
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+        run: |
+          npm ci
+          npm run verify
+          npm run build
+
+      - name: v2 — install, verify, build
+        working-directory: web3d
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/v2/
+        run: |
+          npm ci
+          npm run verify
+          npm run build
+
+      - name: Combine sites (Lite at root, v2 under /v2/)
+        run: |
+          mkdir -p site/v2
+          cp -r lite/web3d/dist/. site/
+          cp -r web3d/dist/. site/v2/
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web3d/dist
+          path: site
 
   deploy:
     needs: build
