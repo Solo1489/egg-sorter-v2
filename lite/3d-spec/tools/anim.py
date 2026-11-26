@@ -33,7 +33,9 @@ PUSHERS = {int(k): v for k, v in LAY["pushers"].items()}
 Z_GAP = Z_E - 70.0                              # ช่องกลางแท่นพักไข่ (คานคู่ลอดผ่าน) ไม่มีผิวรับไข่
 TRAYS = LAY["trays"]
 TRAY_DEG = LAY["tray_slope_deg"]
-Ztray = lambda x: 123.4 + (180 - x) * t(6)
+FEED_DEG = LAY["feed"]["slope_deg"]              # ความชันพื้นถาดป้อน (L19) ; หมุนรอบปลายเลนฝั่งตู้ AI (u 180, z 123.4) เหมือน gen.py
+Ztray = lambda x: 123.4 + (180 - x) * t(FEED_DEG)
+FEED_LIFT = LAY["feed"]["egg_lift"]              # L20: ไข่ออกแบบในร่อง V นั่งสูงกว่าเส้นพื้นอ้างอิง + r เท่านี้ (ร่องลึกตามไข่เล็กสุด)
 G_ACC = 9810.0
 V_START = 300.0
 V_MIN = 60.0
@@ -64,8 +66,8 @@ def gate_rest(L, y):
     hold = GROUP[f"esc.{L}.p1"]["motion"]
     lift = hold["states"][hold["default"]]
     a, b, cz = EGG_RADII
-    ux, uz = (c(6), -s(6)), (s(6), c(6))
-    centre = lambda x: (x, y, Ztray(x) + cz / c(6))
+    ux, uz = (c(FEED_DEG), -s(FEED_DEG)), (s(FEED_DEG), c(FEED_DEG))
+    centre = lambda x: (x, y, Ztray(x) + (cz + FEED_LIFT) / c(FEED_DEG))
     samples = []
     for p in pins:
         px, py, pz = p["center"]; top = pz + p["length"] / 2 + lift; bottom = pz - p["length"] / 2 + lift
@@ -137,14 +139,20 @@ def envelope(prof, s0, s1, step=1.0, tol=0.15):
         return dp(a, i_far)[:-1] + dp(i_far, b)
     return [pts[i] for i in dp(0, len(pts) - 1)]
 
-def timed(path, t0, v0=V_START, crr=lambda sv: 0.0):
-    """เวลาที่ไข่ถึงแต่ละจุด [(s, z)]: กลิ้งไม่ไถล v² = v0² + 10/7·g·(Δz − Σ Crr·ds) (ต่ำสุด V_MIN)"""
-    ts, tt, loss = [], t0, 0.0
-    z_top = path[0][1]
+TRACK = LAY["track"]
+RR = META["rolling_resistance"]
+def crr_of(material):
+    for pat, v in RR.items():
+        if pat != "note" and fnmatch.fnmatch(material, pat): return v
+    return RR["*"]
+
+def timed(path, t0, v0=V_START, crr=lambda sv: 0.0, inertia=lambda sv: TRACK["flat"]["inertia_k"]):
+    """เวลาที่ไข่ถึงแต่ละจุด [(s, z)]: กลิ้งไม่ไถล d(v²) = 2g/(1 + k)·(dz − Crr·ds) (k = I / m r_eff² ตามแบบผิว ; ต่ำสุด V_MIN)"""
+    ts, tt, v2 = [], t0, v0 ** 2
     for p, q in zip(path, path[1:]):
         ds = math.hypot(q[0] - p[0], q[1] - p[1])
-        loss += crr((p[0] + q[0]) / 2) * ds
-        v2 = v0 ** 2 + 10 / 7 * G_ACC * ((z_top - (p[1] + q[1]) / 2) - loss)
+        sv = (p[0] + q[0]) / 2
+        v2 += 2 * G_ACC / (1 + inertia(sv)) * ((p[1] - q[1]) - crr(sv) * ds)
         tt += ds / max(math.sqrt(max(v2, 0.0)), V_MIN)
         ts.append(round(tt, 3))
     for i in range(len(ts)):
@@ -170,29 +178,56 @@ def zf_of(key):
     T = TRAYS[key]
     return lambda x: T["z_back"] + (x - T["x_back"]) * t(TRAY_DEG)
 
-def tray_slot(key, k_row=0, row=None):
+# L20 ถาดร่องตัว Y: ไข่เลือกร่องเองที่จุดแยก (ของจริงสุ่ม / ล้นไปอีกร่องเมื่อร่องหนึ่งเต็ม) ; ในแอนิเมชันกำหนดให้ไข่เลนซ้ายไปร่อง 0 เลนขวาไปร่อง 1
+BRANCH = {"L": 0, "R": 1}
+def tray_slot(key, k_row=0, row=0):
+    """ช่องที่ k_row (นับจากหน้าถาด) ของร่อง row → ((u, v, z), zf)"""
     T = TRAYS[key]
     zf = zf_of(key)
-    if row is None:
-        row = min(range(len(T["rows"])), key=lambda i: abs(T["rows"][i] - T["mouth_y"]))
-    x = T["slot_x"][k_row]
-    return (x, T["rows"][row], zf(x) + r / c(TRAY_DEG)), zf
+    x, v = T["slots"][row][k_row]
+    return (x, v, zf(x) + r / c(TRAY_DEG)), zf
 
 # ------------------------------------------------------------------ ช่วงที่ 1: ถาดป้อน → AI → แท่นพักไข่สถานี 1 / 2 (คู่ละ 6 s)
-ESC_HOLD_T = 0.30
+# L20: จังหวะประตูปล่อยไข่คิดจากฟิสิกส์ (เลนชัน 2° ในร่อง V ไข่ออกตัวช้ากว่า v2 ที่ชัน 6° มาก)
+# หมุดกั้นหน้าลงสุดก่อน (RELEASE + tween) ไข่จึงเริ่มกลิ้งจากหยุดนิ่ง → ปลายร่อง V → ทางลาดตู้ AI 10° ; หมุดกลับ HOLD เมื่อไข่พ้นหมุดแล้ว
+T_RELEASE = 0.05
+def release_times(gate_u):
+    tv = TRACK["feed"]
+    t_start = T_RELEASE + TWEEN
+    a1 = G_ACC * (s(FEED_DEG) - crr_of(tv["material"]) * tv["normal_factor"]) / (1 + tv["inertia_k"])
+    t1 = math.sqrt(2 * ((LAY["feed"]["v_end_u"] - gate_u) / c(FEED_DEG)) / a1)
+    v1 = a1 * t1
+    a2 = G_ACC * (s(10) - crr_of("acrylic_clear")) / (1 + TRACK["flat"]["inertia_k"])
+    d2 = 195 - LAY["feed"]["v_end_u"]
+    t2 = (-v1 + math.sqrt(v1 * v1 + 2 * a2 * d2)) / a2
+    return round(t_start, 3), round(t_start + t1, 3), round(t_start + t1 + t2, 3), a1
+T_GO, T_VEND, T_RAMP, A_FEED = release_times(gate_rest("L", LANES["L"])[0])
+# หมุดกลับ HOLD หลังไข่ฟองนี้พ้นหมุด (ฟองถัดไปถูกหมุดกั้นหลังรอไว้) และต้องไม่ขยับระหว่าง load cell อ่านค่า (L3):
+# ช่วงอ่าน = รอบคาน + 2.0–2.3 s ; รอบคานเริ่ม BEAM_T0 ทุก 3 s → เทียบเวลาเริ่มคู่ (ทุก 6 s) ได้ 1.0–1.3 และ 4.0–4.3 s
+WEIGH_REL = sorted(((5.0 + 2.0 + 3.0 * kk) % 6.0, (5.0 + 2.3 + 3.0 * kk) % 6.0) for kk in (0, 1))
+ESC_HOLD_T = round(T_RAMP + 0.05, 2)
+for w0, w1 in WEIGH_REL:
+    if ESC_HOLD_T < w1 + 0.05 and ESC_HOLD_T + TWEEN > w0 - 0.05:
+        ESC_HOLD_T = round(w1 + 0.05, 2)
+T_VALLEY = round(T_RAMP + 0.3, 2)                    # ไข่ลงร่องลูกกลิ้ง เริ่มหมุนตรวจ (คิดจากเวลาที่ไข่ถึงทางลาด ไม่ผูกกับหมุด)
 T_K0 = 5.85                                    # = จังหวะคานรอบ T0 + 0.85 (T0 = 5.0 คือรอบที่คานพาไข่คู่ก่อนออกจากสถานี 1–2 ครบ)
 BEAM_T0 = 5.0
 def common_ai(L):
     y = LANES[L]
     gate = gate_rest(L, y)
     ramp = (195, y, 123.1 - 12 * t(10) + r / c(10))
+    v_end = LAY["feed"]["v_end_u"]
     valley = (235, y, roller_valley_z(L))
     k = [
         {"t": 0.0, "egg": {"pos": gate, "long_axis": "y"}, "rest": True, "set": {f"esc.{L}": "HOLD"}, "note": "ไข่ฟองแรกพิงหมุดกั้นหน้า รอปล่อย"},
         {"t": 0.05, "set": {f"esc.{L}": "RELEASE"}, "note": "ประตูปล่อยไข่ ทั้ง 2 เลนปล่อยไข่พร้อมกัน"},
-        {"t": ESC_HOLD_T, "egg": {"pos": ramp}, "set": {f"esc.{L}": "HOLD"}, "event": f"เซนเซอร์นับไข่เข้า เลน {L} นับ +1"},
-        {"t": 0.55, "egg": {"pos": valley, "spin_rpm": 56, "spin_axis": EGG_SPIN_AXIS}, "rest": True,
+        {"t": T_GO, "egg": {"pos": gate}, "note": "หมุดกั้นหน้าลงสุด ไข่เริ่มกลิ้ง"},
+        {"t": T_VEND, "egg": {"pos": (v_end, y, Ztray(v_end) + (r + FEED_LIFT) / c(FEED_DEG))},
+         "path": True, "note": "ปลายร่อง V → ทางลาดเรียบหน้าตู้ AI (ไข่ลงขั้นเล็กน้อย ไม่ต้องปีน)"},
+        {"t": T_RAMP, "egg": {"pos": ramp}, "event": f"เซนเซอร์นับไข่เข้า เลน {L} นับ +1"},
+        {"t": T_VALLEY, "egg": {"pos": valley, "spin_rpm": 56, "spin_axis": EGG_SPIN_AXIS}, "rest": True,
          "set": {f"roller.{L}": "ON", "light.top": "ON"}, "note": "ไข่คู่ลงร่องลูกกลิ้ง หมุนไข่ ถ่ายด้วยไฟบน"},
+        {"t": ESC_HOLD_T, "set": {f"esc.{L}": "HOLD"}, "note": "ประตูปล่อยไข่กลับ HOLD (หลังช่วงอ่าน load cell ; L3)"},
         {"t": 2.95, "set": {"light.top": "OFF", "light.candle": "ON"}, "note": "ถ่ายโหมดส่องล่าง (candling)"},
         {"t": 5.35, "set": {f"roller.{L}": "OFF", "light.candle": "OFF"}, "egg": {"spin_rpm": 0}, "note": "YOLO ตัดสินผลทั้ง 2 ฟอง"},
     ]
@@ -251,17 +286,26 @@ def station_of(v):
     return min(ST_V, key=lambda kk: abs(ST_V[kk] - v))
 
 # ------------------------------------------------------------------ ทางออก
-def roll_to_tray(k, key, v_st, s_start, t0, v0, prof_head, crr_head):
-    """ไข่กลิ้งจากแท่นพักไข่ไปทางหน้าเครื่องลงถาด key ; prof_head = ผิวช่วงแท่นพักไข่ [(s, z)] (s = U_E − u)"""
+def roll_to_tray(k, key, v_st, s_start, t0, v0, prof_head, crr_head, row=0):
+    """ไข่กลิ้งจากแท่นพักไข่ไปทางหน้าเครื่องลงถาด key ตามกึ่งกลางร่อง row (ร่องต้น → จุดแยก → ร่องแยก) ; prof_head = ผิวช่วงแท่นพักไข่ [(s, z)] (s = U_E − u)"""
     T = TRAYS[key]
-    slot, zf = tray_slot(key)
-    appr = (slot[0] + 2 * (META["egg"]["diameter"] + 1), slot[1])
-    poly = [(U_E, v_st), (T["x_back"], v_st), appr, slot[:2]]
+    slot, zf = tray_slot(key, 0, row)
+    poly = [(U_E, v_st)] + [tuple(p) for p in T["paths"][row] if p[0] > slot[0] + 1e-6] + [slot[:2]]
     S = cum(poly)
-    prof = prof_head + [(S[1], zf(T["x_back"])), (S[2], zf(appr[0])), (S[3], zf(slot[0]))]
+    prof = prof_head + [(S[i], zf(poly[i][0])) for i in range(1, len(poly))]
     path = envelope(prof, s_start, S[-1])
-    crr = lambda sv: crr_head if sv < S[1] else 0.05
-    ts = timed(path, t0, v0, crr)
+    # L20: envelope ลดจุดตามความสูงไข่อย่างเดียว ในถาดความสูงเป็นเส้นตรงจึงเหลือไม่กี่จุด → ไข่ตัดโค้งร่องตัว Y เป็นเส้นตรง
+    # เติมจุดที่ทุกจุดของเส้นกลางร่อง (ทุก 5 มม.) โดยประมาณความสูงเชิงเส้นจาก envelope
+    def z_on(sv):
+        for (a, za), (b, zb) in zip(path, path[1:]):
+            if a <= sv <= b: return za + (zb - za) * ((sv - a) / (b - a) if b > a else 0)
+        return path[-1][1]
+    extra = [(sv, z_on(sv)) for sv in S[1:-1] if path[0][0] < sv < path[-1][0]]
+    path = sorted({round(sv, 4): (sv, z) for sv, z in path + extra}.values())
+    tr = TRACK["trays"]                                # L20: ในถาดไข่วิ่งบนรางแท่งคู่
+    crr = lambda sv: crr_head if sv < S[1] else crr_of(tr["material"]) * tr["normal_factor"]
+    inertia = lambda sv: TRACK["flat"]["inertia_k"] if sv < S[1] else tr["inertia_k"]
+    ts = timed(path, t0, v0, crr, inertia)
     for (sv, z), t1 in zip(path[1:], ts):
         u, v = plan_point(poly, sv)
         k.append({"t": t1, "egg": {"pos": (u, v, z)}, "path": True})
@@ -279,7 +323,7 @@ def flip_tip(theta):
     """ปลายแขนปัดไข่ในระนาบ (s, z) เทียบกึ่งกลางไข่ที่พัก ; s = ไปทางหน้าเครื่อง"""
     return (-FLIP["du"] + FLIP["length"] * c(theta), FLIP["dz"] + FLIP["length"] * s(theta))
 
-def exit_push(k, key, S_kick, v_st):
+def exit_push(k, key, S_kick, v_st, row=0):
     """แขนปัดไข่ (เสีย / A / B) หมุนขึ้นดันส่วนล่างด้านหลังของไข่ ไข่พลิกรอบสันแท่นพักไข่หน้าแล้วกลิ้งลงถาด"""
     gid = PUSHERS[station_of(v_st)]
     t_k = round(S_kick, 3)
@@ -306,7 +350,7 @@ def exit_push(k, key, S_kick, v_st):
     k[-1].update({"launch": V_PUSH, "note": "ไข่พ้นสันแท่นพักไข่หน้า"})
     k[-1].pop("path", None)
     n0 = len(k)
-    k = roll_to_tray(k, key, v_st, sh, t_l, V_PUSH, cradle_prof(), 0.02)
+    k = roll_to_tray(k, key, v_st, sh, t_l, V_PUSH, cradle_prof(), 0.02, row)
     i_rest = next(i for i in range(n0, len(k)) if k[i]["t"] >= t_k + TWEEN + 0.01)   # แขนปัดไข่กลับเมื่อหมุนถึงท่าแล้ว
     k[i_rest].setdefault("set", {})[gid] = "REST"
     return k
@@ -329,7 +373,7 @@ def sequence(L, outcome):
             break
         S += 3.0
     # แขนปัดไข่ F1 / KB ดันเมื่อคานลงและหยุดสนิท (S + 1.2) ; แขนปัดไข่ K1 ดันหลังอ่านค่า load cell
-    k = exit_push(k, outcome, S + (2.35 if outcome == "A" else 1.2), v)
+    k = exit_push(k, outcome, S + (2.35 if outcome == "A" else 1.2), v, BRANCH[L])
     k.sort(key=lambda kf: kf["t"])
     return k
 
@@ -360,23 +404,25 @@ LIGHTS = {"light.top": {"parts": led_parts("ai.led.top.*"), "states": ["OFF", "O
 
 # ------------------------------------------------------------------ demo_playlist: ไข่คู่ทุก 6 s (L5 แบบ 1 ~1,200 ฟอง/ชม.)
 PAIR_CYCLE = 6.0
-PAIRS = [("A", "reject"), ("B", "A"), ("reject", "B"), ("A", "B")]      # (เลนซ้าย, เลนขวา)
-QUEUE_SLOTS, QUEUE_MOVE_T = 3, 0.3
+# ผู้ใช้ 2026-11-27: จำลองป้อนเต็ม 1 รอบ = 20 ฟอง (เลนละ FEED_N = 10) เริ่มจากเลนป้อนเต็ม ; เกรดกระจายราว A 9 / B 8 / เสีย 3
+# ไข่เลนซ้ายไปร่อง 0 เลนขวาไปร่อง 1 ของถาด (BRANCH) → จำนวนต่อร่องต้องไม่เกินช่องในถาด (assert ด้านล่าง)
+PAIRS = [("A", "reject"), ("B", "A"), ("A", "B"), ("A", "A"), ("B", "B"),
+         ("reject", "A"), ("A", "B"), ("B", "A"), ("A", "reject"), ("B", "B")]      # (เลนซ้าย, เลนขวา)
+QUEUE_SLOTS = LAY["feed"]["n"]                       # แสดงคิวเต็มเลน (เลนละ FEED_N ฟอง)
+QUEUE_MOVE_T = round(math.sqrt(2 * EGG_RADII[0] * 2 / A_FEED), 2)   # ไข่ในคิวเลื่อนขึ้น 1 ช่อง (ออกตัวจากหยุดนิ่งในร่อง V)
 def queue_slot(L, kq):
     gx, gy, _ = SEQ_BUILD[(L, "A")][0]["egg"]["pos"]
-    x = gx - kq * EGG_RADII[0] * 2 * c(6)
-    return R(frame.pt((x, gy, Ztray(x) + EGG_RADII[2] / c(6))))
+    x = gx - kq * EGG_RADII[0] * 2 * c(FEED_DEG)
+    return R(frame.pt((x, gy, Ztray(x) + (EGG_RADII[2] + FEED_LIFT) / c(FEED_DEG))))
 used = {}
 PLAYLIST = []
 lane_starts = {"L": [], "R": []}
 for m, pair in enumerate(PAIRS):
     start = round(m * PAIR_CYCLE, 2)
     for L, outcome in zip(("L", "R"), pair):
-        n = used.get(outcome, 0); used[outcome] = n + 1
-        rows = TRAYS[outcome]["rows"]
-        near = min(range(len(rows)), key=lambda i: abs(rows[i] - TRAYS[outcome]["mouth_y"]))
-        order = [(0, near), (0, 1 - near), (1, near), (1, 1 - near), (2, near), (2, 1 - near)]
-        kr, row = order[n]
+        row = BRANCH[L]                                  # L20: ร่องของเลนนี้ (ดู BRANCH)
+        kr = used.get((outcome, row), 0); used[(outcome, row)] = kr + 1
+        assert kr < len(TRAYS[outcome]["slots"][row]), (outcome, row, "ไข่เกินช่องในร่องของถาด")
         slot, _ = tray_slot(outcome, kr, row)
         before = lane_starts[L]
         i = len(before)

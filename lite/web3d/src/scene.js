@@ -13,14 +13,15 @@ const TABLE_SIZE_FACTOR = 2.5;
 const KEY_LIGHT_DIRECTION_SPEC = [-0.45, -0.6, 1];
 const SHADOW_MAP_SIZE = 2048;
 
-function createTable(machineSphere) {
+/** พื้นโต๊ะอยู่ที่ผิวล่างสุดของเครื่อง (L21: ใต้โครง 2020 ไม่ใช่ Z 0 ของสเปก) */
+function createTable(machineSphere, floorY) {
   const size = machineSphere.radius * 2 * TABLE_SIZE_FACTOR;
   const table = new THREE.Mesh(
     new THREE.PlaneGeometry(size, size),
     new THREE.MeshStandardMaterial({
       color: TABLE_COLOR,
       roughness: 0.9,
-      // กันกระพริบกับผิวล่างของแผ่นฐานที่อยู่ระนาบเดียวกัน (Z = 0)
+      // กันกระพริบกับผิวล่างของโครงฐานที่อยู่ระนาบเดียวกัน
       polygonOffset: true,
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1,
@@ -28,7 +29,7 @@ function createTable(machineSphere) {
   );
   table.name = 'table';
   table.rotation.x = -Math.PI / 2;
-  table.position.set(machineSphere.center.x, 0, machineSphere.center.z);
+  table.position.set(machineSphere.center.x, floorY, machineSphere.center.z);
   table.receiveShadow = true;
   return table;
 }
@@ -75,7 +76,7 @@ export function createSceneContext(container, machineWorldBox) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BACKGROUND_COLOR);
-  scene.add(createTable(machineSphere), ...createLights(machineSphere));
+  scene.add(createTable(machineSphere, machineWorldBox.min.y), ...createLights(machineSphere));
 
   const camera = new THREE.PerspectiveCamera(
     CAMERA_FOV_DEGREES,

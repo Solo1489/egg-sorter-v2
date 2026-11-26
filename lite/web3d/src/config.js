@@ -26,3 +26,16 @@ export const PREVIEW_ISO_VIEW = { elevDeg: 24, azimDeg: -58 };
 
 /** จำนวนเหลี่ยมของทรงกระบอก ต้องหาร 4 ลงตัวเพื่อให้ bbox ตรงกับรัศมีจริง */
 export const CYLINDER_RADIAL_SEGMENTS = 32;
+
+/**
+ * โต๊ะอ้างอิง (?table=750) ไม่ใช่ชิ้นส่วนของเครื่อง: ใช้ดูว่าเครื่องยื่นพ้นขอบโต๊ะลึกเท่าไร
+ * ความสูง / ความหนาท็อป / ขนาดขา เป็นโต๊ะทำงานทั่วไป ; ความลึกมาจาก URL ความกว้างตามตัวเครื่อง + เผื่อ
+ */
+export const REFERENCE_TABLE = {
+  heightMm: 750,
+  topThicknessMm: 25,
+  legSizeMm: 40,
+  sideMarginMm: 50,
+  color: '#b08a5a',
+  opacity: 0.35,
+};

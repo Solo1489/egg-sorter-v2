@@ -3,9 +3,10 @@
 กรอบสร้าง (u, v, z): u = ทิศที่ไข่ไหลผ่านเลน AI (หน้าเครื่อง → หลังเครื่อง), v = ไปทางซ้ายของคนที่ยืนหน้าเครื่อง
   ใช้กรอบนี้เพื่อนำโค้ดเลนหน้าของ v2 (ไข่ไหลตาม +X) มาใช้ได้ตรงๆ
 พิกัดสเปก (x, y, z): x = ซ้าย → ขวา (มองจากหน้าเครื่อง), y = หน้า → หลัง, z = ขึ้น
-  x = OFF − v , y = u (หมุน 90° รอบแกน Z จึงไม่กลับด้าน ทิศการหมุนตามกฎมือขวาคงเดิม)
+  x = OFF − v , y = u − U0 (หมุน 90° รอบแกน Z จึงไม่กลับด้าน ทิศการหมุนตามกฎมือขวาคงเดิม)
 """
 OFF = 163.0          # = ขอบซ้ายของตัวเครื่องส่วน AI 2 เลน ในกรอบสร้าง (v = 163 เท่า v2) → x = 0
+U0 = -320.0         # = ขอบหน้าถาดป้อนที่ยืดให้จุ 10 ฟองต่อเลน (L19) ในกรอบสร้าง → y = 0 ; ชิ้นเดิมของ v2 ยังอยู่ที่ u ≥ 0
 
 R1 = lambda v: round(v, 1)
 AXIS_SWAP = {"x": "y", "y": "x", "z": "z"}
@@ -14,7 +15,7 @@ AXIS_SWAP = {"x": "y", "y": "x", "z": "z"}
 def pt(p):
     """จุด (u, v, z) → (x, y, z)"""
     u, v, z = p
-    return [OFF - v, u, z]
+    return [OFF - v, u - U0, z]
 
 
 def vec(a):
@@ -24,7 +25,7 @@ def vec(a):
 
 def unpt(p):
     x, y, z = p
-    return [y, OFF - x, z]
+    return [y + U0, OFF - x, z]
 
 
 def unvec(a):
@@ -52,18 +53,18 @@ def map_part(p, inverse=False):
         pl, pts, (e0, e1) = p["plane"], p["points"], p["extrude"]
         if not inverse:
             if pl == "xz":      # (u, z) ดันตาม v → (y, z) ดันตาม x
-                q["plane"], q["points"], q["extrude"] = "yz", [[_clean(a), _clean(b)] for a, b in pts], [_clean(OFF - e1), _clean(OFF - e0)]
+                q["plane"], q["points"], q["extrude"] = "yz", [[_clean(a - U0), _clean(b)] for a, b in pts], [_clean(OFF - e1), _clean(OFF - e0)]
             elif pl == "yz":    # (v, z) ดันตาม u → (x, z) ดันตาม y
-                q["plane"], q["points"], q["extrude"] = "xz", [[_clean(OFF - a), _clean(b)] for a, b in pts], [_clean(e0), _clean(e1)]
+                q["plane"], q["points"], q["extrude"] = "xz", [[_clean(OFF - a), _clean(b)] for a, b in pts], [_clean(e0 - U0), _clean(e1 - U0)]
             else:               # xy: (u, v) → (x, y)
-                q["points"] = [[_clean(OFF - b), _clean(a)] for a, b in pts]
+                q["points"] = [[_clean(OFF - b), _clean(a - U0)] for a, b in pts]
         else:
             if pl == "yz":      # (y, z) ดันตาม x → (u, z) ดันตาม v
-                q["plane"], q["points"], q["extrude"] = "xz", [list(x) for x in pts], [OFF - e1, OFF - e0]
+                q["plane"], q["points"], q["extrude"] = "xz", [[a + U0, b] for a, b in pts], [OFF - e1, OFF - e0]
             elif pl == "xz":    # (x, z) ดันตาม y → (v, z) ดันตาม u
-                q["plane"], q["points"], q["extrude"] = "yz", [[OFF - a, b] for a, b in pts], [e0, e1]
+                q["plane"], q["points"], q["extrude"] = "yz", [[OFF - a, b] for a, b in pts], [e0 + U0, e1 + U0]
             else:
-                q["points"] = [[b, OFF - a] for a, b in pts]
+                q["points"] = [[b + U0, OFF - a] for a, b in pts]
     tr = p.get("transform", {}).get("rotate")
     if tr:
         q["transform"] = {"rotate": {"axis": V(tr["axis"]), "deg": tr["deg"], "pivot": [_clean(c) for c in P(tr["pivot"])]}}

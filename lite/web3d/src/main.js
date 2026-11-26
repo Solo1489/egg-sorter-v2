@@ -2,7 +2,7 @@
 import { PLAYLIST_ID } from './animation/compile.js';
 import { createPlayer } from './animation/player.js';
 import { buildMachine } from './buildMachine.js';
-import { BUILD_THROUGH_MODULE } from './config.js';
+import { BUILD_THROUGH_MODULE, MM_TO_M } from './config.js';
 import { specBoundsToWorldBox, specPointToWorld } from './coords.js';
 import { createDeviceLayer, DEVICE_KINDS } from './devices.js';
 import { createDimensionLayer } from './dimensions.js';
@@ -11,6 +11,7 @@ import { createHandleInteraction } from './handles.js';
 import { createPivotGizmos } from './groups.js';
 import { createLabelLayer } from './labels.js';
 import { createLightController } from './leds.js';
+import { createReferenceTable, parseTableOption } from './referenceTable.js';
 import { createSceneContext } from './scene.js';
 import { checkAnimationSpec, checkPartsSpec } from './selfCheck.js';
 import { animationSpec, partsSpec } from './spec.js';
@@ -36,6 +37,7 @@ const MAX_FRAME_SECONDS = 0.1;
  *   ?focus=146,39,120&zoom=3   เล็งกล้องไปที่จุดในพิกัดสเปก (มม.) แล้วซูมเข้า
  *   ?devices=1 | servo | electronics   ป้ายเลขอุปกรณ์ (SV = servo, E = อิเล็กทรอนิกส์) ; ค่าเริ่มต้นปิด
  *   ?device=SV5                ซูมไปที่อุปกรณ์นั้นตอนเริ่ม
+ *   ?table=750 | 750,back      โต๊ะอ้างอิงโปร่งใสลึก 750 มม. ขอบหน้าตรงหน้าเครื่อง (,back = ชิดหลังเครื่อง) ไว้ดูส่วนที่ยื่นพ้นโต๊ะ
  */
 function parseDeviceKinds(value) {
   if (value === null || value === '0') return [];
@@ -65,6 +67,7 @@ function readUrlOptions() {
     programId: params.get('program') ?? PLAYLIST_ID,
     time: params.has('t') ? Number(params.get('t')) : null,
     autoplay: params.get('play') !== '0' && !params.has('t') && !params.has('state'),
+    table: parseTableOption(params.get('table')),
     initialStates,
   };
 }
@@ -143,6 +146,21 @@ function start() {
   const sceneContext = createSceneContext(viewport, specBoundsToWorldBox(partsSpec.meta.bounding_box));
   sceneContext.scene.add(machine.root);
   sceneContext.enableDoubleClickFocus(machine.root);
+
+  // โต๊ะอ้างอิงอยู่นอก machine.root: ไม่นับใน verify และไม่รับดับเบิลคลิกโฟกัส
+  if (options.table) {
+    const table = createReferenceTable(partsSpec.meta.bounding_box, options.table);
+    sceneContext.scene.add(table.root);
+    // พื้นของฉากเดิมอยู่ที่ผิวล่างของเครื่อง จะบังโต๊ะ → เลื่อนลงเป็นพื้นห้องใต้ขาโต๊ะ
+    const sceneFloor = sceneContext.scene.getObjectByName('table');
+    if (sceneFloor) sceneFloor.position.y = table.floorZ * MM_TO_M;
+    hud.setStatus('table', {
+      ok: table.overhangMm === 0,
+      text: `โต๊ะอ้างอิงลึก ${options.table.depthMm} มม. (${options.table.alignBack ? 'ชิดหลังเครื่อง' : 'ขอบหน้าตรงหน้าเครื่อง'}): ${
+        table.overhangMm === 0 ? 'เครื่องอยู่บนโต๊ะทั้งหมด' : `เครื่องยื่นพ้นโต๊ะ ${Math.round(table.overhangMm)} มม.`
+      }`,
+    });
+  }
 
   // ลูกศรอยู่ใต้ root (หน่วย มม.) จึงแปลงความยาวจากเมตรกลับด้วยสเกลของ root
   const gizmoLengthMm = (sceneContext.machineSphere.radius * GIZMO_LENGTH_FACTOR) / machine.root.scale.x;

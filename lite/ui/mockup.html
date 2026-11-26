@@ -1,0 +1,556 @@
+<title>หน้าจอเครื่องคัดไข่ Lite</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: หน้า mockup = คำอธิบายสั้น + "จอ" 800×480 จริง (ย่อให้พอดีความกว้างบนมือถือ) + ปุ่มจำลองเหตุการณ์ใต้จอ
+   จอเครื่องตั้งใจใช้โทนมืดแบบเดียว (ลดแสงสะท้อนในโรงเรือน ภาพไข่เด่น) ส่วนหน้ารอบจอเปลี่ยนตามธีมผู้ดู */
+:root {
+  /* หน้ารอบจอ (ตามธีม) */
+  --page-bg: #eef0ee; --page-fg: #1d2420; --page-muted: #5d6862; --page-line: #cfd5d0; --bezel: #1a1d1c;
+  /* จอเครื่อง (โทนมืดแบบเดียว ไม่ขึ้นกับธีม) */
+  --s-bg: #101416; --s-panel: #182024; --s-panel2: #1f292e; --s-line: #2c383e;
+  --s-fg: #e9eef0; --s-muted: #8d9ba2; --s-yolk: #f2b84b; --s-yolk-ink: #2a1d02;
+  --ok: #3dbb83; --a: #3dbb83; --b: #4f9cf0; --rej: #ec5a50; --warn: #e9a53a;
+  --f-ui: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --page-bg: #141816; --page-fg: #e3e8e5; --page-muted: #96a19b; --page-line: #2c3430; --bezel: #050606; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --page-bg: #141816; --page-fg: #e3e8e5; --page-muted: #96a19b; --page-line: #2c3430; --bezel: #050606; color-scheme: dark; }
+
+body { background: var(--page-bg); color: var(--page-fg); font-family: var(--f-ui); }
+.page { max-width: 860px; margin: 0 auto; padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 14px; }
+.intro h1 { font-size: 22px; margin: 0 0 4px; text-wrap: balance; font-weight: 700; }
+.intro p { margin: 0; color: var(--page-muted); font-size: 14px; line-height: 1.6; max-width: 65ch; }
+
+.stage { width: 100%; position: relative; }
+.bezel { background: var(--bezel); border-radius: 14px; padding: 12px; width: max-content; transform-origin: top left; }
+.screen { width: 800px; height: 480px; background: var(--s-bg); color: var(--s-fg); position: relative; overflow: hidden;
+  display: grid; grid-template-rows: 40px 1fr 56px; font-size: 14px; user-select: none; }
+
+/* ---------- แถบบน ---------- */
+.top { display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--s-panel); border-bottom: 1px solid var(--s-line); }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 600; font-size: 13px; }
+.pill i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.pill.run { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.pill.stop { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.pill.err { background: color-mix(in srgb, var(--rej) 22%, transparent); color: var(--rej); }
+.rate { font-family: var(--f-num); font-size: 15px; font-weight: 600; }
+.rate small { font-family: var(--f-ui); color: var(--s-muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+.top .grow { flex: 1; }
+.top .meta { color: var(--s-muted); font-size: 12px; display: flex; gap: 12px; align-items: baseline; }
+.top .meta b { color: var(--s-fg); font-family: var(--f-num); font-weight: 500; font-size: 13px; }
+
+/* ---------- เนื้อหา ---------- */
+.view { padding: 10px; display: none; min-height: 0; }
+.view.on { display: grid; }
+.card { background: var(--s-panel); border: 1px solid var(--s-line); border-radius: 8px; min-width: 0; }
+.label { font-size: 11px; letter-spacing: .06em; color: var(--s-muted); text-transform: uppercase; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+
+/* หน้าทำงาน */
+#v-run { grid-template-columns: 392px 1fr; grid-template-rows: 1fr 124px; gap: 10px; }
+.cam { position: relative; overflow: hidden; }
+.cam canvas { display: block; width: 100%; height: 100%; }
+.cam .tag { position: absolute; left: 8px; top: 6px; font-size: 11px; color: var(--s-muted); background: rgba(0,0,0,.45); padding: 1px 7px; border-radius: 4px; }
+.side { display: grid; grid-template-rows: auto 1fr; gap: 10px; min-height: 0; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tile { padding: 8px 10px 9px; border-radius: 8px; background: var(--s-panel); border: 1px solid var(--s-line); border-top: 3px solid var(--c); }
+.tile .num { font-size: 30px; font-weight: 600; line-height: 1.1; display: block; }
+.tile .sub { font-size: 12px; color: var(--s-muted); }
+.last { padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-content: start; }
+.last .big { font-family: var(--f-num); font-size: 34px; font-weight: 600; line-height: 1; }
+.last .big small { font-size: 16px; color: var(--s-muted); }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 6px; font-weight: 600; font-size: 13px; }
+.chip.A { background: color-mix(in srgb, var(--a) 20%, transparent); color: var(--a); }
+.chip.B { background: color-mix(in srgb, var(--b) 20%, transparent); color: var(--b); }
+.chip.reject { background: color-mix(in srgb, var(--rej) 20%, transparent); color: var(--rej); }
+.last .dest { grid-row: span 2; align-self: center; font-size: 22px; padding: 8px 16px; }
+.last .info { color: var(--s-muted); font-size: 13px; }
+.last .total { grid-column: 1 / -1; border-top: 1px solid var(--s-line); margin-top: 6px; padding-top: 7px; display: flex; justify-content: space-between; color: var(--s-muted); font-size: 13px; }
+.last .total b { color: var(--s-fg); }
+
+.strip { grid-column: 1 / -1; padding: 8px 10px 8px; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; }
+.strip .hd { display: flex; justify-content: space-between; align-items: baseline; }
+.phase { display: flex; gap: 4px; font-size: 11px; color: var(--s-muted); }
+.phase span { padding: 1px 7px; border-radius: 4px; }
+.phase span.on { background: var(--s-yolk); color: var(--s-yolk-ink); font-weight: 600; }
+.stations { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.st { border: 1px solid var(--s-line); border-radius: 6px; background: var(--s-panel2); display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 2px 6px; padding: 4px 6px; position: relative; }
+.st.act { border-color: color-mix(in srgb, var(--s-yolk) 55%, var(--s-line)); }
+.st .egg { width: 22px; height: 28px; border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%; background: #e9dcc4; grid-row: span 2; transition: transform .35s ease; }
+.st .egg.none { background: transparent; border: 1.5px dashed var(--s-line); }
+.st .egg.bad { box-shadow: 0 0 0 2.5px var(--rej); }
+.st .egg.wa { box-shadow: 0 0 0 2.5px var(--a); }
+.st .egg.wb { box-shadow: 0 0 0 2.5px var(--b); }
+.st .id { font-family: var(--f-num); font-size: 12px; }
+.st .w { font-family: var(--f-num); font-size: 11px; color: var(--s-muted); white-space: nowrap; }
+.st .kick { position: absolute; right: 4px; top: 3px; font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 3px; }
+.roles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; font-size: 11px; color: var(--s-muted); text-align: center; }
+.roles b { color: var(--s-fg); font-weight: 600; }
+
+/* หน้าสถิติ */
+#v-stats { grid-template-columns: 1.35fr 1fr; gap: 10px; }
+.bars { padding: 10px 12px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
+.chart { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; gap: 10px; padding: 0 0 0 34px; }
+.chart .gl { position: absolute; left: 34px; right: 0; border-top: 1px dashed var(--s-line); }
+.chart .gl span { position: absolute; left: -34px; top: -8px; font-family: var(--f-num); font-size: 10px; color: var(--s-muted); }
+.chart .gl.goal { border-top: 1.5px solid var(--s-yolk); }
+.chart .gl.goal span { color: var(--s-yolk); }
+.bar { background: color-mix(in srgb, var(--b) 70%, var(--s-panel2)); border-radius: 3px 3px 0 0; position: relative; }
+.bar.cur { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--b) 55%, var(--s-panel2)) 0 5px, color-mix(in srgb, var(--b) 30%, var(--s-panel2)) 5px 10px); }
+.xl { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; padding-left: 34px; font-family: var(--f-num); font-size: 10px; color: var(--s-muted); text-align: center; }
+.split { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.stack { display: flex; height: 22px; border-radius: 5px; overflow: hidden; }
+.stack div { height: 100%; }
+.rows { display: grid; gap: 7px; }
+.row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; align-items: center; font-size: 13px; }
+.row .sw { width: 12px; height: 12px; border-radius: 3px; }
+.row .num { text-align: right; }
+.row .pc { color: var(--s-muted); width: 52px; text-align: right; font-family: var(--f-num); font-size: 12px; }
+.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mini > div { background: var(--s-panel2); border-radius: 6px; padding: 7px 10px; }
+.mini .num { font-size: 20px; font-weight: 600; display: block; }
+.sample { font-size: 11px; color: var(--warn); }
+
+/* หน้าเก็บภาพ */
+#v-data { grid-template-columns: 392px 1fr; gap: 10px; }
+.dset { padding: 10px 12px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; }
+.lanes { display: flex; gap: 6px; }
+.seg { flex: 1; min-height: 40px; border-radius: 6px; border: 1px solid var(--s-line); background: var(--s-panel2); color: var(--s-fg); font: 600 14px var(--f-ui); cursor: pointer; }
+.seg.on { background: var(--s-fg); color: var(--s-bg); border-color: var(--s-fg); }
+.lbls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.lb { min-height: 50px; border-radius: 7px; border: 1px solid var(--s-line); background: var(--s-panel2); color: var(--s-fg); font: 600 15px var(--f-ui); cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0 12px; text-align: left; }
+.lb .num { font-size: 13px; color: var(--s-muted); font-weight: 500; }
+.lb .prog { grid-column: 1 / -1; height: 3px; background: var(--s-line); border-radius: 2px; overflow: hidden; margin-top: -8px; }
+.lb .prog i { display: block; height: 100%; background: var(--c); }
+.lb:active { transform: translateY(1px); }
+.saved { font-size: 12px; color: var(--s-muted); font-family: var(--f-num); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* หน้าตั้งค่า */
+#v-set { grid-template-columns: 1fr 1fr; gap: 10px; }
+.setcol { display: grid; gap: 10px; align-content: start; }
+.setting { padding: 9px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.setting .hint { font-size: 12px; color: var(--s-muted); grid-column: 1; }
+.stepper { grid-row: span 2; display: flex; align-items: center; gap: 6px; }
+.stepper button { width: 48px; height: 48px; border-radius: 8px; border: 1px solid var(--s-line); background: var(--s-panel2); color: var(--s-fg); font: 600 22px var(--f-num); cursor: pointer; }
+.stepper .num { min-width: 78px; text-align: center; font-size: 22px; font-weight: 600; }
+.calib { padding: 9px 12px; display: grid; gap: 7px; }
+.calib ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 13px; color: var(--s-muted); }
+.calib ol li.on { color: var(--s-fg); font-weight: 600; }
+.calib ol li.done { text-decoration: line-through; }
+.calib .act { display: flex; gap: 8px; align-items: center; }
+.btn { min-height: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--s-line); background: var(--s-panel2); color: var(--s-fg); font: 600 14px var(--f-ui); cursor: pointer; }
+.btn.pri { background: var(--s-yolk); color: var(--s-yolk-ink); border-color: var(--s-yolk); }
+.tests { padding: 9px 12px; display: grid; gap: 7px; }
+.tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tgrid .btn { min-height: 48px; font-size: 13px; padding: 0 6px; line-height: 1.25; }
+
+/* ---------- แถบล่าง ---------- */
+.nav { display: flex; background: var(--s-panel); border-top: 1px solid var(--s-line); }
+.tab { flex: 1; border: 0; background: transparent; color: var(--s-muted); font: 600 15px var(--f-ui); cursor: pointer; position: relative; }
+.tab.on { color: var(--s-fg); }
+.tab.on::after { content: ""; position: absolute; left: 22%; right: 22%; top: 0; height: 3px; background: var(--s-yolk); border-radius: 0 0 3px 3px; }
+.startstop { width: 150px; margin: 6px 8px 6px 4px; border-radius: 8px; border: 0; font: 700 16px var(--f-ui); cursor: pointer; }
+.startstop.run { background: var(--rej); color: #fff; }
+.startstop.stop { background: var(--ok); color: #06210f; }
+button:focus-visible { outline: 2px solid var(--s-yolk); outline-offset: 2px; }
+
+/* ---------- แจ้งเตือน ---------- */
+.overlay { position: absolute; inset: 0; background: rgba(6, 9, 10, .72); display: grid; place-items: center; z-index: 5; }
+.alert { width: 520px; background: var(--s-panel); border: 1px solid var(--s-line); border-radius: 10px; overflow: hidden; }
+.alert .ah { background: var(--rej); color: #fff; padding: 10px 16px; font-weight: 700; font-size: 18px; display: flex; justify-content: space-between; }
+.alert .ah span { font-family: var(--f-num); font-size: 13px; font-weight: 500; opacity: .9; }
+.alert .ab { padding: 12px 16px; display: grid; gap: 8px; font-size: 14px; }
+.alert ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--s-muted); }
+.alert .acts { display: flex; gap: 8px; justify-content: flex-end; padding: 0 16px 14px; }
+.alert.estop .ah { background: #b3261e; font-size: 22px; }
+.toast { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); background: var(--s-fg); color: var(--s-bg); padding: 8px 16px; border-radius: 8px; font-weight: 600; z-index: 6; }
+
+/* ---------- ใต้จอ ---------- */
+.sim { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--page-muted); }
+.sim button { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--page-line); background: transparent; color: var(--page-fg); font: 500 13px var(--f-ui); cursor: pointer; }
+.sim button.on { background: var(--page-fg); color: var(--page-bg); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 24px; font-size: 13px; line-height: 1.6; color: var(--page-muted); border-top: 1px solid var(--page-line); padding-top: 12px; }
+.notes b { color: var(--page-fg); font-weight: 600; display: block; }
+@media (prefers-reduced-motion: reduce) { .st .egg { transition: none; } }
+</style>
+
+<div class="page">
+  <div class="intro">
+    <h1>หน้าจอเครื่องคัดไข่ Lite</h1>
+    <p>Mockup จอสัมผัส 7 นิ้ว 800×480 ข้อมูลทั้งหมดเป็นตัวอย่างจำลอง คานเดิน 1 รอบทุก 3 วินาทีและรับไข่เข้าคู่ละ 6 วินาทีเหมือนเครื่องจริง (~1,200 ฟอง/ชม.) แตะแท็บด้านล่างจอเพื่อเปลี่ยนหน้า</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="bezel" id="bezel">
+      <div class="screen" id="screen">
+        <header class="top">
+          <span class="pill run" id="pill"><i></i><span id="pillTxt">กำลังทำงาน</span></span>
+          <span class="rate num" id="rate">1,188<small>ฟอง/ชม. · เป้า 1,200</small></span>
+          <span class="grow"></span>
+          <span class="meta">เดินเครื่อง <b id="up">01:24:16</b></span>
+          <span class="meta"><b id="clock">10:35</b></span>
+        </header>
+
+        <main style="min-height:0; position:relative;">
+          <!-- หน้าทำงาน -->
+          <section class="view on" id="v-run">
+            <div class="card cam"><canvas id="cam" width="392" height="226"></canvas><span class="tag">กล้อง · ผล AI ล่าสุด 2 เลน</span></div>
+            <div class="side">
+              <div class="tiles">
+                <div class="tile" style="--c: var(--rej)"><span class="label">ไข่เสีย</span><span class="num" id="cRej">52</span><span class="sub" id="pRej">3.1%</span></div>
+                <div class="tile" style="--c: var(--a)"><span class="label">ถาด A ≥ <span id="thA">65</span> g</span><span class="num" id="cA">862</span><span class="sub" id="pA">52.1%</span></div>
+                <div class="tile" style="--c: var(--b)"><span class="label">ถาด B</span><span class="num" id="cB">742</span><span class="sub" id="pB">44.8%</span></div>
+              </div>
+              <div class="card last" id="last"></div>
+            </div>
+            <div class="card strip">
+              <div class="hd"><span class="label">คานส่งไข่ · สถานี 1–7</span>
+                <span class="phase" id="phase"><span>ยกขึ้น</span><span>เลื่อนไป</span><span>วางลง</span><span>ถอยกลับ</span><span>ชั่ง / ปัด</span></span></div>
+              <div class="stations" id="stations"></div>
+              <div class="roles"><span>1 <b>รับไข่ ซ้าย</b></span><span>2 <b>รับไข่ ขวา</b></span><span>3 <b>ปัดไข่เสีย</b></span><span>4 ว่าง</span><span>5 <b>ชั่ง + ปัด A</b></span><span>6 ว่าง</span><span>7 <b>ปัดไข่ B</b></span></div>
+            </div>
+          </section>
+
+          <!-- หน้าสถิติ -->
+          <section class="view" id="v-stats">
+            <div class="card bars">
+              <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="label">ฟองต่อชั่วโมง · วันนี้</span><span class="sample">ข้อมูลตัวอย่าง</span></div>
+              <div class="chart" id="chart"></div>
+              <div class="xl" id="xl"></div>
+            </div>
+            <div class="card split">
+              <span class="label">ผลคัดวันนี้</span>
+              <div class="stack" id="stack"></div>
+              <div class="rows" id="rows"></div>
+              <span class="label" style="margin-top:2px">สาเหตุไข่เสีย (ผล AI)</span>
+              <div class="rows" id="reasons"></div>
+              <div class="mini">
+                <div><span class="label">น้ำหนักเฉลี่ย</span><span class="num" id="avgW">63.8 g</span></div>
+                <div><span class="label">ไข่ค้าง / หยุดเครื่อง</span><span class="num">2 ครั้ง</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- หน้าเก็บภาพ (dataset) -->
+          <section class="view" id="v-data">
+            <div class="card cam"><canvas id="cam2" width="392" height="364"></canvas><span class="tag">ภาพสด · เลือกเลน แล้วแตะป้ายเพื่อบันทึก</span></div>
+            <div class="card dset">
+              <span class="label">เก็บภาพสำหรับเทรน AI · เป้า 500 ภาพต่อป้าย</span>
+              <div class="lanes"><button class="seg on" data-lane="L" id="laneL">เลนซ้าย</button><button class="seg" data-lane="R" id="laneR">เลนขวา</button></div>
+              <div class="lbls" id="lbls"></div>
+              <span class="saved" id="saved">ล่าสุด: L_20261123_103512_good.jpg</span>
+            </div>
+          </section>
+
+          <!-- หน้าตั้งค่า -->
+          <section class="view" id="v-set">
+            <div class="setcol">
+              <div class="card setting"><span>เกณฑ์น้ำหนักถาด A</span>
+                <div class="stepper"><button id="wMinus" aria-label="ลดเกณฑ์น้ำหนัก">−</button><span class="num" id="wVal">65.0 g</span><button id="wPlus" aria-label="เพิ่มเกณฑ์น้ำหนัก">+</button></div>
+                <span class="hint">≥ เกณฑ์ → ถาด A · น้อยกว่า → ถาด B</span></div>
+              <div class="card setting"><span>ความมั่นใจขั้นต่ำของ AI</span>
+                <div class="stepper"><button id="cMinus" aria-label="ลดความมั่นใจขั้นต่ำ">−</button><span class="num" id="cVal">80%</span><button id="cPlus" aria-label="เพิ่มความมั่นใจขั้นต่ำ">+</button></div>
+                <span class="hint">ต่ำกว่านี้ถือเป็นไข่เสีย (กันพลาด)</span></div>
+              <div class="card calib">
+                <span class="label">คาลิเบรตตาชั่ง (load cell สถานี 5)</span>
+                <ol id="calSteps"><li class="on">เอาไข่ออกจากแท่นพักสถานี 5 แล้วแตะ "ตั้งศูนย์"</li><li>วางตุ้มน้ำหนัก 100 g บนแท่นพัก แล้วแตะ "บันทึก"</li><li>ตรวจค่าที่อ่านได้ 100.0 ± 0.2 g</li></ol>
+                <div class="act"><button class="btn pri" id="calBtn">ตั้งศูนย์</button><span class="num" id="calRead" style="font-size:18px">0.0 g</span></div>
+              </div>
+            </div>
+            <div class="setcol">
+              <div class="card tests">
+                <span class="label">ทดสอบกลไก (เครื่องต้องหยุดก่อน)</span>
+                <div class="tgrid" id="tgrid"></div>
+              </div>
+              <div class="card setting" style="grid-template-columns:1fr"><span>ไฟส่อง (ไฟบน + ไฟส่องล่าง)</span><span class="hint">ใช้ค่าคงที่ 100% ตอนถ่ายภาพ ห้ามเปลี่ยนหลังเก็บ dataset</span></div>
+            </div>
+          </section>
+
+          <div class="overlay" id="overlay" hidden></div>
+          <div class="toast" id="toast" hidden></div>
+        </main>
+
+        <nav class="nav">
+          <button class="tab on" data-v="v-run">ทำงาน</button>
+          <button class="tab" data-v="v-stats">สถิติ</button>
+          <button class="tab" data-v="v-data">เก็บภาพ</button>
+          <button class="tab" data-v="v-set">ตั้งค่า</button>
+          <button class="startstop run" id="ss">หยุดเครื่อง</button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim">
+    <span>จำลองเหตุการณ์:</span>
+    <button id="simJam">ไข่ค้างที่สถานี 3</button>
+    <button id="simScale">ค่าชั่งผิดปกติ</button>
+    <button id="simEstop">กด E-STOP</button>
+    <span style="flex:1"></span>
+    <span>ความเร็วจำลอง</span>
+    <button id="sp1" class="on">×1</button><button id="sp4">×4</button>
+  </div>
+
+  <div class="notes">
+    <div><b>หน้าทำงาน</b>ภาพกล้อง 2 เลนพร้อมผล AI, ตัวนับ 3 ถาด, ฟองล่าสุด และแถบสถานี 1–7 ที่เลื่อนตามคานจริง (ข้อมูลเดียวกับ shift register ใน ESP32)</div>
+    <div><b>อ่านได้จากระยะ ~1 ม.</b>ตัวเลขสำคัญใหญ่ 30–34 px · ปุ่มทุกปุ่มสูง ≥ 48 px กดด้วยนิ้วได้ · สีถาดใช้เหมือนกันทุกหน้า (เสีย แดง · A เขียว · B ฟ้า)</div>
+    <div><b>ทำต่อเป็น UI จริง</b>เปิดไฟล์นี้เต็มจอบน Pi 5 (Chromium kiosk) แล้วเปลี่ยนข้อมูลจำลองเป็นข้อมูลจาก AI + ESP32 ผ่าน server ในเครื่อง</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => n.toLocaleString("en-US");
+  const TH_NAME = { good: "ดี", crack: "ร้าว", dirty: "เปื้อน", shape: "รูปผิด" };
+  const DEST = { A: "ถาด A", B: "ถาด B", reject: "ถาดเสีย" };
+
+  // ---------- ย่อจอให้พอดีความกว้าง ----------
+  function fit() {
+    const stage = $("stage"), bezel = $("bezel");
+    const s = Math.min(1, stage.clientWidth / 824);
+    bezel.style.transform = `scale(${s})`;
+    stage.style.height = Math.ceil(504 * s) + "px";
+  }
+  addEventListener("resize", fit); fit();
+
+  // ---------- สถานะจำลอง (ตัวอย่าง: เดินเครื่องมาแล้ว 1 ชม. 24 นาที) ----------
+  const S = {
+    running: true, speed: 1, alert: null, tick: 0,
+    upSec: 5056, counts: { reject: 52, A: 862, B: 742 }, nextId: 1657,
+    st: Array(8).fill(null), last: null, threshold: 65.0, conf: 80,
+    reasons: { crack: 31, dirty: 15, shape: 6 }, wSum: 63.8 * 1604, wN: 1604,
+    cam: null, lane: "L", ds: { good: 312, crack: 148, dirty: 96, shape: 41 },
+    hourly: [1182, 1196, 1203, 1188, 1171, 1199, 1201, 0], cal: 0,
+  };
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function gauss(m, sd) { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return m + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function newEgg(lane) {
+    const r = Math.random();
+    const ai = r < 0.965 ? "good" : r < 0.985 ? "crack" : r < 0.995 ? "dirty" : "shape";
+    return { id: S.nextId++, lane, ai, conf: Math.round(rnd(ai === "good" ? 88 : 80, 99.4) * 10) / 10,
+             w: Math.max(48, Math.min(80, Math.round(gauss(64, 4.6) * 10) / 10)), weighed: false, out: null, tilt: rnd(-12, 12) };
+  }
+  S.cam = [newEgg("L"), newEgg("R")];
+  // เติมสถานีเริ่มต้นให้ดูเหมือนเครื่องกำลังเดิน
+  [[1, "L"], [2, "R"], [3, "L"], [4, "R"], [5, "L"], [7, "L"]].forEach(([k, l]) => { const e = newEgg(l); e.id -= 40; if (k >= 5) e.weighed = true; S.st[k] = e; });
+  S.last = { id: 1655, lane: "R", ai: "good", conf: 97.2, w: 61.4, out: "B" };
+
+  // ---------- แถบบน ----------
+  function top() {
+    const tot = S.counts.reject + S.counts.A + S.counts.B;
+    $("rate").firstChild.nodeValue = fmt(Math.round(tot / (S.upSec / 3600)));
+    const h = Math.floor(S.upSec / 3600), m = Math.floor(S.upSec / 60) % 60, s = S.upSec % 60;
+    $("up").textContent = [h, m, s].map((x) => String(x).padStart(2, "0")).join(":");
+    const d = new Date(); $("clock").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    const pill = $("pill");
+    pill.className = "pill " + (S.alert ? "err" : S.running ? "run" : "stop");
+    $("pillTxt").textContent = S.alert ? "มีข้อผิดพลาด" : S.running ? "กำลังทำงาน" : "หยุดอยู่";
+    const ss = $("ss"); ss.className = "startstop " + (S.running ? "run" : "stop"); ss.textContent = S.running ? "หยุดเครื่อง" : "เริ่มทำงาน";
+  }
+
+  // ---------- หน้าทำงาน ----------
+  function tiles() {
+    const c = S.counts, tot = c.reject + c.A + c.B;
+    $("cRej").textContent = fmt(c.reject); $("cA").textContent = fmt(c.A); $("cB").textContent = fmt(c.B);
+    $("pRej").textContent = (100 * c.reject / tot).toFixed(1) + "%"; $("pA").textContent = (100 * c.A / tot).toFixed(1) + "%"; $("pB").textContent = (100 * c.B / tot).toFixed(1) + "%";
+    $("thA").textContent = S.threshold % 1 ? S.threshold.toFixed(1) : S.threshold;
+    const L = S.last, tot2 = tot;
+    $("last").innerHTML = `
+      <span class="label">ฟองล่าสุด · #${L.id} เลน${L.lane === "L" ? "ซ้าย" : "ขวา"}</span>
+      <span class="chip ${L.out} dest">${DEST[L.out]}</span>
+      <span class="big">${L.out === "reject" ? "—" : L.w.toFixed(1)}<small> g</small></span>
+      <span class="info">AI: ${TH_NAME[L.ai]} ${L.conf.toFixed(1)}%${L.out === "reject" ? " · ไม่ผ่านตาชั่ง" : ""}</span>
+      <span class="total"><span>รวมวันนี้</span><b class="num">${fmt(tot2)} ฟอง</b></span>`;
+  }
+  function stations(kicked) {
+    let h = "";
+    for (let k = 1; k <= 7; k++) {
+      const e = S.st[k];
+      const act = k === 3 || k === 5 || k === 7;
+      let cls = "none", w = "—", id = "", badge = "";
+      if (e) {
+        cls = e.ai !== "good" ? "bad" : e.weighed ? (e.w >= S.threshold ? "wa" : "wb") : "";
+        id = "#" + e.id; w = e.weighed ? e.w.toFixed(1) + " g" : TH_NAME[e.ai];
+      }
+      const kk = kicked && kicked[k];
+      if (kk) badge = `<span class="kick chip ${kk}" style="padding:0 5px;font-size:10px">${kk === "reject" ? "ปัดเสีย" : "ปัด " + kk}</span>`;
+      h += `<div class="st${act ? " act" : ""}"><span class="egg ${cls}"></span><span class="id">${id || "ว่าง"}</span><span class="w">${e ? w : ""}</span>${badge}</div>`;
+    }
+    $("stations").innerHTML = h;
+  }
+  function setPhase(i) { [...$("phase").children].forEach((s, j) => s.classList.toggle("on", j === i)); }
+
+  // ภาพกล้อง: 2 เลนบนลูกกลิ้ง + กรอบผล AI
+  function drawCam(cv, big) {
+    const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+    ctx.fillStyle = "#0b0e0f"; ctx.fillRect(0, 0, W, H);
+    const t = performance.now() / 1000;
+    const laneW = W / 2;
+    for (let l = 0; l < 2; l++) {
+      const x0 = l * laneW;
+      ctx.fillStyle = l ? "#15191b" : "#131719"; ctx.fillRect(x0 + 6, 26, laneW - 12, H - 32);
+      // ลูกกลิ้ง 2 ลูก (ลายเลื่อนตามการหมุน)
+      for (let r = 0; r < 2; r++) {
+        const ry = H * (r ? 0.68 : 0.36);
+        ctx.fillStyle = "#2a2f31"; ctx.fillRect(x0 + 10, ry - 9, laneW - 20, 18);
+        ctx.strokeStyle = "#3a4144"; ctx.lineWidth = 2;
+        for (let s = 0; s < 14; s++) { const xx = x0 + 10 + ((s * 14 + t * 40) % (laneW - 20)); ctx.beginPath(); ctx.moveTo(xx, ry - 9); ctx.lineTo(xx - 5, ry + 9); ctx.stroke(); }
+      }
+      const e = big ? (S.lane === (l ? "R" : "L") ? S.cam[l] : null) || S.cam[l] : S.cam[l];
+      const cx = x0 + laneW / 2, cy = H * 0.52, rx = laneW * 0.27, ry2 = rx * 0.78;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate((e.tilt + Math.sin(t * 2 + l) * 3) * Math.PI / 180);
+      const g = ctx.createRadialGradient(-rx * 0.3, -ry2 * 0.4, 4, 0, 0, rx * 1.1);
+      g.addColorStop(0, "#f7ead2"); g.addColorStop(1, e.ai === "dirty" ? "#a88f6a" : "#d2b48a");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, rx, ry2, 0, 0, Math.PI * 2); ctx.fill();
+      if (e.ai === "crack") { ctx.strokeStyle = "#5b4630"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-rx * 0.2, -ry2 * 0.6); ctx.lineTo(0, -ry2 * 0.1); ctx.lineTo(-rx * 0.1, ry2 * 0.2); ctx.lineTo(rx * 0.15, ry2 * 0.55); ctx.stroke(); }
+      if (e.ai === "dirty") { ctx.fillStyle = "rgba(70,52,30,.55)"; ctx.beginPath(); ctx.ellipse(rx * 0.3, ry2 * 0.2, rx * 0.22, ry2 * 0.16, 0.5, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+      const col = e.ai === "good" ? "#3dbb83" : "#ec5a50";
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(cx - rx - 8, cy - ry2 - 8, (rx + 8) * 2, (ry2 + 8) * 2);
+      const txt = `${TH_NAME[e.ai]} ${e.conf.toFixed(0)}%`;
+      ctx.font = "600 13px 'IBM Plex Sans Thai', Tahoma, sans-serif"; const tw = ctx.measureText(txt).width + 12;
+      ctx.fillStyle = col; ctx.fillRect(cx - rx - 8, cy - ry2 - 28, tw, 20);
+      ctx.fillStyle = e.ai === "good" ? "#06210f" : "#fff"; ctx.fillText(txt, cx - rx - 2, cy - ry2 - 13);
+      ctx.fillStyle = "#8d9ba2"; ctx.font = "500 11px 'IBM Plex Sans Thai', Tahoma, sans-serif";
+      ctx.fillText((l ? "เลนขวา" : "เลนซ้าย") + "  #" + e.id, x0 + 12, H - 12);
+      if (big && S.lane === (l ? "R" : "L")) { ctx.strokeStyle = "#f2b84b"; ctx.lineWidth = 3; ctx.strokeRect(x0 + 4, 24, laneW - 8, H - 28); }
+    }
+    ctx.fillStyle = "#0b0e0f"; ctx.fillRect(W / 2 - 2, 26, 4, H - 32);
+  }
+
+  // ---------- หน้าสถิติ ----------
+  function stats() {
+    const hrs = ["06", "07", "08", "09", "10", "11", "12", "13"], max = 1400;
+    S.hourly[7] = S.counts.reject + S.counts.A + S.counts.B - 1604 + 664;
+    let h = "";
+    [1400, 1000, 500].forEach((v) => (h += `<div class="gl" style="bottom:${(v / max) * 100}%"><span>${fmt(v)}</span></div>`));
+    h += `<div class="gl goal" style="bottom:${(1200 / max) * 100}%"><span>1,200</span></div>`;
+    S.hourly.forEach((v, i) => (h += `<div class="bar${i === 7 ? " cur" : ""}" style="height:${(v / max) * 100}%" title="${fmt(v)} ฟอง"></div>`));
+    $("chart").innerHTML = h; $("chart").style.height = "100%";
+    $("xl").innerHTML = hrs.map((x, i) => `<span>${x}:00${i === 7 ? "*" : ""}</span>`).join("");
+    const c = S.counts, tot = c.reject + c.A + c.B;
+    const parts = [["A", "ถาด A", c.A, "var(--a)"], ["B", "ถาด B", c.B, "var(--b)"], ["reject", "ไข่เสีย", c.reject, "var(--rej)"]];
+    $("stack").innerHTML = parts.map((p) => `<div style="width:${(100 * p[2]) / tot}%;background:${p[3]}"></div>`).join("");
+    $("rows").innerHTML = parts.map((p) => `<div class="row"><span class="sw" style="background:${p[3]}"></span><span>${p[1]}</span><span class="num">${fmt(p[2])}</span><span class="pc">${((100 * p[2]) / tot).toFixed(1)}%</span></div>`).join("");
+    const rs = S.reasons, rt = rs.crack + rs.dirty + rs.shape;
+    $("reasons").innerHTML = [["crack", "ร้าว"], ["dirty", "เปื้อน"], ["shape", "รูปผิด"]].map(([k, n]) => `<div class="row"><span class="sw" style="background:color-mix(in srgb, var(--rej) ${k === "crack" ? 100 : k === "dirty" ? 65 : 35}%, var(--s-panel2))"></span><span>${n}</span><span class="num">${rs[k]}</span><span class="pc">${((100 * rs[k]) / rt).toFixed(0)}%</span></div>`).join("");
+    $("avgW").textContent = (S.wSum / S.wN).toFixed(1) + " g";
+  }
+
+  // ---------- หน้าเก็บภาพ ----------
+  const LBL = [["good", "ดี", "var(--ok)"], ["crack", "ร้าว", "var(--rej)"], ["dirty", "เปื้อน", "var(--warn)"], ["shape", "รูปผิด", "var(--b)"]];
+  function dset() {
+    $("lbls").innerHTML = LBL.map(([k, n, c]) => `<button class="lb" data-k="${k}" style="--c:${c}">${n}<span class="num">${S.ds[k]} / 500</span><span class="prog"><i style="width:${Math.min(100, S.ds[k] / 5)}%"></i></span></button>`).join("") +
+      `<button class="lb" data-k="skip" style="--c:var(--s-muted)">ข้าม (ไม่บันทึก)<span class="num"></span></button>`;
+  }
+  $("lbls").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".lb"); if (!b) return;
+    const k = b.dataset.k;
+    if (k !== "skip") {
+      S.ds[k]++;
+      const d = new Date(), p = (x) => String(x).padStart(2, "0");
+      $("saved").textContent = `ล่าสุด: ${S.lane}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}_${k}.jpg`;
+      toast(`บันทึกภาพ "${LBL.find((x) => x[0] === k)[1]}" แล้ว`);
+    }
+    S.cam[S.lane === "L" ? 0 : 1] = newEgg(S.lane);
+    dset();
+  });
+  ["laneL", "laneR"].forEach((id) => $(id).addEventListener("click", () => { S.lane = $(id).dataset.lane; $("laneL").classList.toggle("on", S.lane === "L"); $("laneR").classList.toggle("on", S.lane === "R"); }));
+
+  // ---------- หน้าตั้งค่า ----------
+  function setVals() { $("wVal").textContent = S.threshold.toFixed(1) + " g"; $("cVal").textContent = S.conf + "%"; tiles(); }
+  $("wMinus").onclick = () => { S.threshold = Math.max(50, S.threshold - 0.5); setVals(); };
+  $("wPlus").onclick = () => { S.threshold = Math.min(80, S.threshold + 0.5); setVals(); };
+  $("cMinus").onclick = () => { S.conf = Math.max(50, S.conf - 5); setVals(); };
+  $("cPlus").onclick = () => { S.conf = Math.min(99, S.conf + 5); setVals(); };
+  const CAL = [["ตั้งศูนย์", "0.0 g"], ["บันทึก", "100.0 g"], ["เริ่มใหม่", "100.0 g"]];
+  $("calBtn").onclick = () => {
+    S.cal = (S.cal + 1) % 3;
+    [...$("calSteps").children].forEach((li, i) => { li.className = i < S.cal ? "done" : i === S.cal ? "on" : ""; });
+    if (S.cal === 2) [...$("calSteps").children][2].className = "on";
+    $("calBtn").textContent = CAL[S.cal][0]; $("calRead").textContent = S.cal === 0 ? "0.0 g" : S.cal === 1 ? "0.0 g" : "100.1 g";
+    toast(S.cal === 1 ? "ตั้งศูนย์แล้ว" : S.cal === 2 ? "บันทึกค่าคาลิเบรตแล้ว" : "เริ่มคาลิเบรตใหม่");
+  };
+  const TESTS = ["ประตูปล่อยไข่ ซ้าย", "ประตูปล่อยไข่ ขวา", "ลูกกลิ้ง เปิด/ปิด", "ตัวยกส่งไข่ ซ้าย", "ตัวยกส่งไข่ ขวา", "คานส่งไข่ 1 รอบ", "แขนปัดไข่เสีย", "แขนปัดไข่ A", "แขนปัดไข่ B"];
+  $("tgrid").innerHTML = TESTS.map((t) => `<button class="btn">${t}</button>`).join("");
+  $("tgrid").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".btn"); if (!b) return;
+    toast(S.running ? "หยุดเครื่องก่อนทดสอบกลไก" : `สั่ง "${b.textContent}" แล้ว`);
+  });
+
+  // ---------- แท็บ / ปุ่มเริ่ม-หยุด / toast ----------
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === t.dataset.v));
+    if (t.dataset.v === "v-stats") stats();
+    if (t.dataset.v === "v-data") dset();
+  }));
+  $("ss").onclick = () => { if (S.alert) return; S.running = !S.running; top(); toast(S.running ? "เริ่มทำงาน" : "หยุดเมื่อคานจบรอบ"); };
+  let toastT;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 1800); }
+
+  // ---------- แจ้งเตือน ----------
+  const ALERTS = {
+    jam: { h: "ไข่ค้างที่สถานี 3", code: "E-21", body: "แขนปัดไข่เสียปัดแล้ว แต่เซนเซอร์ยังเห็นไข่บนแท่นพัก เครื่องหยุดคานส่งไข่ไว้", steps: ["เปิดฝาตู้หลัง", "เอาไข่ออกจากแท่นพักสถานี 3 (ตรวจว่ามีเปลือกติดไหม)", "ปิดฝา แล้วแตะ \"แก้แล้ว เริ่มต่อ\""] },
+    scale: { h: "ค่าชั่งผิดปกติ", code: "E-32", body: "load cell อ่านได้ −4.8 g ตอนแท่นพักว่าง ไข่ที่ชั่งช่วงนี้ส่งไปถาด B ทั้งหมด", steps: ["ตรวจว่าไม่มีเศษเปลือกหรือของวางบนแท่นพักสถานี 5", "ไปหน้า \"ตั้งค่า\" → คาลิเบรตตาชั่ง → ตั้งศูนย์", "ถ้ายังผิด ตรวจสาย HX711"] },
+    estop: { h: "หยุดฉุกเฉิน (E-STOP)", code: "", body: "ตัดไฟ servo และมอเตอร์ทั้งหมดแล้ว ไข่ที่อยู่บนคานยังจำตำแหน่งไว้", steps: ["ตรวจว่าไม่มีมือหรือของอยู่ในเครื่อง", "หมุนปุ่ม E-STOP ให้คลาย", "กดปุ่ม START ที่แผงหน้าเครื่อง"], estop: true },
+  };
+  function showAlert(k) {
+    S.alert = k; S.running = false; top();
+    const a = ALERTS[k];
+    $("overlay").innerHTML = `<div class="alert${a.estop ? " estop" : ""}"><div class="ah">${a.h}<span>${a.code}</span></div>
+      <div class="ab"><span>${a.body}</span><ol>${a.steps.map((s) => `<li>${s}</li>`).join("")}</ol></div>
+      <div class="acts">${k === "scale" ? '<button class="btn" id="goCal">ไปหน้าคาลิเบรต</button>' : ""}<button class="btn pri" id="clr">${a.estop ? "คลาย E-STOP แล้ว" : "แก้แล้ว เริ่มต่อ"}</button></div></div>`;
+    $("overlay").hidden = false;
+    $("clr").onclick = () => { S.alert = null; $("overlay").hidden = true; S.running = true; top(); toast("เริ่มทำงานต่อ"); };
+    if ($("goCal")) $("goCal").onclick = () => { S.alert = null; $("overlay").hidden = true; top(); document.querySelector('.tab[data-v="v-set"]').click(); };
+  }
+  $("simJam").onclick = () => showAlert("jam");
+  $("simScale").onclick = () => showAlert("scale");
+  $("simEstop").onclick = () => showAlert("estop");
+  ["sp1", "sp4"].forEach((id) => $(id).addEventListener("click", () => { S.speed = id === "sp4" ? 4 : 1; $("sp1").classList.toggle("on", S.speed === 1); $("sp4").classList.toggle("on", S.speed === 4); }));
+
+  // ---------- จังหวะคาน 3 s: ยก → เลื่อน → วาง → ถอย → ชั่ง/ปัด ----------
+  function step() {
+    // ปัดไข่ที่ถูกตัดสินในรอบก่อนออก แล้วเลื่อนคาน 1 สถานี
+    for (let k = 7; k >= 2; k--) S.st[k] = S.st[k - 1];
+    S.st[1] = null;
+    if (!S.st[1] && !S.st[2]) { S.st[1] = S.cam[0]; S.st[2] = S.cam[1]; S.cam = [newEgg("L"), newEgg("R")]; }
+    const kicked = {};
+    const out = (k, dest) => {
+      const e = S.st[k]; e.out = dest; kicked[k] = dest; S.counts[dest]++; S.last = e; S.st[k] = null;
+      if (dest === "reject") S.reasons[e.ai] = (S.reasons[e.ai] || 0) + 1; else { S.wSum += e.w; S.wN++; }
+    };
+    if (S.st[3] && (S.st[3].ai !== "good" || S.st[3].conf < S.conf)) out(3, "reject");
+    if (S.st[5]) { S.st[5].weighed = true; if (S.st[5].w >= S.threshold) out(5, "A"); }
+    if (S.st[7]) { S.st[7].weighed = true; out(7, "B"); }
+    stations(kicked); tiles();
+    if ($("v-stats").classList.contains("on")) stats();
+  }
+
+  let phaseT = 0, last = performance.now(), secAcc = 0;
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000) * S.speed; last = now;
+    if (S.running && !S.alert) {
+      phaseT += dt; secAcc += dt;
+      while (secAcc >= 1) { secAcc -= 1; S.upSec++; top(); }
+      const p = phaseT / 3;
+      setPhase(p < 0.25 ? 0 : p < 0.6 ? 1 : p < 0.85 ? 2 : 3);
+      if (phaseT >= 3) { phaseT -= 3; step(); setPhase(4); }
+    }
+    if ($("v-run").classList.contains("on")) drawCam($("cam"), false);
+    if ($("v-data").classList.contains("on")) drawCam($("cam2"), true);
+    requestAnimationFrame(loop);
+  }
+  top(); tiles(); stations(null); stats(); dset(); setPhase(4);
+  requestAnimationFrame(loop);
+})();
+</script>

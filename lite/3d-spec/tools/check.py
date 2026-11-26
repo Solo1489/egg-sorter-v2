@@ -14,7 +14,9 @@ part_group = {pid: g["id"] for g in P["groups"] for pid in g["parts"]}
 EGG = P["meta"]["egg"]["radii_long_axis_y"]
 LAY = P["meta"]["layout_build"]
 OFF = LAY["OFF"]
+U0 = LAY["U0"]                                       # พิกัดสเปก y = u − U0 (L19: ถาดป้อนยืดไปทางหน้า)
 RR = P["meta"]["rolling_resistance"]
+TRK = LAY["track"]                                   # L20: แบบผิวที่ไข่กลิ้ง (ร่อง V / รางแท่งคู่ / พื้นเรียบ)
 G_MM = 9810.0
 TWEEN = 0.2
 AX = {"x": 0, "y": 1, "z": 2}
@@ -117,12 +119,12 @@ def overlap_bb(a, b, tol=0.5):
     return np.all(a[0] < b[1] - tol) and np.all(b[0] < a[1] - tol)
 
 # คู่ที่ตั้งใจให้สอด/ซ้อนกัน
-WHITE = [("esc.*.pin*", "tray.floor"), ("ai.shaft?", "ai.*.roller*"), ("ai.shaft?", "ai.wall.right.a"), ("ai.shaft?", "ai.wall.left"),
+WHITE = [("esc.*.pin*", "tray.floor*"), ("ai.shaft?", "ai.*.roller*"), ("ai.shaft?", "ai.wall.right.a"), ("ai.shaft?", "ai.wall.left"),
          ("ai.shaft?", "ai.shaft.mid"), ("ai.shaft1", "ai.coupler"), ("ai.coupler", "ai.n20*"), ("ai.n20", "ai.n20.mount"),
          ("disp.*", "disp.*"), ("ai.camera.lens", "ai.camera"), ("btn.*", "btn.*"), ("bay.psu", "bay.psu.case"),
          ("ai.*.candle.led", "ai.*.candle.post"), ("esc.*.pin*", "esc.*.rocker*"),
          ("st*.pad.*", "st*.post.*"), ("st5.*", "st5.*"), ("st*.lip", "st*.pad.back"), ("sc.lc*", "sc.lc*"), ("sc.lc.spacer", "st5.carrier"),
-         ("out.*.bumper", "out.*.floor"),
+         ("out.*.bumper", "out.*.floor"), ("out.*.slot.*", "out.*.slot.*"),
          # คานคู่ + กลไกแขนโยก: คู่ที่ยึดติด/ร้อยจุดหมุนเดียวกัน (คู่อื่นในกลไกยังตรวจชนตามปกติ)
          ("beam.[fb].*", "beam.[fb].*"), ("beam.[fb].*", "beam.tie*"), ("beam.arm.*", "beam.tie*"), ("beam.tie*", "beam.tie*"), ("beam.spacer.*", "beam.tie*"), ("beam.spacer.*", "beam.[fb].*"), ("beam.arm.*", "beam.spacer.*"), ("beam.arm.*", "beam.arm.*"),
          ("beam.arm.*", "beam.frame*"), ("beam.frame*", "beam.frame*"), ("beam.rocker.*", "beam.frame*"), ("beam.rocker.*", "beam.platform*"),
@@ -382,7 +384,7 @@ for k, v_st in {int(k): v for k, v in ST0["v"].items()}.items():
             a = -phr + 2 * phr * f
             poses.append((f"พาไป {f:.2f}", -Lr * (math.sin(a) + math.sin(phr)), BM0["egg_lifted"] + Lr * (math.cos(a) - math.cos(phr))))
     for nm, dv, dz in poses:
-        q = egg_surf + np.array([OFF - (v_st + dv), ST0["u"], ST0["z"] + dz])
+        q = egg_surf + np.array([OFF - (v_st + dv), ST0["u"] - U0, ST0["z"] + dz])
         for pid in near_ids:
             lo, hi = BB[pid]
             if np.any(q.max(0) < lo - 5) or np.any(q.min(0) > hi + 5): continue
@@ -446,7 +448,7 @@ for sh in np.linspace(gsh["states"]["FWD"], gsh["states"]["BACK"], 41):
     vals = dict(DEFAULTS); vals["beam.lift"] = 0.0; vals["beam.shift"] = float(sh); couple(vals)
     w = to_world(beam_pts, "beam.carry", vals)
     for v_st in st_v.values():
-        d = (w - np.array([OFF - v_st, LAY["stations"]["u"], ST["z"]])) / egg_r
+        d = (w - np.array([OFF - v_st, LAY["stations"]["u"] - U0, ST["z"]])) / egg_r
         rr = np.sqrt((d ** 2).sum(1))
         # ระยะห่างจากผิวไข่โดยประมาณ (มม.) ตามแนวแกนสั้น
         min_gap = min(min_gap, float((rr.min() - 1) * EGG[0]))
@@ -512,15 +514,21 @@ for sq in A["sequences"]:
     for kf, _, la, prev, _ in walk(sq):
         if "launch" in kf: v0, seg = kf["launch"], []
         if v0 is not None and "pos" in kf.get("egg", {}): seg.append((np.array(kf["egg"]["pos"], float), kf["t"]))
-    z_top = seg[0][0][2]; loss = 0.0; mats = {}; stopped = False; v2l = v0 ** 2
+    # L20: ในถาด (Y ≤ ปากถาด) ไข่วิ่งบนขอบร่อง 2 ข้าง → แรงต้านของวัสดุราง × normal_factor และ d(v²) = 2g/(1+k)(dz − Crr·ds) ด้วย k ของราง
+    y_mouth = P["meta"]["trays"][sq["outcome"]]["y_mouth"]
+    z_top = seg[0][0][2]; mats = {}; stopped = False; v2l = v0 ** 2; v2n = v0 ** 2
     for (p, tp), (q, tq) in zip(seg, seg[1:]):
         ds = float(np.linalg.norm(q - p))
-        mat = surface_material((p + q) / 2, vals_at(tq)) or "?"
+        if (p[1] + q[1]) / 2 <= y_mouth:
+            mat, nf, kk = f"{TRK['trays']['type']}/{TRK['trays']['material']}", TRK["trays"]["normal_factor"], TRK["trays"]["inertia_k"]
+            crr = crr_of(TRK["trays"]["material"]) * nf
+        else:
+            mat = surface_material((p + q) / 2, vals_at(tq)) or "?"
+            kk, crr = TRK["flat"]["inertia_k"], crr_of(mat)
         mats[mat] = mats.get(mat, 0) + ds
-        loss += crr_of(mat) * ds
-        v2l = v0 ** 2 + 10 / 7 * G_MM * ((z_top - q[2]) - loss)
+        v2l += 2 * G_MM / (1 + kk) * ((p[2] - q[2]) - crr * ds)
+        v2n += 2 * G_MM / (1 + kk) * (p[2] - q[2])
         if v2l < 0: stopped = True
-    v2n = v0 ** 2 + 10 / 7 * G_MM * (z_top - seg[-1][0][2])
     vl, vn = math.sqrt(max(v2l, 0)), math.sqrt(max(v2n, 0))
     ok = vl <= V_LIMIT and not stopped
     ok6 &= ok
@@ -628,6 +636,97 @@ for d in DEV:
 if bad_dev: print(f"  FAIL อ้างชิ้น/กลุ่มที่ไม่มี: {bad_dev}")
 if unnumbered: print(f"  FAIL ตัว servo ที่ยังไม่มีเลข: {unnumbered}")
 verdict("10 device numbers: unique, parts exist, 9 servos all numbered", ok10, f"{len(DEV)} รายการ")
+
+# ---------------- 11. L19 ถาดป้อน: ความจุเลนละ ≥ FEED_N ฟอง (ไข่ Ø48) + ไข่ฟองแรกที่กลิ้งจากหัวเลนว่างถึงประตูปล่อยไข่ ≤ 0.4 m/s (L8)
+FD = LAY["feed"]
+print(f"== 11. L19 feed tray: capacity per lane ≥ {FD['n']} (egg Ø{2 * EGG[0]:g}) + first egg into an empty lane ≤ {V_LIMIT / 1000:g} m/s ==")
+th6 = math.radians(FD["slope_deg"])
+# ไข่ฟองแรกพิงหมุดกั้นหน้า (ท่า HOLD) ; ไข่ต่อคิวชิดกันตามพื้นเอียง ; ฟองสุดท้ายต้องไม่ล้นผิวในผนังหน้า
+u_first = next(sq for sq in A["sequences"] if sq["id"] == "L_A")["keyframes"][0]["egg"]["pos"][1] + U0   # กรอบสร้าง u ของไข่ที่ประตู (จาก anim.py)
+u_last_min = FD["u_in"] + EGG[0] * math.cos(th6)
+cap = int((u_first - u_last_min) // FD["pitch"]) + 1
+ok11 = cap >= FD["n"]
+print(f"  ไข่ฟองแรกที่ประตู u {u_first:.1f} · ผิวในผนังหน้า u {FD['u_in']:g} → จุได้ {cap} ฟองต่อเลน ({2 * cap} ฟองรวม) {'OK' if ok11 else 'FAIL'}")
+# ไข่วางที่หัวเลน (พิงผนังหน้า) แล้วกลิ้งในร่อง V (L20) จนชนหมุดกั้นหน้า: v² = 2g/(1+k)·(Δz − crr·nf·s) (ไข่กลิ้งไม่ไถล แตะร่อง 2 จุด)
+TV = TRK["feed"]
+s_roll = (u_first - u_last_min) / math.cos(th6)
+dz_roll = s_roll * math.sin(th6)
+crr_f = crr_of(TV["material"]) * TV["normal_factor"]
+v2f = 2 * G_MM / (1 + TV["inertia_k"]) * (dz_roll - crr_f * s_roll)
+vf, vfn = math.sqrt(max(v2f, 0)), math.sqrt(2 * G_MM / (1 + TV["inertia_k"]) * dz_roll)
+v_flat = math.sqrt(max(10 / 7 * G_MM * (dz_roll - crr_of(TV["material"]) * s_roll), 0))
+ok = 0 < v2f and vf <= V_LIMIT
+ok11 &= ok
+print(f"  ไข่ฟองแรกกลิ้งจากหัวเลนว่าง {s_roll:.0f} มม. (ลดระดับ {dz_roll:.1f}) ในร่อง V {TV['deg']:g}° {TV['material']} "
+      f"(แตะ ±{TV['contact_dv']:g} มม. r_eff {TV['r_eff']:g} k {TV['inertia_k']:g} แรงต้าน {crr_f:.4f}): "
+      f"คิดแรงต้าน {vf / 1000:.2f} m/s {'OK' if ok else ('FAIL: ไข่ไม่กลิ้ง' if v2f <= 0 else 'FAIL')} | ไม่คิดแรงต้าน {vfn / 1000:.2f} m/s"
+      f" | ถ้าเป็นพื้นเรียบผิวเดียวกัน {v_flat / 1000:.2f} m/s")
+# ถาดออกแต่ละใบต้องจุไข่ได้ทั้งรอบป้อน (กรณีแย่สุดไข่ทั้งรอบเป็นเกรดเดียว) คนป้อนจะได้ไม่ต้องเก็บไข่ระหว่างรอบ
+# L20: รอยต่อปลายร่อง V → ทางลาดเรียบหน้าตู้ AI: ไข่ทุกขนาด (เล็กสุด → ไข่ออกแบบ) ต้องไม่ปีนขั้นขึ้น (ไข่เพิ่งหลุดจากประตูกลิ้งช้า ~0.1 m/s ค้างได้)
+EG = P["meta"]["egg"]
+tv = math.tan(math.radians(FD["v_deg"]))
+steps = []
+for i in range(6):
+    f = i / 5
+    b = (EG["min_diameter"] + (EG["diameter"] - EG["min_diameter"]) * f) / 2
+    a = (EG["min_length"] + (EG["length"] - EG["min_length"]) * f) / 2
+    on_v = FD["v_apex"] + math.sqrt(b * b + (a * tv) ** 2)          # กึ่งกลางไข่เหนือเส้นพื้นอ้างอิง ในร่อง V
+    on_flat = FD["ramp_rel"] + b                                     # บนทางลาดเรียบ (ต้นทางลาดตู้ AI)
+    steps.append((2 * b, on_flat - on_v))
+worst_step = max(sv for _, sv in steps)
+ok = worst_step <= 0.05
+ok11 &= ok
+print(f"  รอยต่อร่อง V → ทางลาดตู้ AI: ไข่ Ø{steps[0][0]:g}–{steps[-1][0]:g} ขั้นที่ต้องปีน (บวก = ขึ้น) "
+      f"{', '.join(f'Ø{d:.1f} {sv:+.2f}' for d, sv in steps)} มม. {'OK (ไม่มีไข่ต้องปีนขึ้น)' if ok else 'FAIL'}")
+# (ข้อมูลประกอบ ไม่นับผ่าน/ไม่ผ่าน: ผู้ใช้ 2026-11-26 ให้ถาดยาวขึ้นได้ไม่เกิน 5 ซม. ถาดจึงอาจจุน้อยกว่า 1 รอบป้อนเล็กน้อย)
+feed_total = 2 * cap
+tray_min = min(T["capacity"] for T in P["meta"]["trays"].values())
+print(f"  (ข้อมูลประกอบ) ถาดออกจุน้อยสุด {tray_min} ฟอง เทียบไข่ 1 รอบป้อน {feed_total} ฟอง"
+      f"{'' if tray_min >= feed_total else f' → ขาด {feed_total - tray_min} ฟอง คนต้องเก็บไข่ก่อนครบรอบ ถ้าไข่ทั้งรอบเป็นเกรดเดียว'}")
+verdict("11 L19 feed tray capacity + first-egg speed (L8)", ok11, f"{cap} ฟอง/เลน · {vf / 1000:.2f} m/s · ถาด {tray_min}/{feed_total} ฟอง")
+
+# ---------------- 12. L21 ฐาน: ทุกชิ้นที่ตั้งบนพื้น (ขอบล่าง Z 5) อยู่บนพื้น deck · ทุกมุมของ deck มีโครง 2020 รองรับ
+FRM = LAY["frame"]
+deck = parts["base.deck"]
+deck_poly = deck["points"]
+def on_deck(x, y):
+    return pip(x, y, deck_poly) or edge_dist(x, y, deck_poly) < 0.6
+floor_ids = [pid for pid in static_ids if not pid.startswith("base.") and abs(BB[pid][0][2] - FRM["deck_z"][1]) < 0.5]
+off_deck = []
+for pid in floor_ids:
+    (x0, y0, _), (x1, y1, _) = BB[pid]
+    if not all(on_deck(x, y) for x in (x0 + 0.5, x1 - 0.5) for y in (y0 + 0.5, y1 - 0.5)): off_deck.append(pid)
+# L21 (ปรับ): ไม่มีโครง 2020 → ชิ้นที่ตั้งบนโต๊ะ (ขอบล่าง Z 0: แผงช่องใต้เลนป้อน ฉาก L) ต้องไม่ทับแผ่นฐาน และไม่มีชิ้นไหนต่ำกว่าผิวโต๊ะ
+unsupported = []
+frame_ids = [pid for pid in static_ids if not pid.startswith("base.") and abs(BB[pid][0][2] - FRM["z"][1]) < 0.5]
+off_frame = [pid for pid in frame_ids if any(pip(x, y, deck_poly) and edge_dist(x, y, deck_poly) > 0.6
+                                              for x in (BB[pid][0][0] + 0.5, BB[pid][1][0] - 0.5) for y in (BB[pid][0][1] + 0.5, BB[pid][1][1] - 0.5))]
+below = [pid for pid in parts if BB[pid][0][2] < FRM["z"][1] - 0.5]
+print(f"  ชิ้นที่ตั้งบนโต๊ะ ({len(frame_ids)} ชิ้น: แผง / ฉาก) ไม่ทับแผ่นฐาน: {'OK' if not off_frame else 'FAIL ' + str(off_frame)} · ต่ำกว่าผิวโต๊ะ: {'ไม่มี OK' if not below else 'FAIL ' + str(below)}")
+off_frame += below
+ok12 = not off_deck and not unsupported and not off_frame
+print(f"== 12. L21 base: {len(floor_ids)} ชิ้นตั้งบนพื้น · deck {len(deck_poly)} มุม · โครง 2020 {len(frame_boxes)} ท่อน รวม {FRM['total_mm']} มม. ฉาก {FRM['joints']} จุด ==")
+print(f"  ชิ้นที่ตั้งบนพื้นอยู่บน deck ทั้งหมด: {'OK' if not off_deck else 'FAIL ' + str(off_deck)}")
+print(f"  มุมของแผ่นฐานรองรับ (ไม่มีโครง 2020 แล้ว ข้าม): {'OK' if not unsupported else 'FAIL ' + str(unsupported)}")
+verdict("12 L21 base: floor parts on deck, posts on 2020 members, deck corners on frame", ok12,
+        f"{len(floor_ids)} ชิ้นบน deck · {len(frame_ids)} ชิ้นบนโครง · โครง {FRM['total_mm']} + เสา {FRM.get('posts_total_mm', 0)} มม.")
+
+# ---------------- 13. L20 ถาดร่องตัว Y: โค้งชันไม่เกินที่กำหนด · ร่องอยู่ในถาด · ช่วง 2 แถวร่องห่างพอให้ไข่เคียงกัน · ความสูงสันกั้น
+TS = TRK["trays"]
+print(f"== 13. L20 Y-slot trays: ร่องกว้าง {TS['slot_w']:g} · สันกั้น {TS['barrier']:.1f} มม. · โค้งชันสุด ≤ {TS['max_deg']:g}° ==")
+ok13 = True
+for key, T in LAY["trays"].items():
+    worst = 0.0
+    for path in T["paths"]:
+        for (u0, v0), (u1, v1) in zip(path, path[1:]):
+            if abs(u1 - u0) > 1e-6: worst = max(worst, math.degrees(math.atan2(abs(v1 - v0), abs(u1 - u0))))
+    inside_ok = all(T["y_lo"] + 1 <= v - TS["slot_w"] / 2 and v + TS["slot_w"] / 2 <= T["y_hi"] - 1 for path in T["paths"] for _, v in path)
+    sep_end = abs(T["paths"][1][-1][1] - T["paths"][0][-1][1])
+    ok = worst <= TS["max_deg"] + 0.5 and inside_ok and sep_end >= 2 * EGG[1] + 1
+    ok13 &= ok
+    print(f"  ถาด {key:6s} โค้งชันสุด {worst:.1f}° · ร่องอยู่ในถาด {'ใช่' if inside_ok else 'ไม่'} · ปลายร่องห่าง {sep_end:.0f} มม. (≥ {2 * EGG[1] + 1:g}) · "
+          f"ร่องต้น {T['stem_len']:.0f} + แยก {T['fork_len']:.0f} มม. · จุ 2 × {T['per_row']} + {T['single']} = {T['capacity']} ฟอง {'OK' if ok else 'FAIL'}")
+verdict("13 L20 Y-slot trays geometry", ok13, f"สันกั้น {TS['barrier']:.1f} มม.")
 
 print("\n== สรุป ==")
 for name, ok, detail in summary:

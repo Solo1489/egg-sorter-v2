@@ -81,8 +81,11 @@ def last_rest(seq_id):
 def rest_event(seq_id, text):
     return next(tuple(k["egg"]["pos"]) for k in SEQ[seq_id] if text in (k.get("event") or "") and "pos" in k.get("egg", {}))
 LB = P["meta"]["layout_build"]; ST5 = P["meta"]["stations"]["5"]
-eggs = [(rest_at("L_A", 0.0), "x"), (rest_at("R_A", 0.55), "x"), (rest_event("L_A", "ไข่ถึงแท่นพัก"), "x"), (rest_event("R_A", "ไข่ถึงแท่นพัก"), "x"),
-        ((ST5["x"], LB["stations"]["u"], LB["stations"]["z"]), "x")] + [(last_rest(s), "x") for s in ("L_reject", "L_A", "L_B")]
+def valley_rest(seq_id):
+    """ไข่ในร่องลูกกลิ้ง = keyframe พักที่ลูกกลิ้งเริ่มหมุนไข่ (เวลาขึ้นกับจังหวะประตูปล่อยไข่ใน anim.py)"""
+    return next(tuple(k["egg"]["pos"]) for k in SEQ[seq_id] if k.get("rest") and k.get("egg", {}).get("spin_rpm", 0) > 0)
+eggs = [(rest_at("L_A", 0.0), "x"), (valley_rest("R_A"), "x"), (rest_event("L_A", "ไข่ถึงแท่นพัก"), "x"), (rest_event("R_A", "ไข่ถึงแท่นพัก"), "x"),
+        ((ST5["x"], LB["stations"]["u"] - LB["U0"], LB["stations"]["z"]), "x")] + [(last_rest(s), "x") for s in ("L_reject", "L_A", "L_B")]
 
 def draw(ax, elev, azim, title, hide=()):
     for p in P["parts"]:
