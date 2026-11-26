@@ -81,6 +81,7 @@ materials = {
     "acrylic_cut":    {"color": "#e07b39", "opacity": 1.0, "roughness": 0.4, "note": "ชิ้นกลไกอะคริลิกตัดเลเซอร์ (สีส้มทึบ) — แทนชิ้นพิมพ์ 3D ตามนโยบายพิมพ์น้อยที่สุด"},
     "servo_horn":     {"color": "#f4f4f2", "opacity": 1.0, "roughness": 0.6, "note": "แขน servo ที่แถมมากับ servo"},
     "cradle":         {"color": "#f4f1e6", "opacity": 1.0, "roughness": 0.6, "note": "แท่นพักไข่พิมพ์ 3D (PETG ขาว)"},
+    "petg":           {"color": "#4fb3a5", "opacity": 1.0, "roughness": 0.55, "note": "ชิ้นกลไกพิมพ์ 3D PETG (L17 ปรับ 2026-11-27: ผู้ใช้มีเครื่องพิมพ์ SPARKX i7 พิมพ์ตามเหมาะสม)"},
     "beam":           {"color": "#2fa4d9", "opacity": 0.85, "roughness": 0.4, "note": "คานส่งไข่ (อะคริลิก/อะลูมิเนียม)"},
     "silicone":       {"color": "#8f969e", "opacity": 1.0, "roughness": 0.9, "note": "ลูกกลิ้งหุ้มยาง"},
     "metal":          {"color": "#b8bcc2", "opacity": 1.0, "metalness": 0.8, "roughness": 0.3},
@@ -1027,6 +1028,23 @@ for d in devices:
     assert all(pid in _part_ids for pid in d["parts"]), f"device {d['id']}: ไม่พบชิ้น {d['parts']}"
     assert d.get("drives") is None or d["drives"] in _group_ids, f"device {d['id']}: ไม่พบกลุ่ม {d['drives']}"
 
+# L17 (ผู้ใช้ 2026-11-27 ปรับจาก "พิมพ์น้อยที่สุด" เป็น "พิมพ์ตามเหมาะสม"): ชิ้นรูปทรง 3 มิติที่เล็กพอฐานพิมพ์ 260 × 260 และได้ประโยชน์จากการแก้ซ้ำ
+# → พิมพ์ PETG ; คงอะคริลิกตัดเลเซอร์ไว้กับกลไกแขนโยก (แขนคู่ต้องยาวเท่ากันเป๊ะ + ลูกปืนอัดในรู) แผ่นคาน แผ่น V แผ่นเจาะร่องตัว Y และผนังตู้
+# รูปทรงในโมเดลยังเป็นแบบเดิม (ออกแบบดุม servo / ปลอกหมุด สำหรับพิมพ์จริงในระยะ 5)
+import re as _re2
+PRINTED = [(r"ai\.[LR]\.k0\.(bar|prong\d|yoke\..+)$", "ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"),
+           (r"esc\.[LR]\.rocker(\.barP\d)?$", "คานกระดกประตูปล่อยไข่ตัว H พิมพ์ชิ้นเดียว มีปลอกยึดหมุด"),
+           (r"st\d\.flipper$", "แขนปัดไข่พิมพ์ มีดุมรับเฟือง servo ในตัว ขอบแตะไข่มน"),
+           (r"st\d\.bracket(\.[lr])?$", "ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"),
+           (r"ai\.n20\.mount$", "ฉากยึด N20 พิมพ์ มีตัวรัดมอเตอร์"),
+           (r"disp\.bracket\.[lr]$", "ฉากแท่นจอ 35° พิมพ์ พร้อมเสายึด Pi"),
+           (r"beam\.horn\.(shift|lift)$", "ดุมพิมพ์ต่อเฟือง servo DS3218 เข้าแขนโยก (แทนแขน servo ที่แถม ลดระยะคลอน)")]
+for p in parts:
+    for pat, why in PRINTED:
+        if _re2.match(pat, p["id"]):
+            p["material"] = "petg"
+            p["note"] = (p.get("note", "") + " ; " if p.get("note") else "") + f"พิมพ์ PETG (L17): {why}"
+            break
 out_parts = [frame.map_part(p) for p in parts]
 out_groups = [dict(g, motion=frame.map_motion(g["motion"])) for g in groups]
 out_labels = [dict(lb, pos=[R1(v) for v in frame.pt(lb["pos"])]) for lb in labels]

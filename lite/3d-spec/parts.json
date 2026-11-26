@@ -3302,6 +3302,12 @@
    "roughness": 0.6,
    "note": "แท่นพักไข่พิมพ์ 3D (PETG ขาว)"
   },
+  "petg": {
+   "color": "#4fb3a5",
+   "opacity": 1.0,
+   "roughness": 0.55,
+   "note": "ชิ้นกลไกพิมพ์ 3D PETG (L17 ปรับ 2026-11-27: ผู้ใช้มีเครื่องพิมพ์ SPARKX i7 พิมพ์ตามเหมาะสม)"
+  },
   "beam": {
    "color": "#2fa4d9",
    "opacity": 0.85,
@@ -4268,8 +4274,8 @@
     486.5,
     102.5
    ],
-   "material": "acrylic_cut",
-   "note": "ตัว H ทั้งชิ้น (คานกลาง + คานขวาง 2 ข้าง) ตัดจากอะคริลิก 5 มม. แผ่นเดียว"
+   "material": "petg",
+   "note": "ตัว H ทั้งชิ้น (คานกลาง + คานขวาง 2 ข้าง) ตัดจากอะคริลิก 5 มม. แผ่นเดียว ; พิมพ์ PETG (L17): คานกระดกประตูปล่อยไข่ตัว H พิมพ์ชิ้นเดียว มีปลอกยึดหมุด"
   },
   {
    "id": "esc.R.rocker.barP2",
@@ -4286,7 +4292,8 @@
     447.0,
     102.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): คานกระดกประตูปล่อยไข่ตัว H พิมพ์ชิ้นเดียว มีปลอกยึดหมุด"
   },
   {
    "id": "esc.R.rocker.barP1",
@@ -4303,7 +4310,8 @@
     491.0,
     102.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): คานกระดกประตูปล่อยไข่ตัว H พิมพ์ชิ้นเดียว มีปลอกยึดหมุด"
   },
   {
    "id": "esc.R.pinP2a",
@@ -4446,8 +4454,8 @@
     486.5,
     102.5
    ],
-   "material": "acrylic_cut",
-   "note": "ตัว H ทั้งชิ้น (คานกลาง + คานขวาง 2 ข้าง) ตัดจากอะคริลิก 5 มม. แผ่นเดียว"
+   "material": "petg",
+   "note": "ตัว H ทั้งชิ้น (คานกลาง + คานขวาง 2 ข้าง) ตัดจากอะคริลิก 5 มม. แผ่นเดียว ; พิมพ์ PETG (L17): คานกระดกประตูปล่อยไข่ตัว H พิมพ์ชิ้นเดียว มีปลอกยึดหมุด"
   },
   {
    "id": "esc.L.rocker.barP2",
@@ -4464,7 +4472,8 @@
     447.0,
     102.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): คานกระดกประตูปล่อยไข่ตัว H พิมพ์ชิ้นเดียว มีปลอกยึดหมุด"
   },
   {
    "id": "esc.L.rocker.barP1",
@@ -4481,7 +4490,8 @@
     491.0,
     102.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): คานกระดกประตูปล่อยไข่ตัว H พิมพ์ชิ้นเดียว มีปลอกยึดหมุด"
   },
   {
    "id": "esc.L.pinP2a",
@@ -5389,8 +5399,8 @@
     554.0,
     66
    ],
-   "material": "acrylic_cut",
-   "note": "คานล่าง + นิ้วดัน 2 นิ้ว ตัดเป็นแผ่นตัว U ชิ้นเดียวจากอะคริลิก 6 มม."
+   "material": "petg",
+   "note": "คานล่าง + นิ้วดัน 2 นิ้ว ตัดเป็นแผ่นตัว U ชิ้นเดียวจากอะคริลิก 6 มม. ; พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.R.k0.prong1",
@@ -5407,7 +5417,8 @@
     554.0,
     96
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.R.k0.prong2",
@@ -5424,7 +5435,8 @@
     554.0,
     96
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.R.k0.yoke.lo",
@@ -5441,7 +5453,8 @@
     548.0,
     61.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.R.k0.yoke.hi",
@@ -5458,7 +5471,8 @@
     548.0,
     72.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.R.k0.yoke.l",
@@ -5475,7 +5489,8 @@
     535.3,
     67.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.R.k0.yoke.r",
@@ -5492,7 +5507,8 @@
     548.0,
     67.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.R.k0.guide1",
@@ -5781,8 +5797,8 @@
     554.0,
     66
    ],
-   "material": "acrylic_cut",
-   "note": "คานล่าง + นิ้วดัน 2 นิ้ว ตัดเป็นแผ่นตัว U ชิ้นเดียวจากอะคริลิก 6 มม."
+   "material": "petg",
+   "note": "คานล่าง + นิ้วดัน 2 นิ้ว ตัดเป็นแผ่นตัว U ชิ้นเดียวจากอะคริลิก 6 มม. ; พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.L.k0.prong1",
@@ -5799,7 +5815,8 @@
     554.0,
     96
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.L.k0.prong2",
@@ -5816,7 +5833,8 @@
     554.0,
     96
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.L.k0.yoke.lo",
@@ -5833,7 +5851,8 @@
     548.0,
     61.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.L.k0.yoke.hi",
@@ -5850,7 +5869,8 @@
     548.0,
     72.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.L.k0.yoke.l",
@@ -5867,7 +5887,8 @@
     535.3,
     67.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.L.k0.yoke.r",
@@ -5884,7 +5905,8 @@
     548.0,
     67.5
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ตัวยกส่งไข่ K0 + แผ่นร่อง scotch yoke พิมพ์เป็นชิ้นเดียว"
   },
   {
    "id": "ai.L.k0.guide1",
@@ -6194,7 +6216,8 @@
     547.0,
     102.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ฉากยึด N20 พิมพ์ มีตัวรัดมอเตอร์"
   },
   {
    "id": "beam.f.bar",
@@ -7451,7 +7474,8 @@
     750.2,
     35.0
    ],
-   "material": "servo_horn"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ดุมพิมพ์ต่อเฟือง servo DS3218 เข้าแขนโยก (แทนแขน servo ที่แถม ลดระยะคลอน)"
   },
   {
    "id": "beam.link.b",
@@ -7639,7 +7663,8 @@
     744.6,
     29.0
    ],
-   "material": "servo_horn"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ดุมพิมพ์ต่อเฟือง servo DS3218 เข้าแขนโยก (แทนแขน servo ที่แถม ลดระยะคลอน)"
   },
   {
    "id": "beam.rocker.2",
@@ -7780,7 +7805,8 @@
     696.5,
     98.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"
   },
   {
    "id": "st1.lip",
@@ -7891,7 +7917,8 @@
     696.5,
     98.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"
   },
   {
    "id": "st2.lip",
@@ -7925,8 +7952,8 @@
     705.0,
     134.5
    ],
-   "material": "acrylic_cut",
-   "note": "อะคริลิก 5 มม. ตัดเลเซอร์ ขันติดแขน servo"
+   "material": "petg",
+   "note": "อะคริลิก 5 มม. ตัดเลเซอร์ ขันติดแขน servo ; พิมพ์ PETG (L17): แขนปัดไข่พิมพ์ มีดุมรับเฟือง servo ในตัว ขอบแตะไข่มน"
   },
   {
    "id": "st3.flipper.hub",
@@ -8114,7 +8141,8 @@
     696.5,
     98.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"
   },
   {
    "id": "st3.bracket.r",
@@ -8131,7 +8159,8 @@
     696.5,
     98.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"
   },
   {
    "id": "st4.pad.front",
@@ -8225,7 +8254,8 @@
     696.5,
     98.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"
   },
   {
    "id": "st5.flipper",
@@ -8242,8 +8272,8 @@
     705.0,
     134.5
    ],
-   "material": "acrylic_cut",
-   "note": "อะคริลิก 5 มม. ตัดเลเซอร์ ขันติดแขน servo"
+   "material": "petg",
+   "note": "อะคริลิก 5 มม. ตัดเลเซอร์ ขันติดแขน servo ; พิมพ์ PETG (L17): แขนปัดไข่พิมพ์ มีดุมรับเฟือง servo ในตัว ขอบแตะไข่มน"
   },
   {
    "id": "st5.flipper.hub",
@@ -8401,7 +8431,8 @@
     696.5,
     98.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"
   },
   {
    "id": "st7.flipper",
@@ -8418,8 +8449,8 @@
     705.0,
     134.5
    ],
-   "material": "acrylic_cut",
-   "note": "อะคริลิก 5 มม. ตัดเลเซอร์ ขันติดแขน servo"
+   "material": "petg",
+   "note": "อะคริลิก 5 มม. ตัดเลเซอร์ ขันติดแขน servo ; พิมพ์ PETG (L17): แขนปัดไข่พิมพ์ มีดุมรับเฟือง servo ในตัว ขอบแตะไข่มน"
   },
   {
    "id": "st7.flipper.hub",
@@ -8607,7 +8638,8 @@
     696.5,
     98.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"
   },
   {
    "id": "st7.bracket.r",
@@ -8624,7 +8656,8 @@
     696.5,
     98.0
    ],
-   "material": "acrylic_cut"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"
   },
   {
    "id": "st5.pad.front",
@@ -19288,7 +19321,8 @@
     153.0,
     158.0
    ],
-   "material": "acrylic_black"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ฉากแท่นจอ 35° พิมพ์ พร้อมเสายึด Pi"
   },
   {
    "id": "disp.bracket.l",
@@ -19318,7 +19352,8 @@
     5.0,
     10.0
    ],
-   "material": "acrylic_black"
+   "material": "petg",
+   "note": "พิมพ์ PETG (L17): ฉากแท่นจอ 35° พิมพ์ พร้อมเสายึด Pi"
   }
  ],
  "groups": [
