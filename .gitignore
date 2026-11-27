@@ -5,3 +5,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .venv/
+
+# Reference videos (large, kept local)
+/Video/
+
+# check.py output
+.check.out
