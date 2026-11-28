@@ -16,9 +16,20 @@ export function createHud(element) {
   element.append(title, statusList, playback, messageList, warning);
 
   const statusRows = new Map();
+  const statusListeners = [];
   let messagesKey = '';
 
+  const hasFailure = () => [...statusRows.values()].some((row) => row.dataset.ok === 'false');
+
   return {
+    hasFailure,
+
+    /** เรียก listener(hasFailure) ทุกครั้งที่สถานะเปลี่ยน (ใช้ให้ปุ่มโหมดโฟกัสเป็นสีแดง) */
+    onStatusChange(listener) {
+      statusListeners.push(listener);
+      listener(hasFailure());
+    },
+
     setTitle(text) {
       title.textContent = text;
     },
@@ -36,6 +47,7 @@ export function createHud(element) {
       const content = row.firstElementChild;
       content.textContent = text;
       if (detail) content.append(createElement('small', '', detail));
+      statusListeners.forEach((listener) => listener(hasFailure()));
     },
 
     setPlayback(text) {

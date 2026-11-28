@@ -55,8 +55,51 @@ body {
 }
 
 #hud:empty,
-body.ui-hidden #hud {
+body.ui-hidden #hud,
+body.focus-mode #hud,
+body.focus-mode .lil-gui.lil-root {
   display: none;
+}
+
+/* โหมดโฟกัส: ปุ่มอยู่มุมขวาบน ซ้ายของแผง lil-gui (กว้าง 245 + ขอบ 15) ตำแหน่งเดิมทั้งตอนเปิด/ซ่อน */
+.focus-toggle {
+  position: fixed;
+  top: 8px;
+  right: calc(15px + var(--focus-gui-width, 245px) + 8px);
+  z-index: 1001;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  background: var(--hud-background);
+  color: var(--hud-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.focus-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.focus-toggle:focus-visible {
+  outline: 2px solid var(--event-accent);
+  outline-offset: 2px;
+}
+
+.focus-toggle--alert {
+  border-color: var(--status-fail);
+  color: var(--status-fail);
+}
+
+body.ui-hidden .focus-toggle {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .focus-toggle {
+    right: auto;
+    left: 12px;
+  }
 }
 
 .hud-title {

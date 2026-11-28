@@ -16,6 +16,7 @@ import { createSceneContext } from './scene.js';
 import { checkAnimationSpec, checkPartsSpec } from './selfCheck.js';
 import { animationSpec, partsSpec } from './spec.js';
 import { createSpecIndex, modulesThrough } from './specIndex.js';
+import { createFocusToggle } from './ui/focus.js';
 import { createHud } from './ui/hud.js';
 import { createPanel, focusDevice } from './ui/panel.js';
 import { summarizeByModule, verifyMachine } from './verify.js';
@@ -251,6 +252,8 @@ function start() {
         deviceKinds: options.deviceKinds,
       },
     });
+    const focusToggle = createFocusToggle();
+    hud.onStatusChange((hasFailure) => focusToggle.setAlert(hasFailure));
   }
   sceneContext.setView(options.view);
   if (options.focusSpecPoint || options.zoom !== 1) {

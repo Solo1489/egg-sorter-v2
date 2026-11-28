@@ -44,7 +44,7 @@ npm run verify   # self-check สเปก + เทียบตำแหน่�
 
 หลังแก้ `lite/3d-spec/tools/gen.py` ให้รัน `gen.py` → `anim.py` → `check.py` → `render.py` ตามลำดับ แล้วรัน `npm run verify`
 
-ตัวเลือกใน URL สำหรับตรวจงาน เช่น `?program=L_A&t=19.1` (หยุดที่เวลานั้น), `?state=beam.lift:UP,beam.shift:FWD`, `?devices=1&ghost=1` ป้ายเลขอุปกรณ์ SV/E, `?device=SV5` ซูมไปที่อุปกรณ์, `?table=750` โต๊ะอ้างอิงลึก 75 ซม. (`750,back` ชิดหลังเครื่อง), `?view=front|side|top|iso`, `?focus=x,y,z&zoom=3`, `?states=1` (ป้ายสถานะกลไก), `?ui=0` (ซ่อนแผงควบคุม) ดูรายการเต็มที่ต้น `lite/web3d/src/main.js`
+ตัวเลือกใน URL สำหรับตรวจงาน เช่น `?program=L_A&t=19.1` (หยุดที่เวลานั้น), `?state=beam.lift:UP,beam.shift:FWD`, `?devices=1&ghost=1` ป้ายเลขอุปกรณ์ SV/E, `?device=SV5` ซูมไปที่อุปกรณ์, `?table=750` โต๊ะอ้างอิงลึก 75 ซม. (`750,back` ชิดหลังเครื่อง), `?view=front|side|top|iso`, `?focus=x,y,z&zoom=3`, `?states=1` (ป้ายสถานะกลไก), `?ui=0` (ซ่อนแผงควบคุม) ดูรายการเต็มที่ต้น `lite/web3d/src/main.js` · **โหมดโฟกัส:** ปุ่ม "โฟกัส" มุมขวาบน หรือกด `F` ซ่อนกล่องรายละเอียดมุมซ้ายล่าง + แผงตั้งค่าพร้อมกัน (จำสถานะในเบราว์เซอร์ ; ปุ่มเป็นสีแดงถ้ามีผลตรวจไม่ผ่าน)
 
 ## AI Agent Rules
 
