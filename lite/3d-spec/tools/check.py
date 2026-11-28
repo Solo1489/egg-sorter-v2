@@ -691,7 +691,8 @@ deck = parts["base.deck"]
 deck_poly = deck["points"]
 def on_deck(x, y):
     return pip(x, y, deck_poly) or edge_dist(x, y, deck_poly) < 0.6
-floor_ids = [pid for pid in static_ids if not pid.startswith("base.") and abs(BB[pid][0][2] - FRM["deck_z"][1]) < 0.5]
+floor_ids = [pid for pid in static_ids if not pid.startswith("base.") and abs(BB[pid][0][2] - FRM["deck_z"][1]) < 0.5
+             and not fnmatch.fnmatch(pid, "out.post.*")]   # เสาพิมพ์ชั้นวางถาดตั้งบนฐานพิมพ์ของตัวเอง (หนา 5 = บังเอิญเท่าแผ่นฐาน) ไม่ได้ตั้งบน deck
 off_deck = []
 for pid in floor_ids:
     (x0, y0, _), (x1, y1, _) = BB[pid]
@@ -705,7 +706,7 @@ below = [pid for pid in parts if BB[pid][0][2] < FRM["z"][1] - 0.5]
 print(f"  ชิ้นที่ตั้งบนโต๊ะ ({len(frame_ids)} ชิ้น: แผง / ฉาก) ไม่ทับแผ่นฐาน: {'OK' if not off_frame else 'FAIL ' + str(off_frame)} · ต่ำกว่าผิวโต๊ะ: {'ไม่มี OK' if not below else 'FAIL ' + str(below)}")
 off_frame += below
 ok12 = not off_deck and not unsupported and not off_frame
-print(f"== 12. L21 base: {len(floor_ids)} ชิ้นตั้งบนพื้น · deck {len(deck_poly)} มุม · โครง 2020 {len(frame_boxes)} ท่อน รวม {FRM['total_mm']} มม. ฉาก {FRM['joints']} จุด ==")
+print(f"== 12. L21 base: {len(floor_ids)} ชิ้นตั้งบนพื้น · deck {len(deck_poly)} มุม · ไม่มีโครง 2020 (L21) · ชิ้นตั้งบนโต๊ะ {len(frame_ids)} ชิ้น ==")
 print(f"  ชิ้นที่ตั้งบนพื้นอยู่บน deck ทั้งหมด: {'OK' if not off_deck else 'FAIL ' + str(off_deck)}")
 print(f"  มุมของแผ่นฐานรองรับ (ไม่มีโครง 2020 แล้ว ข้าม): {'OK' if not unsupported else 'FAIL ' + str(unsupported)}")
 verdict("12 L21 base: floor parts on deck, posts on 2020 members, deck corners on frame", ok12,

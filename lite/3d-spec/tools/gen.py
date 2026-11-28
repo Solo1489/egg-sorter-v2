@@ -105,6 +105,7 @@ materials = {
     "acrylic_A":      {"color": "#3a7bd5", "opacity": 0.85, "roughness": 0.15, "note": "พื้นถาด A อะคริลิกสี"},
     "acrylic_B":      {"color": "#3aa66b", "opacity": 0.85, "roughness": 0.15, "note": "พื้นถาด B อะคริลิกสี"},
     "aluminium_2020": {"color": "#a9aeb5", "opacity": 1.0, "metalness": 0.7, "roughness": 0.35, "note": "อะลูมิเนียมโปรไฟล์ 2020 (L21 โครงฐาน)"},
+    "steel_galv":     {"color": "#b4b9bf", "opacity": 1.0, "metalness": 0.6, "roughness": 0.45, "note": "เหล็กกล่องชุบสังกะสี 20×20 หนา 1.2 (L21 คานชั้นวางถาด 2026-11-29)"},
     "eva_reject":     {"color": "#b8483a", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาดเสีย"},
     "eva_A":          {"color": "#3a7bd5", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาด A"},
     "eva_B":          {"color": "#3aa66b", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาด B"},
@@ -194,7 +195,7 @@ prism("tray.wall.mid", M, "ผนังกลางถาดป้อน (รั
 box("tray.wall.front", M, "ผนังหน้าถาดป้อน (กั้นปลายเลน ; ใต้เลนเปิดโล่ง)", (U_FRONT, 5, Ztray(U_FRONT) + FEED_STRIP_BOT), (U_FEED_IN, Y_IN, Ztray(U_FRONT) + 18), "acrylic_clear")
 # เสาอะลูมิเนียม 2020 ที่มุมหน้าซ้าย / ขวา รับปลายหน้าของแถบผนังข้าง (ตั้งบนโครงฐาน 2020 โดยตรง ยึดด้วยฉาก ; ใต้เลนไม่มี deck)
 FRAME_TOP_Z = 0.0                                     # L21 (ผู้ใช้ 2026-11-26 ปรับ): ไม่มีโครง 2020 แผงและฉากตั้งบนผิวโต๊ะ (Z 0)
-ANG = (15.0, 1.5)                                     # ฉากอะลูมิเนียม L 15×15 หนา 1.5
+ANG = (25.4, 1.3)                                     # ฉากอะลูมิเนียม L 1″×1″ (25.4) หนา 1.3 — BARCO 100 ซม. (ผู้ใช้ 2026-11-29 แทน L 1″×1″×1.5)
 def angle(id, mod, name, cu, cv, du, dv, z0, z1):
     """ฉาก L ที่มุม (cu, cv) ขาหนึ่งตามแนว v อีกขาตามแนว u ; du/dv = ทิศที่ขายื่นออกจากมุม (±1)"""
     ua = sorted((cu, cu + du * ANG[1])); va = sorted((cv, cv + dv * ANG[0]))
@@ -205,8 +206,8 @@ def angle(id, mod, name, cu, cv, du, dv, z0, z1):
 # ฉาก L ซ่อนในมุมหน้าด้านในของช่องใต้เลนป้อน (หลังแผงหน้า/แผงข้าง) รับปลายหน้าของแถบผนังเลน และเป็นที่ขันสกรูแผง
 POST_U = (U_FRONT + 3.0, U_FRONT + 3.0 + ANG[0])
 post_top = Ztray(POST_U[1]) + FEED_STRIP_BOT
-FEED_ANGLES = [angle("tray.post.right", M, "ฉาก L 15×15 มุมหน้าขวาในช่องใต้เลนป้อน", POST_U[0], 5.0, +1, +1, FRAME_TOP_Z, post_top),
-               angle("tray.post.left", M, "ฉาก L 15×15 มุมหน้าซ้ายในช่องใต้เลนป้อน", POST_U[0], Y_IN, +1, -1, FRAME_TOP_Z, post_top)]
+FEED_ANGLES = [angle("tray.post.right", M, "ฉาก L 1″×1″ มุมหน้าขวาในช่องใต้เลนป้อน", POST_U[0], 5.0, +1, +1, FRAME_TOP_Z, post_top),
+               angle("tray.post.left", M, "ฉาก L 1″×1″ มุมหน้าซ้ายในช่องใต้เลนป้อน", POST_U[0], Y_IN, +1, -1, FRAME_TOP_Z, post_top)]
 # ผู้ใช้ 2026-11-26 (ปรับอีกรอบ): ใต้เลนที่ยื่นออกมาปิดรอบด้วยอะคริลิกขาว เก็บสายสวย และเป็นช่องควบคุมเพิ่มต่อจากช่องอิเล็กทรอนิกส์
 # - แผงหน้าถอดได้ (สกรูหัวมือหมุน / แม่เหล็ก) เปิดเช็ดข้างในได้ ; ไม่มีพื้น ของที่หลุดลงตกถึงผิวโต๊ะ
 # - รอยต่อก้นร่อง V ยาซีลซิลิโคนเกรดอาหาร ไข่ร้าวที่ไหลในเลนจึงไม่หยดลงในกล่อง (ไหลตามร่องไปทางตู้ AI ที่มีประตูล่างเปิดเช็ด)
@@ -867,21 +868,32 @@ for z0, z1 in zip(zs, zs[1:]):
         if v_edges[i + 1] - v_edges[i] > 0.5:
             n_w += 1
             box(f"cab.wall.front.{n_w}", M, "แผ่นหน้าเขต servo อะคริลิกใส 2 มม. แผ่นเดียว (ยึดตาย ; บัง servo แขนปัดไข่ + รับขารับแท่นพักไข่หลัง)", (U_SERVO, v_edges[i], z0), (U_SERVO + CAB_T, v_edges[i + 1], z1), "acrylic_clear")
-# ฉากอะลูมิเนียม L 15×15 หนา 1.5 ที่ปลายผนังหน้าทั้ง 2 ข้าง (ด้านใน) ยึดลงแผ่นฐาน: ผนังข้างพับไปกับฝาครอบแล้ว ผนังหน้า (รับขารับแท่นพักไข่หลัง) จึงต้องมีที่ยึดปลายของตัวเอง
+# ฉากอะลูมิเนียม L 1″×1″ หนา 1.3 ที่ปลายผนังหน้าทั้ง 2 ข้าง (ด้านใน) ยึดลงแผ่นฐาน: ผนังข้างพับไปกับฝาครอบแล้ว ผนังหน้า (รับขารับแท่นพักไข่หลัง) จึงต้องมีที่ยึดปลายของตัวเอง
 # ผนังหน้าคงหนา 2 มม.: servo แขนปัดไข่อยู่หลังผนัง 0.5 มม. และขอบกั้นสถานี 1–2 อยู่หน้าผนัง จึงหนาขึ้นไม่ได้ทั้ง 2 ทาง
-ANGLE = (15.0, 1.5, 140.0)                           # ขา, ความหนา, ขอบบน (ใต้ฝาบน)
+ANGLE = (25.4, 1.3, 140.0)                           # ขา, ความหนา, ขอบบน (ใต้ฝาบน) — ฉาก BARCO 1"×1" หนา 1.3 (2026-11-29 แทน 15×15×1.5)
 u_in = U_SERVO + CAB_T
 for key, v_end, sgn in (("L", YB, -1), ("R", V_R + 3.0, +1)):
     side = "ซ้าย" if key == "L" else "ขวา"
     v_leg = sorted((v_end, v_end + sgn * ANGLE[0]))
     v_web = sorted((v_end, v_end + sgn * ANGLE[1]))
-    box(f"cab.post.{key}.a", M, f"ฉากยึดปลายผนังหน้า{side} L 15×15: ขาแนบหลังผนังหน้า (ยึดสกรู + ลงแผ่นฐาน)", (u_in, v_leg[0], 5), (u_in + ANGLE[1], v_leg[1], ANGLE[2]), "metal")
-    box(f"cab.post.{key}.b", M, f"ฉากยึดปลายผนังหน้า{side} L 15×15: ขาตั้งฉาก (แนวผนังข้าง ด้านใน)", (u_in + ANGLE[1], v_web[0], 5), (u_in + ANGLE[0], v_web[1], ANGLE[2]), "metal")
+    box(f"cab.post.{key}.a", M, f"ฉากยึดปลายผนังหน้า{side} L 1″×1″: ขาแนบหลังผนังหน้า (ยึดสกรู + ลงแผ่นฐาน)", (u_in, v_leg[0], 5), (u_in + ANGLE[1], v_leg[1], ANGLE[2]), "metal")
+    box(f"cab.post.{key}.b", M, f"ฉากยึดปลายผนังหน้า{side} L 1″×1″: ขาตั้งฉาก (แนวผนังข้าง ด้านใน)", (u_in + ANGLE[1], v_web[0], 5), (u_in + ANGLE[0], v_web[1], ANGLE[2]), "metal")
 # เสากลาง (ฉาก L เดียวกัน) กันแผ่นหน้ายาว 589 โยก: วางพ้นระยะกวาดของขาคาน 2 (+10 มม.) ขึ้นถึงกลางแผ่น ไม่ถึงตัว servo แขนปัดไข่
 V_MID_POST = min(V_ARM) - PITCH - 10 - 0.5            # ขอบซ้ายเสา (v) = ขอบขวาช่องกวาดขาคานเดิม
 MID_POST_TOP = (STRIP_Z0 + SLOT_Z0) / 2 + 6
-box("cab.post.M.a", M, "เสากลางแผ่นหน้า L 15×15: ขาแนบหลังแผ่นหน้า (ยึดสกรู + ลงแผ่นฐาน)", (u_in, V_MID_POST - ANGLE[0], 5), (u_in + ANGLE[1], V_MID_POST, MID_POST_TOP), "metal")
-box("cab.post.M.b", M, "เสากลางแผ่นหน้า L 15×15: ขาตั้งฉาก", (u_in + ANGLE[1], V_MID_POST - ANGLE[1], 5), (u_in + ANGLE[0], V_MID_POST, MID_POST_TOP), "metal")
+box("cab.post.M.a", M, "เสากลางแผ่นหน้า L 1″×1″: ขาแนบหลังแผ่นหน้า (ยึดสกรู + ลงแผ่นฐาน)", (u_in, V_MID_POST - ANGLE[0], 5), (u_in + ANGLE[1], V_MID_POST, MID_POST_TOP), "metal")
+box("cab.post.M.b", M, "เสากลางแผ่นหน้า L 1″×1″: ขาตั้งฉาก", (u_in + ANGLE[1], V_MID_POST - ANGLE[1], 5), (u_in + ANGLE[0], V_MID_POST, MID_POST_TOP), "metal")
+# ตีนยึดเสาตู้หลัง (ผู้ใช้ 2026-11-29): เศษฉาก BARCO 1″×1″ ยาว 24 มม. นั่งในซอกของฉากเสา
+#   ขาตั้งแนบขาตั้งฉากของเสา (.b) ยึด M3 + น็อต · ขานอนบนแผ่นฐาน ยึด M3 หัวเรียบขันจากใต้แผ่นฐาน (หัวจม) น็อตอยู่ในตู้
+FOOT_L = {"L": 13.5, "R": 24.0, "M": 24.0}          # ซ้ายสั้น: ฐาน servo ยกแท่น (beam.servo.lift.mount) เริ่มที่ u_in + 15
+for key, v_end, sgn in (("L", YB, -1), ("R", V_R + 3.0, +1), ("M", V_MID_POST, -1)):
+    uu = (u_in + ANGLE[1], u_in + ANGLE[1] + FOOT_L[key])
+    vh = sorted((v_end + sgn * ANGLE[1], v_end + sgn * (ANGLE[1] + ANGLE[0])))
+    vv = sorted((v_end + sgn * ANGLE[1], v_end + sgn * 2 * ANGLE[1]))
+    box(f"cab.post.{key}.foot.h", M, f"ตีนยึดเสา (เศษฉาก BARCO 1″×1″ ยาว {FOOT_L[key]:g}): ขานอนบนแผ่นฐาน ยึด M3 หัวเรียบจากใต้แผ่นฐาน",
+        (uu[0], vh[0], 5), (uu[1], vh[1], 5 + ANGLE[1]), "metal")
+    box(f"cab.post.{key}.foot.v", M, "ตีนยึดเสา: ขาตั้งแนบขาตั้งฉากของเสา ยึด M3 + น็อต",
+        (uu[0], vv[0], 5 + ANGLE[1]), (uu[1], vv[1], 5 + ANGLE[0]), "metal")
 # แผงไฟ servo SV5–SV9 (L18: แถว 5V/GND + C 2200 µF ใกล้ servo ; DS3218 กระชากกระแสมาก) บนพื้นตู้หลังฝั่งขวาที่ว่าง หลังแผ่นหน้า พ้นเสากลาง
 box("cab.bus.servo", M, "แผงไฟ servo SV5–SV9: แถว 5V/GND (ยึดเสารองบนพื้นตู้หลัง ; ไฟจาก buck สายคู่ใหญ่)", (425, YB - 500, 10), (455, YB - 440, 11.6), "pcb_green")
 cyl("cab.bus.servo.cap", M, "ตัวเก็บประจุ 2200 µF 10V (แผงไฟ servo SV5–SV9)", (440, YB - 490, 24.6), 8.0, 26.0, "z", "capacitor")
@@ -939,7 +951,7 @@ def part_points(p):
 
 # L21 (ผู้ใช้ 2026-11-26 ปรับครั้งที่ 2): เลิกใช้โครง 2020 → ฐานแบบตู้ / ชั้นวางของ
 #   แผ่นฐานอะคริลิก 5 มม. รูปตัว L เฉพาะใต้กล่องปิด (ช่องอิเล็กทรอนิกส์ + ตู้ AI + ตู้หลัง ; ผนังกล่องยึดรอบ แผ่นจึงแข็งพอ) วางบนโต๊ะ Z 0–5 ติดยางกันลื่นแบบกาว
-#   ช่องใต้เลนป้อน: แผงอะคริลิกลงถึงโต๊ะ + ฉาก L ซ่อนในมุม · ถาดออก: ฉาก L 15×15 ใต้แนวผนังถาด 4 แนว × 3 แถว ตั้งบนโต๊ะ ขันเข้าขอบผนังถาด
+#   ช่องใต้เลนป้อน: แผงอะคริลิกลงถึงโต๊ะ + ฉาก L ซ่อนในมุม · ถาดออก: ฉาก L 1″×1″ ใต้แนวผนังถาด 4 แนว × 3 แถว ตั้งบนโต๊ะ ขันเข้าขอบผนังถาด
 M = "base"
 n0 = len(parts)
 DECK_Z = (0.0, 5.0)
@@ -952,22 +964,38 @@ deck = prism("base.deck", M, "แผ่นฐานอะคริลิก 5 �
 # (ลองฉาก L ก่อน แล้วผู้ใช้เปลี่ยนเป็น 2020 ทั้งชุด: หน้าตัดสี่เหลี่ยมเหมือนกัน ดูเรียบ ต่อด้วยฉากเข้ามุม)
 # เสา 2020 ที่ปลายซ้ายของคานด้วย (ผู้ใช้ 2026-11-27): ชั้นวางมีเสา 6 ต้นรับน้ำหนักเอง ไม่ฝากน้ำหนักกับผนังอะคริลิก 3 มม. ที่มี servo สั่น
 # ปลายซ้ายยึดฉากเข้าผนังข้างเคียงแค่จัดแนว (แผงขาวช่องใต้เลน / ผนังขวาช่องอิเล็กทรอนิกส์ – ตู้ AI) → ใต้ถาดโล่ง ไม่มีขากลาง
-PW = 20.0                                             # หน้าตัดโปรไฟล์ 2020
+# 2026-11-29 (ผู้ใช้ ลดงบ, L17 / L21): คาน 2020 → เหล็กกล่องชุบสังกะสี 20×20 หนา 1.2 · เสา 2020 + ฉากเข้ามุม → เสาพิมพ์ PETG ชิ้นเดียวต่อต้น:
+#   ตัวเสา 24 (ตามคาน) × 26 + ฐาน 44 × 26 หนา 5 ยื่นเข้าใต้ถาดด้านเดียว (ขวาไม่เลย x 592 ; หลังติด skirt ตู้หลัง จึงกว้างเท่าเสา)
+#   + ร่องรองใต้ท่อ (ผนังข้าง 3 สูง 12) + ผนังปิดปลาย 3 (บังรอยตัด ; สูงถึงใต้พื้นถาด −1) · เดือยสวมในท่อ ~15 มม. ไม่ได้วาด (ท่อในโมเดลเป็นแท่งตัน)
+PW = 20.0                                             # หน้าตัดคานเหล็กกล่อง 20×20
+PT, P_COL, P_FOOT, P_FT, P_WALL_H = 3.0, 24.0, 44.0, 5.0, 12.0
 zb = TRAYS["A"]["zbot"]
-TRAY_ROW_U = {"front": U_TF + 3.0, "mid": float(round((U_TF + U_WR) / 2)), "back": U_WR - 1.0 - PW}
+TRAY_ROW_U = {"front": U_TF + 3.0, "mid": float(round((U_TF + U_WR) / 2)), "back": U_WR - PT - PW}   # แถวหลัง: ผนังร่องหลังของเสาพิมพ์ชิดผนังตู้หลัง (U_WR) ไม่ชนฝาครอบ
 TRAY_POSTS = []
 for row, cu in TRAY_ROW_U.items():
     rn = dict(front='หน้า', mid='กลาง', back='หลัง')[row]
     ztop = zb(cu)                                    # ผิวล่างพื้นถาด (ต่ำสุดในช่วงกว้างคาน)
-    box(f"out.beam.{row}", "output", f"คาน 2020 ใต้ถาดแถว{rn} ยาว {-V_RR:.0f} มม. (ขวางถาดทั้ง 3 ใบ ; ปลายซ้ายยึดฉากเข้าผนัง ปลายขวาบนเสา)",
-        (cu, V_RR, ztop - PW), (cu + PW, 0.0, ztop), "aluminium_2020")
-    box(f"out.post.{row}", "output", f"เสา 2020 ขอบขวาถาด B แถว{rn} (ตั้งบนโต๊ะ ใต้ปลายคาน ยึดฉากเข้ามุม)",
-        (cu, V_RR, FRAME_TOP_Z), (cu + PW, V_RR + PW, ztop - PW), "aluminium_2020")
-    box(f"out.post.{row}.l", "output", f"เสา 2020 ขอบซ้ายถาดเสีย แถว{rn} (ตั้งบนโต๊ะ ใต้ปลายคาน ชิดผนังข้างเคียง)",
-        (cu, -PW, FRAME_TOP_Z), (cu + PW, 0.0, ztop - PW), "aluminium_2020")
-    TRAY_POSTS += [round(-V_RR), round(ztop - PW - FRAME_TOP_Z), round(ztop - PW - FRAME_TOP_Z)]
+    zbeam = ztop - PW
+    beam_len = -V_RR - 2 * PT
+    box(f"out.beam.{row}", "output", f"คานเหล็กกล่องชุบสังกะสี 20×20 หนา 1.2 ใต้ถาดแถว{rn} ยาว {beam_len:.0f} มม. (ขวางถาดทั้ง 3 ใบ ; ปลายสองข้างสวมเดือยเสาพิมพ์ ไม่เจาะ ; ทาสีกันสนิมปลายตัด)",
+        (cu, V_RR + PT, zbeam), (cu + PW, -PT, ztop), "steel_galv")
+    for side, v_end, sgn, sid, sname in ((+1, V_RR, +1, "", "ขอบขวาถาด B"), (-1, 0.0, -1, ".l", "ขอบซ้ายถาดเสีย (ปีกยึดผนังข้างเคียงจัดแนว)")):
+        vv = lambda a, b: (min(v_end + sgn * a, v_end + sgn * b), max(v_end + sgn * a, v_end + sgn * b))
+        u0, u1 = cu - PT, cu + PW + PT
+        pid = f"out.post.{row}{sid}"
+        a, b = vv(0, P_COL)
+        box(pid, "output", f"เสาพิมพ์ PETG {sname} แถว{rn} สูง {zbeam:.1f} (ร่องรองท่อ + เดือยสวมปลายท่อ + ผนังปิดปลาย ชิ้นเดียว)",
+            (u0, a, P_FT), (u1, b, zbeam), "petg")
+        a, b = vv(0, P_FOOT)
+        box(f"{pid}.foot", "output", "ฐานเสาพิมพ์ ยื่นเข้าใต้ถาด ติดยางกันลื่น (แถวหลังตัดขอบหลังให้พ้นแผ่นฐาน)", (u0, a, 0.0), (min(u1, U_WR), b, P_FT), "petg")
+        a, b = vv(0, PT)
+        box(f"{pid}.cap", "output", "ผนังปิดปลายคาน (บังรอยตัดเหล็ก)", (u0, a, zbeam), (u1, b, ztop - 1.0), "petg")
+        a, b = vv(PT, P_COL)
+        box(f"{pid}.wall.f", "output", "ผนังร่องรองท่อด้านหน้า", (u0, a, zbeam), (cu, b, zbeam + P_WALL_H), "petg")
+        box(f"{pid}.wall.b", "output", "ผนังร่องรองท่อด้านหลัง", (cu + PW, a, zbeam), (u1, b, zbeam + P_WALL_H), "petg")
+    TRAY_POSTS += [round(beam_len), round(zbeam - FRAME_TOP_Z), round(zbeam - FRAME_TOP_Z)]
 FRAME_LEN, FRAME_JOINTS = [], 0
-FRAME_POSTS = [round(x) for x in FEED_ANGLES] + TRAY_POSTS   # ฉาก L มุมช่องใต้เลนป้อน 2 + 2020 คานใต้ถาด 3 + เสาถาด 3
+FRAME_POSTS = [round(x) for x in FEED_ANGLES] + TRAY_POSTS   # ฉาก L มุมช่องใต้เลนป้อน 2 + (คานเหล็กกล่อง, เสาพิมพ์ขวา, เสาพิมพ์ซ้าย) × 3 แถว
 parts[:] = parts[n0:] + parts[:n0]                    # ฐานอยู่ต้นรายการ (โมดูล base สร้างก่อน)
 
 labels = [
@@ -1070,7 +1098,7 @@ layout = {
                   "material": "acrylic_A"},
         "flat": {"inertia_k": 0.4, "normal_factor": 1.0},
     },
-    "frame": {"profile": "ไม่มีโครง 2020 (L21 ปรับ) ; ฉาก L 15×15", "members_mm": FRAME_LEN, "total_mm": sum(FRAME_LEN), "joints": FRAME_JOINTS,
+    "frame": {"profile": "ไม่มีโครง 2020 (L21 ปรับ) ; ฉาก L 1″×1″", "members_mm": FRAME_LEN, "total_mm": sum(FRAME_LEN), "joints": FRAME_JOINTS,
               "posts_mm": FRAME_POSTS, "posts_total_mm": sum(FRAME_POSTS),
               "z": [FRAME_TOP_Z, FRAME_TOP_Z], "deck_z": list(DECK_Z)},
     "ramp": [list(RAMP0), [R1(RAMP1[0]), R1(RAMP1[1])]],
@@ -1114,4 +1142,4 @@ for k, T in TRAYS.items():
     print(f"  tray {k:6s} x {X_SPEC(T['y_hi']):.0f}..{X_SPEC(T['y_lo']):.0f}  y {T['x_front'] - frame.U0:.1f}..{T['x_back'] - frame.U0:.1f}  z_back {T['z_back']:.1f}  2 แถว × {T['per_row']} + แถวเดียว {T['single']} = {T['capacity']} ฟอง  ร่องต้น {T['stem_len']:.0f} แยก {T['fork_len']:.0f}")
 print(f"  feed {FEED_N}/lane  inner front y {U_FEED_IN - frame.U0:.1f}  front z {Ztray(U_FRONT) + 18:.1f}  bay top {BAY_TOP}"
       f"  V contact ±{FEED_V_DV:.1f} r_eff {FEED_V_DZ:.2f} apex {FEED_V_APEX:.2f} lift {FEED_EGG_LIFT:.2f}  slot r_eff {TRAY_SLOT_DZ:.2f} สัน {SLOT_TOP:.2f} floor {TRAY_FLOOR_TOP:.2f}")
-print(f"  ฉาก L มุมช่องใต้เลน {[round(x) for x in FEED_ANGLES]} · 2020 ถาดออก (คาน/เสา) {TRAY_POSTS} รวม {sum(TRAY_POSTS)} มม.")
+print(f"  ฉาก L มุมช่องใต้เลน {[round(x) for x in FEED_ANGLES]} · ถาดออก (คานเหล็กกล่อง/เสาพิมพ์ขวา/ซ้าย) {TRAY_POSTS}")
