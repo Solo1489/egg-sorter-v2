@@ -68,7 +68,7 @@ def servo(id, mod, name, shaft, side, length_dir=+1, out=-1):
     cyl(f"{id}.boss", mod, "บ่าแกนเฟือง servo (แกนหมุน)", (sx, sum(by) / 2, sz), 2.4, 1.0, "y", "servo_horn")
     return bid
 
-SRV_BEAM = (40.7, 19.7, 42.9)                          # servo คาน DS3218 20 kg (ตัว 40×20×40.5 ≈ MG996R เดิม ต่างกัน < 1 มม. จึงคงขนาดกล่องเดิม)
+SRV_BEAM = (40.7, 19.7, 42.9)                          # servo คาน TD-8120MG 20 kg (2026-11-29 แทน DS3218 ; ขนาดยังใช้ของ DS3218 ตัว 40×20×40.5 รอวัดตัวจริง ≈ MG996R เดิม ต่างกัน < 1 มม. จึงคงขนาดกล่องเดิม)
 
 def group(id, part_ids, motion, name):
     groups.append(dict(id=id, name=name, parts=part_ids, motion=motion))
@@ -467,7 +467,7 @@ Z_ARM = (44.0, 52.0)                                  # ช่วงแนวน
 L_LINK = 40.0
 TH_L = math.degrees(math.asin(LIFT / 2 / L_LINK))     # แขนยกแท่นโยก ±TH_L รอบแนวนอน
 V_LP = (112.0, -112.0)                                # จุดหมุนแขนยกแท่นบนแท่นยก
-SRV_BEAM_H = 36.8                                       # ความสูงตัว DS3218 ตามแนวแกน (ไม่รวมแกนเฟือง)
+SRV_BEAM_H = 36.8                                       # ความสูงตัว TD-8120MG ตามแนวแกน (ไม่รวมแกนเฟือง)
 U_RC = sum(U_ROCK) / 2
 top_back = lambda vb: (vb + L_ROCK * math.sin(math.radians(PHI)), Z_RP + L_ROCK * math.cos(math.radians(PHI)))
 
@@ -535,15 +535,15 @@ plat = [box("beam.platform", M, f"{pn}: ฝั่งขวาของรู", (
         box("beam.platform.l", M, f"{pn}: ฝั่งซ้ายของรู", (U_PLAT[0], HV[1], PZ[0]), (U_PLAT[1], 118.0, PZ[1]), "acrylic_cut"),
         box("beam.platform.lo", M, f"{pn}: ใต้รู", (U_PLAT[0], HV[0], PZ[0]), (U_PLAT[1], HV[1], HZ[0]), "acrylic_cut"),
         box("beam.platform.hi", M, f"{pn}: เหนือรู", (U_PLAT[0], HV[0], HZ[1]), (U_PLAT[1], HV[1], PZ[1]), "acrylic_cut")]
-# servo เลื่อน: DS3218 ตัวยาวตาม v นอนหลังแท่นยก แกนชี้ไปหน้าเครื่อง ลอดรูแท่นยก = จุดหมุนล่างแขนโยกคาน 1 (ขับตรง)
+# servo เลื่อน: TD-8120MG ตัวยาวตาม v นอนหลังแท่นยก แกนชี้ไปหน้าเครื่อง ลอดรูแท่นยก = จุดหมุนล่างแขนโยกคาน 1 (ขับตรง)
 sf = U_PLAT[1] + 1.0
-srv_shift = [box("beam.servo.shift", M, "เซอร์โวเลื่อนคาน DS3218 (ยึดหลังแท่นยก ; แกน = จุดหมุนล่างแขนโยกคาน 1 ขับตรง)", (sf, V_RB[0] - 10, Z_RP - 9.85), (sf + SRV_BEAM_H, V_RB[0] + 30.7, Z_RP + 9.85), "servo"),
+srv_shift = [box("beam.servo.shift", M, "เซอร์โวเลื่อนคาน TD-8120MG (ยึดหลังแท่นยก ; แกน = จุดหมุนล่างแขนโยกคาน 1 ขับตรง)", (sf, V_RB[0] - 10, Z_RP - 9.85), (sf + SRV_BEAM_H, V_RB[0] + 30.7, Z_RP + 9.85), "servo"),
              box("beam.servo.shift.tabs", M, "หูยึดสกรู servo เลื่อน (ยึดหลังแท่นยก)", (sf + 9.5, V_RB[0] - 16.65, Z_RP - 9.85), (sf + 12, V_RB[0] + 37.35, Z_RP + 9.85), "servo"),
              cyl("beam.servo.shift.boss", M, "บ่าแกนเฟือง servo เลื่อน (อยู่ในรูแท่นยก)", ((U_PLAT[0] + 2.5 + sf) / 2, V_RB[0], Z_RP), 5.0, sf - U_PLAT[0] - 2.5, "x", "servo_horn")]
-# servo ยก: DS3218 ตั้งหน้าแขนยกแท่น A แกนชี้ไปหลังเครื่อง = จุดหมุนฐานของแขนยกแท่น A (ขับตรง) ; ตัว servo เป็นฐานแทนแผ่นฐาน
+# servo ยก: TD-8120MG ตั้งหน้าแขนยกแท่น A แกนชี้ไปหลังเครื่อง = จุดหมุนฐานของแขนยกแท่น A (ขับตรง) ; ตัว servo เป็นฐานแทนแผ่นฐาน
 VFA, ZF = R1(V_LP[0] + L_LINK * math.cos(math.radians(TH_L))), Z_RP + LIFT / 2
 lf_face = U_LINK[0] - 7.0
-box("beam.servo.lift", M, "เซอร์โวยกคาน DS3218 (ยึดพื้นตู้หน้าแขนยกแท่น A ; แกน = จุดหมุนฐานแขนยกแท่น A ขับตรง)", (lf_face - SRV_BEAM_H, VFA - 9.85, ZF - 10), (lf_face, VFA + 9.85, ZF + 30.7), "servo")
+box("beam.servo.lift", M, "เซอร์โวยกคาน TD-8120MG (ยึดพื้นตู้หน้าแขนยกแท่น A ; แกน = จุดหมุนฐานแขนยกแท่น A ขับตรง)", (lf_face - SRV_BEAM_H, VFA - 9.85, ZF - 10), (lf_face, VFA + 9.85, ZF + 30.7), "servo")
 box("beam.servo.lift.tabs", M, "หูยึดสกรู servo ยก", (lf_face - 12, VFA - 9.85, ZF - 16.65), (lf_face - 9.5, VFA + 9.85, ZF + 37.35), "servo")
 box("beam.servo.lift.mount", M, "ขายึด servo ยกกับพื้นตู้ (อะคริลิก)", (lf_face - 30, VFA - 9.85, 5), (lf_face - 12, VFA + 9.85, ZF - 16.65), "acrylic_cut")
 cyl("beam.servo.lift.boss", M, "บ่าแกนเฟือง servo ยก", ((lf_face + U_LINK[0] - 3) / 2, VFA, ZF), 3.0, U_LINK[0] - 3 - lf_face, "x", "servo_horn")
@@ -791,7 +791,7 @@ for k, T in TRAYS.items():
 
 # ------------------------------------------------------------------ module 5: ตู้หลังทรงลิ่ม (สูงด้านหลัง ลาดลงมาทางหน้า) ปิดเฉพาะเขต servo ไม่คลุมรางไข่
 M = "cabinet"
-U_BACK = U_E + 125.0                                  # ผนังหลัง (servo เลื่อน DS3218 ยาวตามแกน ~37 มม. หลังแท่นยก + เว้นช่องซ่อม ~5 มม.)
+U_BACK = U_E + 125.0                                  # ผนังหลัง (servo เลื่อน TD-8120MG ยาวตามแกน ~37 มม. หลังแท่นยก + เว้นช่องซ่อม ~5 มม.)
 U_SERVO = U_WALL                                      # ผนังหน้าเขต servo (หลังแท่นพักไข่/ขอบกั้น)
 V_R = TRAYS["B"]["y_lo"] - TW                         # ผนังขวาแนวเดียวกับผนังขวาถาด B
 U_WR = min(T["x_back"] for T in TRAYS.values()) - 7.5 # ผนังขวาเริ่มที่ปลายผนังถาด B (ปิดมุมขวา)
@@ -894,7 +894,7 @@ for key, v_end, sgn in (("L", YB, -1), ("R", V_R + 3.0, +1), ("M", V_MID_POST, -
         (uu[0], vh[0], 5), (uu[1], vh[1], 5 + ANGLE[1]), "metal")
     box(f"cab.post.{key}.foot.v", M, "ตีนยึดเสา: ขาตั้งแนบขาตั้งฉากของเสา ยึด M3 + น็อต",
         (uu[0], vv[0], 5 + ANGLE[1]), (uu[1], vv[1], 5 + ANGLE[0]), "metal")
-# แผงไฟ servo SV5–SV9 (L18: แถว 5V/GND + C 2200 µF ใกล้ servo ; DS3218 กระชากกระแสมาก) บนพื้นตู้หลังฝั่งขวาที่ว่าง หลังแผ่นหน้า พ้นเสากลาง
+# แผงไฟ servo SV5–SV9 (L18: แถว 5V/GND + C 2200 µF ใกล้ servo ; TD-8120MG กระชากกระแสมาก) บนพื้นตู้หลังฝั่งขวาที่ว่าง หลังแผ่นหน้า พ้นเสากลาง
 box("cab.bus.servo", M, "แผงไฟ servo SV5–SV9: แถว 5V/GND (ยึดเสารองบนพื้นตู้หลัง ; ไฟจาก buck สายคู่ใหญ่)", (425, YB - 500, 10), (455, YB - 440, 11.6), "pcb_green")
 cyl("cab.bus.servo.cap", M, "ตัวเก็บประจุ 2200 µF 10V (แผงไฟ servo SV5–SV9)", (440, YB - 490, 24.6), 8.0, 26.0, "z", "capacitor")
 # แผงล่างใต้แถวสถานี: ตั้งแต่ข้างตู้ AI ถึงผนังขวา สูงไม่เกินใต้แท่นพักไข่ (ไม่บังการดันไข่)
@@ -1025,8 +1025,8 @@ devices = [
     dev("SV2", "servo", "ประตูปล่อยไข่ เลนขวา", "MG90S", ["esc.R.servo"], "esc.R"),
     dev("SV3", "servo", "ตัวยกส่งไข่ K0 เลนซ้าย", "MG90S", ["ai.L.k0.servo"], "k0.L"),
     dev("SV4", "servo", "ตัวยกส่งไข่ K0 เลนขวา", "MG90S", ["ai.R.k0.servo"], "k0.R"),
-    dev("SV5", "servo", "ยกคานส่งไข่", "DS3218MG 20 kg", ["beam.servo.lift"], "beam.lift"),
-    dev("SV6", "servo", "เลื่อนคานส่งไข่", "DS3218MG 20 kg", ["beam.servo.shift"], "beam.shift"),
+    dev("SV5", "servo", "ยกคานส่งไข่", "TD-8120MG 20 kg", ["beam.servo.lift"], "beam.lift"),
+    dev("SV6", "servo", "เลื่อนคานส่งไข่", "TD-8120MG 20 kg", ["beam.servo.shift"], "beam.shift"),
     dev("SV7", "servo", "แขนปัดไข่เสีย (สถานี 3)", "MG90S", ["st3.flipper.servo"], "f1"),
     dev("SV8", "servo", "แขนปัดไข่ A (สถานี 5)", "MG90S", ["st5.flipper.servo"], "k1"),
     dev("SV9", "servo", "แขนปัดไข่ B (สถานี 7)", "MG90S", ["st7.flipper.servo"], "kB"),
@@ -1066,7 +1066,7 @@ PRINTED = [(r"ai\.[LR]\.k0\.(bar|prong\d|yoke\..+)$", "ตัวยกส่ง�
            (r"st\d\.bracket(\.[lr])?$", "ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"),
            (r"ai\.n20\.mount$", "ฉากยึด N20 พิมพ์ มีตัวรัดมอเตอร์"),
            (r"disp\.bracket\.[lr]$", "ฉากแท่นจอ 35° พิมพ์ พร้อมเสายึด Pi"),
-           (r"beam\.horn\.(shift|lift)$", "ดุมพิมพ์ต่อเฟือง servo DS3218 เข้าแขนโยก (แทนแขน servo ที่แถม ลดระยะคลอน)")]
+           (r"beam\.horn\.(shift|lift)$", "ดุมพิมพ์ต่อเฟือง servo TD-8120MG เข้าแขนโยก (แทนแขน servo ที่แถม ลดระยะคลอน)")]
 for p in parts:
     for pat, why in PRINTED:
         if _re2.match(pat, p["id"]):
