@@ -11,3 +11,6 @@ Thumbs.db
 
 # check.py output
 .check.out
+
+# Thesis lives in the Claude.ai Project only (since 2026-12-04)
+/thesis/
