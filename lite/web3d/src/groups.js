@@ -35,10 +35,14 @@ export function createMotionGroups(groupSpecs, partNodes, root) {
     const carriers = [];
 
     if (motion.type === 'spin') {
-      // แต่ละชิ้นหมุนรอบแกนของตัวเอง
+      // แต่ละชิ้นหมุนรอบแกนของตัวเอง ; ถ้ามี motion.parent (เช่น ลูกกลิ้งในลิ้นชัก AI) วาง carrier ใต้ carrier ของกลุ่มแม่
+      const parentGroup = motion.parent ? motionGroups.get(motion.parent) : null;
+      if (motion.parent && !parentGroup) continue;
       for (const partId of spec.parts) {
         const pivot = new THREE.Vector3(...motion.pivots[partId]);
-        const carrier = createCarrier(root, `${spec.id}:${partId}`, pivot);
+        const carrier = parentGroup
+          ? createCarrier(parentGroup.carriers[0].object, `${spec.id}:${partId}`, pivot.clone().sub(parentGroup.carriers[0].home))
+          : createCarrier(root, `${spec.id}:${partId}`, pivot);
         const { node, origin } = partNodes.get(partId);
         attachAtSpecOrigin(carrier.object, pivot, node, origin);
         carriers.push(carrier);

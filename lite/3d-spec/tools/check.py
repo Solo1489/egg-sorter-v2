@@ -119,7 +119,7 @@ def overlap_bb(a, b, tol=0.5):
     return np.all(a[0] < b[1] - tol) and np.all(b[0] < a[1] - tol)
 
 # คู่ที่ตั้งใจให้สอด/ซ้อนกัน
-WHITE = [("esc.*.pin*", "tray.floor*"), ("ai.shaft?", "ai.*.roller*"), ("ai.shaft?", "ai.wall.right.a"), ("ai.shaft?", "ai.wall.left"),
+WHITE = [("esc.*.pin*", "tray.floor*"), ("ai.shaft?", "ai.*.roller*"), ("ai.shaft?", "ai.drawer.front"), ("ai.shaft?", "ai.drawer.end"),
          ("ai.shaft?", "ai.shaft.mid"), ("ai.shaft1", "ai.coupler"), ("ai.coupler", "ai.n20*"), ("ai.n20", "ai.n20.mount"),
          ("disp.*", "disp.*"), ("ai.camera.lens", "ai.camera"), ("btn.*", "btn.*"), ("bay.psu", "bay.psu.case"),
          ("ai.*.candle.led", "ai.*.candle.post"), ("esc.*.pin*", "esc.*.rocker*"),
@@ -181,7 +181,8 @@ def to_ref(pts, gid, vals):
     for g in reversed(chain(gid)): pts = apply(pts, groups[g]["motion"], vals[g], inverse=True)
     return pts
 
-MOVING = [gid for gid, g in groups.items() if g["motion"]["type"] != "spin"]
+# กลุ่ม spin ที่ซ้อนบนกลุ่มแม่ (ลูกกลิ้งในลิ้นชัก AI) ขยับตามแม่ → นับเป็นกลุ่มที่ขยับ (ท่าของ spin เองไม่เปลี่ยนรูปทรง)
+MOVING = [gid for gid, g in groups.items() if g["motion"]["type"] != "spin" or g["motion"].get("parent")]
 
 def follow_value(gid, lead_val):
     """ค่าของกลุ่มที่ follows จากค่าของกลุ่มหลัก (เทียบสถานะชื่อเดียวกันแบบเส้นตรง)"""
@@ -201,16 +202,19 @@ DEFAULTS = {gid: groups[gid]["motion"]["states"][groups[gid]["motion"]["default"
 
 # ---------------- 1. static overlaps
 static_ids = [pid for pid in parts if pid not in part_group]
-print("== 1. static overlaps ==")
+# ลิ้นชัก AI ปิดอยู่ (IN = ท่าอ้างอิง) → ชิ้นในลิ้นชักตรวจชนกันเองและกับตัวตู้เหมือนชิ้นอยู่กับที่ (ทางเลื่อนตรวจในข้อ 2)
+DRAWER_G = LAY["ai_drawer"]["group"]
+item1_ids = static_ids + list(groups[DRAWER_G]["parts"])
+print("== 1. static overlaps (รวมชิ้นในลิ้นชัก AI ตอนปิด) ==")
 bad = 0
-for a, b in itertools.combinations(static_ids, 2):
+for a, b in itertools.combinations(item1_ids, 2):
     if white(a, b) or not overlap_bb(BB[a], BB[b]): continue
     n1 = sum(1 for q in SAMP[a] if inside(parts[b], q, 0.5))
     n2 = sum(1 for q in SAMP[b] if inside(parts[a], q, 0.5))
     if n1 + n2:
         bad += 1; print(f"  {a}  x  {b}  ({n1}+{n2})")
 # 1 (ต่อ) กล่องกับกล่องเทียบกรอบจริง: การสุ่มจุด 5 ช่องต่อแกนข้ามชิ้นบางที่ทะลุกันได้ (เช่น หูยึด servo ทะลุผนังหน้า 2 มม.)
-static_boxes = [pid for pid in static_ids if parts[pid]["shape"] == "box" and not parts[pid].get("transform")]
+static_boxes = [pid for pid in item1_ids if parts[pid]["shape"] == "box" and not parts[pid].get("transform")]
 for a, b in itertools.combinations(static_boxes, 2):
     if white(a, b): continue
     pa, pb = parts[a], parts[b]
@@ -222,7 +226,7 @@ print("  total", bad, verdict("1 static overlaps", bad == 0, f"{bad} คู่")
 # ---------------- 2. moving groups through their states (กลุ่มลูกกวาดทุกค่าของแม่ด้วย = คานเดินครบสี่เหลี่ยม)
 print("== 2. moving groups (all states, swept 10 steps) ==")
 bad2 = 0
-spin_parts = [pid for g in groups.values() if g["motion"]["type"] == "spin" for pid in g["parts"]]
+spin_parts = [pid for g in groups.values() if g["motion"]["type"] == "spin" and not g["motion"].get("parent") for pid in g["parts"]]
 for gid in MOVING:
     g = groups[gid]; mo = g["motion"]
     if not g["parts"]: continue
@@ -253,6 +257,12 @@ for gid in MOVING:
                 if white(pid, b) or not overlap_bb(BB[b], (lo, hi)): continue
                 if any(inside(parts[pid], q, 0.5) for q in to_ref(SAMP[b], gid, vals)):
                     issues.setdefault(b, set()).add(round(float(v), 1))
+            # กลุ่มแม่ (เช่น ลิ้นชัก AI ของ K0): ชิ้นของแม่ขยับไปด้วยกัน ตรวจในกรอบของแม่
+            for a in chain(gid)[1:]:
+                back = to_ref(pts, a, vals)
+                for oid in groups[a]["parts"]:
+                    if not white(pid, oid) and any(inside(parts[oid], q, 0.5) for q in back):
+                        issues.setdefault(oid, set()).add(round(float(v), 1))
             for g2 in others:
                 back = to_ref(pts, g2, vals)
                 for oid in groups[g2]["parts"]:
@@ -363,7 +373,7 @@ verdict("4 egg along paths", bad4 == 0, f"{bad4} ลำดับ")
 print("== 4b. egg clearance to AI box / rear cabinet along the station row (≥ 3 mm) ==")
 RK0 = LAY["rocker"]; ST0 = LAY["stations"]; BM0 = LAY["beam"]
 near_ids = [pid for pid in static_ids if (pid.startswith("ai.") and not fnmatch.fnmatch(pid, "ai.*.exit.ramp")) or pid.startswith("cab.")]
-near_ids += [pid for g in groups.values() if g["id"] in ("cab.hood",) for pid in g["parts"]]
+near_ids += [pid for g in groups.values() if g["id"] in ("cab.hood", DRAWER_G) for pid in g["parts"]]
 def box_sd(p, q):
     """ระยะมีเครื่องหมายจากจุดถึงกล่อง (ลบ = อยู่ข้างใน) ; ชิ้นที่ไม่ใช่กล่องใช้กรอบสี่เหลี่ยมของตัวอย่างจุด"""
     mn, mx = (np.array(p["min"], float), np.array(p["max"], float)) if p["shape"] == "box" else BB[p["id"]]
@@ -728,6 +738,32 @@ for key, T in LAY["trays"].items():
     print(f"  ถาด {key:6s} โค้งชันสุด {worst:.1f}° · ร่องอยู่ในถาด {'ใช่' if inside_ok else 'ไม่'} · ปลายร่องห่าง {sep_end:.0f} มม. (≥ {2 * EGG[1] + 1:g}) · "
           f"ร่องต้น {T['stem_len']:.0f} + แยก {T['fork_len']:.0f} มม. · จุ 2 × {T['per_row']} + {T['single']} = {T['capacity']} ฟอง {'OK' if ok else 'FAIL'}")
 verdict("13 L20 Y-slot trays geometry", ok13, f"สันกั้น {TS['barrier']:.1f} มม.")
+
+# ---------------- 14. ลิ้นชัก AI: ช่องรางกระดูกงูว่างตลอดระยะเลื่อน (สายต่อค้าง ไม่ต้องถอดตอนดึงลิ้นชัก)
+DR = LAY["ai_drawer"]
+print(f"== 14. ลิ้นชัก AI: ช่องรางกระดูกงู {len(DR['chains'])} ช่องว่างตลอดระยะเลื่อน {DR['travel']:g} มม. ==")
+ok14 = True
+dr_parts = set(groups[DRAWER_G]["parts"]) | {pid for g in groups.values() if DRAWER_G in chain(g["id"])[1:] for pid in g["parts"]}
+def spec_box(u, v, z):
+    xs = sorted((OFF - v[0], OFF - v[1])); ys = (u[0] - U0, u[1] - U0)
+    return np.array([xs[0], ys[0], z[0]]), np.array([xs[1], ys[1], z[1]])
+for key, ch in DR["chains"].items():
+    own = set(DR["chain_parts"][key])
+    # ตัวตู้ (ชิ้นอยู่กับที่): ช่วงที่รางอยู่ได้ทั้งหมด (โค้งตอนปิด → ปลายฝั่งลิ้นชักตอนดึงสุด)
+    # ชิ้นในลิ้นชัก (กรอบลิ้นชักตอนปิด): ช่วงล่างของรางวิ่งบนลิ้นชักจากโค้ง (ซึ่งถอยไปทางขวาของลิ้นชักครึ่งระยะเลื่อน) ถึงปลายฝั่งลิ้นชัก
+    v_lo = ch["v_bend"] - 5.0
+    zones = {"ตัวตู้": (spec_box(ch["u"], (v_lo, max(ch["v_fixed"], ch["v_move"] + DR["travel"])), ch["z"]), [pid for pid in parts if pid not in dr_parts]),
+             "ลิ้นชัก": (spec_box(ch["u"], (v_lo - DR["travel"], ch["v_move"]), ch["z"]), sorted(dr_parts))}
+    hits = []
+    for nm, ((lo, hi), ids) in zones.items():
+        for pid in ids:
+            if pid in own: continue
+            a, b = BB[pid]
+            if np.all(a < hi - 0.3) and np.all(b > lo + 0.3): hits.append(f"{nm}:{pid}")
+    ok = not hits; ok14 &= ok
+    print(f"  {key:8s} {ch['name']}: หน้าตัด {ch['u'][1] - ch['u'][0]:.1f} × {ch['z'][1] - ch['z'][0]:.1f} มม. · "
+          f"ช่วงยึดกับตู้ {ch['v_fixed'] - ch['v_bend']:.0f} → {ch['v_fixed'] - ch['v_bend'] - DR['travel'] / 2:.0f} มม. · {'OK' if ok else 'FAIL ' + str(hits[:8])}")
+verdict("14 AI drawer cable-chain channels clear over full travel", ok14, f"{len(DR['chains'])} ช่อง · ดึงได้ {DR['travel']:g} มม.")
 
 print("\n== สรุป ==")
 for name, ok, detail in summary:

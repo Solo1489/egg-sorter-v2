@@ -219,6 +219,56 @@
      112.1
     ]
    ],
+   "ai_drawer": {
+    "group": "ai.drawer",
+    "travel": 160.0,
+    "floor_z": [
+     5.0,
+     8.0
+    ],
+    "chains": {
+     "harness": {
+      "u": [
+       190.5,
+       207.5
+      ],
+      "z": [
+       9.0,
+       66.0
+      ],
+      "v_bend": 30.0,
+      "v_fixed": 122.0,
+      "v_move": 153.0,
+      "name": "สายไฟ/สัญญาณ (N20, ไฟบน, ไฟส่องล่าง, servo K0 ×2, S1)"
+     },
+     "camera": {
+      "u": [
+       301.0,
+       314.5
+      ],
+      "z": [
+       172.0,
+       226.0
+      ],
+      "v_bend": 30.0,
+      "v_fixed": 123.0,
+      "v_move": 98.0,
+      "name": "สายกล้อง FFC → Pi 5"
+     }
+    },
+    "chain_parts": {
+     "harness": [
+      "ai.chain.harness.anchor",
+      "ai.chain.harness.end",
+      "ai.chain.harness.riser"
+     ],
+     "camera": [
+      "ai.chain.camera.anchor",
+      "ai.chain.camera.end"
+     ]
+    },
+    "note": "ช่องรางกระดูกงู: u/z = หน้าตัดช่อง ; v_bend = โค้งตอนลิ้นชักปิด ; v_fixed = ปลายยึดกับตู้ ; v_move = ปลายฝั่งลิ้นชักตอนปิด (กรอบสร้าง)"
+   },
    "stations": {
     "u": 348.0,
     "z": 128.0,
@@ -3259,7 +3309,7 @@
     }
    }
   },
-  "version": "lite-2026-11-26-v-groove-2020"
+  "version": "lite-2026-12-04-ai-drawer"
  },
  "materials": {
   "base": {
@@ -5554,55 +5604,106 @@
    "material": "acrylic_black"
   },
   {
-   "id": "ai.wall.left",
+   "id": "ai.drawer.front",
    "module": "ai",
-   "name": "แถบรับลูกปืนผนังซ้ายตู้ AI (ลูกปืน 604ZZ เพลาลูกกลิ้ง 2 เพลา + ฉากยึด N20 ; ยึดสกรู ถอดได้เมื่อดึงเพลาออกทางซ้าย)",
+   "name": "หน้าลิ้นชัก AI = ผนังซ้ายตู้ AI (PETG พิมพ์ ; ลูกปืน 604ZZ เพลาลูกกลิ้ง 2 เพลา + ฉากยึด N20 ด้านนอก ; ร่องนิ้วจับ ปิดแม่เหล็ก + โฟมกันแสง)",
    "shape": "box",
    "min": [
     0.0,
     503.0,
-    96.0
+    5
    ],
    "max": [
     3.0,
     635.0,
-    121.0
+    230
    ],
-   "material": "acrylic_black"
+   "material": "petg"
   },
   {
-   "id": "ai.door.left",
+   "id": "ai.rail.f",
    "module": "ai",
-   "name": "ประตูล่างตู้ AI (บานพับ 2 ตัวที่ขอบหน้า ปิดแม่เหล็ก + โฟมกันแสง ; ตัวยกส่งไข่ ไฟส่องล่าง เศษไข่ใต้ลูกกลิ้ง ; เจาะร่องนิ้วจับที่ขอบหลัง)",
+   "name": "รางลิ้นชัก AI (หน้า) PETG ยึดแผ่นฐาน",
    "shape": "box",
    "min": [
-    0.0,
+    3.0,
     503.0,
     5.0
    ],
    "max": [
-    3.0,
-    635.0,
-    96.0
+    160.0,
+    506.0,
+    11.0
    ],
-   "material": "acrylic_black"
+   "material": "petg"
   },
   {
-   "id": "ai.door.upper",
+   "id": "ai.rail.f.lip",
    "module": "ai",
-   "name": "ประตูบนตู้ AI (บานพับ 2 ตัวที่ขอบหน้า ปิดแม่เหล็ก + โฟมกันแสง ; ไข่ค้างบนลูกกลิ้ง ปรับโฟกัสกล้อง เช็ดไฟบน ; เจาะร่องนิ้วจับที่ขอบหลัง)",
+   "name": "ปีกราง ทับขอบพื้นลิ้นชัก (กันลิ้นชักยก)",
    "shape": "box",
    "min": [
-    0.0,
-    503.0,
-    121.0
+    3.0,
+    506.0,
+    8.5
    ],
    "max": [
-    3.0,
-    635.0,
-    230.0
+    160.0,
+    509.0,
+    11.0
    ],
-   "material": "acrylic_black"
+   "material": "petg"
+  },
+  {
+   "id": "ai.rail.b",
+   "module": "ai",
+   "name": "รางลิ้นชัก AI (หลัง) PETG ยึดแผ่นฐาน",
+   "shape": "box",
+   "min": [
+    3.0,
+    632.0,
+    5.0
+   ],
+   "max": [
+    160.0,
+    635.0,
+    11.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.rail.b.lip",
+   "module": "ai",
+   "name": "ปีกราง ทับขอบพื้นลิ้นชัก (กันลิ้นชักยก)",
+   "shape": "box",
+   "min": [
+    3.0,
+    629.0,
+    8.5
+   ],
+   "max": [
+    160.0,
+    632.0,
+    11.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.floor",
+   "module": "ai",
+   "name": "พื้นลิ้นชัก AI (PETG ; วิ่งในร่องระหว่างราง ; ปลายขวาชนผนังขวา = ตัวหยุด ; รับรางนำ K0 + เสาไฟส่องล่าง)",
+   "shape": "box",
+   "min": [
+    3.0,
+    506.5,
+    5.0
+   ],
+   "max": [
+    160.0,
+    631.5,
+    8.0
+   ],
+   "material": "petg"
   },
   {
    "id": "ai.roof",
@@ -5620,7 +5721,7 @@
     235
    ],
    "material": "acrylic_black",
-   "note": "เจาะช่องกล้องและช่องสาย 20×5"
+   "note": "เจาะช่องสายกล้อง (ที่ยึดปลายรางกระดูกงูหลัง) + ช่องสาย 20×5 ; กล้องอยู่ในลิ้นชัก ไม่ต้องเจาะช่องกล้อง"
   },
   {
    "id": "ai.divider",
@@ -5640,6 +5741,108 @@
    "material": "acrylic_black"
   },
   {
+   "id": "ai.drawer.top.f",
+   "module": "ai",
+   "name": "เพดานลิ้นชัก AI (PETG ; รับไฟบน + กล้อง)",
+   "shape": "box",
+   "min": [
+    3.0,
+    506.0,
+    226.5
+   ],
+   "max": [
+    160.0,
+    548.0,
+    229.5
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.top.b",
+   "module": "ai",
+   "name": "เพดานลิ้นชัก AI (PETG ; รับไฟบน + กล้อง)",
+   "shape": "box",
+   "min": [
+    3.0,
+    572.0,
+    226.5
+   ],
+   "max": [
+    160.0,
+    620.0,
+    229.5
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.top.r",
+   "module": "ai",
+   "name": "เพดานลิ้นชัก AI (PETG ; รับไฟบน + กล้อง)",
+   "shape": "box",
+   "min": [
+    94.0,
+    548.0,
+    226.5
+   ],
+   "max": [
+    160.0,
+    572.0,
+    229.5
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.top.l",
+   "module": "ai",
+   "name": "เพดานลิ้นชัก AI (PETG ; รับไฟบน + กล้อง)",
+   "shape": "box",
+   "min": [
+    3.0,
+    548.0,
+    226.5
+   ],
+   "max": [
+    69.0,
+    572.0,
+    229.5
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.post.f",
+   "module": "ai",
+   "name": "เสากลางหน้า รับเพดานลิ้นชัก (บนผนังกลาง ระหว่างเลน)",
+   "shape": "box",
+   "min": [
+    79.0,
+    506.0,
+    148
+   ],
+   "max": [
+    84.0,
+    515.0,
+    226.5
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.post.b",
+   "module": "ai",
+   "name": "เสากลางหลัง รับเพดานลิ้นชัก (ใต้ไฟบนเส้นหลัง)",
+   "shape": "box",
+   "min": [
+    79.0,
+    610.0,
+    148
+   ],
+   "max": [
+    84.0,
+    620.0,
+    223.5
+   ],
+   "material": "petg"
+  },
+  {
    "id": "ai.led.top.1",
    "module": "ai",
    "name": "LED บน",
@@ -5647,12 +5850,12 @@
    "min": [
     125.0,
     515.0,
-    226
+    223.5
    ],
    "max": [
     135.0,
     620.0,
-    229
+    226.5
    ],
    "material": "led"
   },
@@ -5664,12 +5867,12 @@
    "min": [
     28.0,
     515.0,
-    226
+    223.5
    ],
    "max": [
     38.0,
     620.0,
-    229
+    226.5
    ],
    "material": "led"
   },
@@ -5681,12 +5884,12 @@
    "min": [
     38.0,
     515.0,
-    226
+    223.5
    ],
    "max": [
     125.0,
     525.0,
-    229
+    226.5
    ],
    "material": "led"
   },
@@ -5698,29 +5901,29 @@
    "min": [
     38.0,
     610.0,
-    226
+    223.5
    ],
    "max": [
     125.0,
     620.0,
-    229
+    226.5
    ],
    "material": "led"
   },
   {
    "id": "ai.camera",
    "module": "ai",
-   "name": "กล้อง IMX219 130° เลนส์ M12 ดูทั้ง 2 เลน (ปรับโฟกัสผ่านฝาขวาตู้ AI)",
+   "name": "กล้อง IMX219 130° เลนส์ M12 ดูทั้ง 2 เลน (ในช่องกลางเพดานลิ้นชัก ; ปรับโฟกัสตอนดึงลิ้นชักออก)",
    "shape": "box",
    "min": [
     69.0,
     548.0,
-    217.6
+    216.6
    ],
    "max": [
     94.0,
     572.0,
-    230
+    229.0
    ],
    "material": "pcb_green"
   },
@@ -5732,7 +5935,7 @@
    "center": [
     81.5,
     560.0,
-    216.6
+    215.6
    ],
    "radius": 4.5,
    "length": 2,
@@ -5933,7 +6136,7 @@
    "min": [
     142.0,
     542.0,
-    5
+    8.0
    ],
    "max": [
     145.0,
@@ -5950,7 +6153,7 @@
    "min": [
     97.0,
     542.0,
-    5
+    8.0
    ],
    "max": [
     100.0,
@@ -6043,12 +6246,12 @@
   {
    "id": "ai.R.candle.post",
    "module": "ai",
-   "name": "เสาไฟส่องล่าง",
+   "name": "เสาไฟส่องล่าง (ตั้งบนพื้นลิ้นชัก)",
    "shape": "box",
    "min": [
     119.0,
     556.0,
-    5
+    8.0
    ],
    "max": [
     123.0,
@@ -6331,7 +6534,7 @@
    "min": [
     63.0,
     542.0,
-    5
+    8.0
    ],
    "max": [
     66.0,
@@ -6348,7 +6551,7 @@
    "min": [
     18.0,
     542.0,
-    5
+    8.0
    ],
    "max": [
     21.0,
@@ -6441,12 +6644,12 @@
   {
    "id": "ai.L.candle.post",
    "module": "ai",
-   "name": "เสาไฟส่องล่าง",
+   "name": "เสาไฟส่องล่าง (ตั้งบนพื้นลิ้นชัก)",
    "shape": "box",
    "min": [
     40.0,
     556.0,
-    5
+    8.0
    ],
    "max": [
     44.0,
@@ -6541,15 +6744,15 @@
    "name": "เพลาลูกกลิ้ง 1 (ขับ) สแตนเลส Ø4 ยาวทะลุ 2 เลน",
    "shape": "cylinder",
    "center": [
-    76.5,
+    74.8,
     536.0,
     108.0
    ],
    "radius": 2,
-   "length": 173.0,
+   "length": 169.5,
    "axis": "x",
    "material": "metal",
-   "note": "ปลายซ้ายเข้าข้อต่อ 10 มม."
+   "note": "ปลายซ้ายเข้าข้อต่อ 10 มม. ; ปลายขวาในลูกปืน MR74ZZ ของแผ่นรองปลาย"
   },
   {
    "id": "ai.shaft2",
@@ -6557,14 +6760,15 @@
    "name": "เพลาลูกกลิ้ง 2 (หมุนฟรี) สแตนเลส Ø4 ยาวทะลุ 2 เลน",
    "shape": "cylinder",
    "center": [
-    81.5,
+    79.8,
     574.0,
     108.0
    ],
    "radius": 2,
-   "length": 163.0,
+   "length": 159.5,
    "axis": "x",
-   "material": "metal"
+   "material": "metal",
+   "note": "ปลายขวาในลูกปืน MR74ZZ ของแผ่นรองปลาย"
   },
   {
    "id": "ai.shaft.mid",
@@ -6583,6 +6787,40 @@
    ],
    "material": "acrylic_black",
    "note": "เจาะรู Ø12 อัด 604ZZ 2 ตลับ"
+  },
+  {
+   "id": "ai.drawer.web",
+   "module": "ai",
+   "name": "แผ่นตั้งกลาง รับแผ่นกลาง (ลูกปืนกลาง) จากพื้นลิ้นชัก (PETG 5 มม. ระหว่างเลน)",
+   "shape": "box",
+   "min": [
+    79.0,
+    530.0,
+    8.0
+   ],
+   "max": [
+    84.0,
+    580.0,
+    96
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.end",
+   "module": "ai",
+   "name": "แผ่นรองปลายเพลาลูกกลิ้งฝั่งขวา (PETG บนพื้นลิ้นชัก ; ลูกปืน MR74ZZ 4×7×2.5 เพลาละ 1 ตลับ)",
+   "shape": "box",
+   "min": [
+    157.0,
+    529.0,
+    8.0
+   ],
+   "max": [
+    159.5,
+    581.0,
+    114.0
+   ],
+   "material": "petg"
   },
   {
    "id": "ai.coupler",
@@ -6633,6 +6871,108 @@
    ],
    "material": "petg",
    "note": "พิมพ์ PETG (L17): ฉากยึด N20 พิมพ์ มีตัวรัดมอเตอร์"
+  },
+  {
+   "id": "ai.chain.harness.anchor",
+   "module": "ai",
+   "name": "ปลายยึดรางกระดูกงูหน้า (ติดผนังหน้าตู้ AI ใต้รูสาย ; ช่วงบนของรางยึดกับตู้)",
+   "shape": "box",
+   "min": [
+    38.0,
+    503.0,
+    54
+   ],
+   "max": [
+    44.0,
+    527.5,
+    66
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.chain.harness.riser",
+   "module": "ai",
+   "name": "รางเดินสายจากรูสายลงปลายยึดรางกระดูกงู (ติดผนังหน้าด้านใน)",
+   "shape": "box",
+   "min": [
+    38.0,
+    503.0,
+    66
+   ],
+   "max": [
+    44.0,
+    506.0,
+    86.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.chain.harness.end",
+   "module": "ai",
+   "name": "ปลายรางกระดูกงูหน้า ฝั่งลิ้นชัก (ยึดพื้นลิ้นชัก) + ขั้วต่อ JST-XH แยกไปแต่ละอุปกรณ์",
+   "shape": "box",
+   "min": [
+    7.0,
+    510.5,
+    8.0
+   ],
+   "max": [
+    13.0,
+    527.5,
+    20
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.cable.tray",
+   "module": "ai",
+   "name": "ถาดรองรางกระดูกงูหลัง (ช่วงล่างวิ่งไปกับลิ้นชัก ; เหนือทางไข่ออก)",
+   "shape": "box",
+   "min": [
+    3.0,
+    621.0,
+    168.5
+   ],
+   "max": [
+    160.0,
+    634.5,
+    171.5
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.chain.camera.end",
+   "module": "ai",
+   "name": "ปลายรางกระดูกงูหลัง ฝั่งลิ้นชัก (สาย FFC จากกล้องตามใต้เพดาน)",
+   "shape": "box",
+   "min": [
+    62.0,
+    621.0,
+    171.5
+   ],
+   "max": [
+    68.0,
+    634.5,
+    184
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.chain.camera.anchor",
+   "module": "ai",
+   "name": "ปลายยึดรางกระดูกงูหลัง (ใต้หลังคา ; สาย FFC ขึ้นช่องหลังคาไป Pi)",
+   "shape": "box",
+   "min": [
+    37.0,
+    621.0,
+    214
+   ],
+   "max": [
+    43.0,
+    634.5,
+    230
+   ],
+   "material": "petg"
   },
   {
    "id": "beam.f.bar",
@@ -20053,63 +20393,73 @@
    }
   },
   {
-   "id": "ai.door.left",
-   "name": "ประตูล่างตู้ AI",
+   "id": "ai.drawer",
+   "name": "ลิ้นชัก AI",
    "parts": [
-    "ai.door.left"
+    "ai.drawer.front",
+    "ai.drawer.floor",
+    "ai.divider",
+    "ai.drawer.top.f",
+    "ai.drawer.top.b",
+    "ai.drawer.top.r",
+    "ai.drawer.top.l",
+    "ai.drawer.post.f",
+    "ai.drawer.post.b",
+    "ai.led.top.1",
+    "ai.led.top.2",
+    "ai.led.top.3",
+    "ai.led.top.4",
+    "ai.camera",
+    "ai.camera.lens",
+    "ai.R.ramp",
+    "ai.R.k0.guide1",
+    "ai.R.k0.guide2",
+    "ai.R.k0.servo",
+    "ai.R.k0.servo.tabs",
+    "ai.R.k0.servo.boss",
+    "ai.R.candle.post",
+    "ai.R.candle.led",
+    "ai.R.s1.tx",
+    "ai.R.s1.rx",
+    "ai.L.ramp",
+    "ai.L.k0.guide1",
+    "ai.L.k0.guide2",
+    "ai.L.k0.servo",
+    "ai.L.k0.servo.tabs",
+    "ai.L.k0.servo.boss",
+    "ai.L.candle.post",
+    "ai.L.candle.led",
+    "ai.L.s1.tx",
+    "ai.L.s1.rx",
+    "ai.shaft1",
+    "ai.shaft2",
+    "ai.shaft.mid",
+    "ai.drawer.web",
+    "ai.drawer.end",
+    "ai.coupler",
+    "ai.n20",
+    "ai.n20.mount",
+    "ai.chain.harness.end",
+    "ai.drawer.cable.tray",
+    "ai.chain.camera.end"
    ],
    "motion": {
-    "type": "rotate",
-    "pivot": [
-     0.0,
-     503.0,
-     50.5
-    ],
+    "type": "translate",
     "axis": [
+     -1,
      0,
-     0,
-     1
+     0
     ],
     "states": {
-     "CLOSED": 0,
-     "OPEN": 100.0
+     "IN": 0,
+     "OUT": 160.0
     },
-    "default": "CLOSED",
-    "speed": 90.0,
+    "default": "IN",
+    "speed": 200.0,
     "handles": [
-     "ai.door.left"
+     "ai.drawer.front"
     ],
-    "note": "บานพับที่ขอบหน้า เปิดออกไปทางซ้ายแบบประตูตู้"
-   }
-  },
-  {
-   "id": "ai.door.upper",
-   "name": "ประตูบนตู้ AI",
-   "parts": [
-    "ai.door.upper"
-   ],
-   "motion": {
-    "type": "rotate",
-    "pivot": [
-     0.0,
-     503.0,
-     175.5
-    ],
-    "axis": [
-     0,
-     0,
-     1
-    ],
-    "states": {
-     "CLOSED": 0,
-     "OPEN": 100.0
-    },
-    "default": "CLOSED",
-    "speed": 90.0,
-    "handles": [
-     "ai.door.upper"
-    ],
-    "note": "บานพับที่ขอบหน้า เปิดออกไปทางซ้ายแบบประตูตู้"
+    "note": "ลิ้นชัก AI เลื่อนออกทางซ้าย 160 มม. ตามราง ; หยุดที่ผนังขวา ; ปิดด้วยแม่เหล็ก ; ดึงตอน K0 อยู่ท่าพักเท่านั้น"
    }
   },
   {
@@ -20145,6 +20495,7 @@
      "ON": 120
     },
     "default": "OFF",
+    "parent": "ai.drawer",
     "note": "ลูกกลิ้งทั้งสองหมุนทิศเดียวกัน ไข่หมุนสวน ~56 rpm"
    }
   },
@@ -20172,6 +20523,7 @@
      "KICK": 22
     },
     "default": "REST",
+    "parent": "ai.drawer",
     "note": "ดันไข่ให้กลิ้งข้ามลูกกลิ้ง 2 ลงทางลาดไปแท่นพักไข่สถานี 1 (เลนซ้าย) / 2 (เลนขวา)"
    }
   },
@@ -20200,6 +20552,7 @@
     },
     "default": "REST",
     "follows": "k0.R",
+    "parent": "ai.drawer",
     "note": "servo ตัวยกส่งไข่ หมุน ±66.4° หมุดยกแผ่นต่อตัวยกส่งไข่ ขึ้นลง 22 มม. (scotch yoke)"
    }
   },
@@ -20236,6 +20589,7 @@
      "ON": 120
     },
     "default": "OFF",
+    "parent": "ai.drawer",
     "note": "ลูกกลิ้งทั้งสองหมุนทิศเดียวกัน ไข่หมุนสวน ~56 rpm"
    }
   },
@@ -20263,6 +20617,7 @@
      "KICK": 22
     },
     "default": "REST",
+    "parent": "ai.drawer",
     "note": "ดันไข่ให้กลิ้งข้ามลูกกลิ้ง 2 ลงทางลาดไปแท่นพักไข่สถานี 1 (เลนซ้าย) / 2 (เลนขวา)"
    }
   },
@@ -20291,6 +20646,7 @@
     },
     "default": "REST",
     "follows": "k0.L",
+    "parent": "ai.drawer",
     "note": "servo ตัวยกส่งไข่ หมุน ±66.4° หมุดยกแผ่นต่อตัวยกส่งไข่ ขึ้นลง 22 มม. (scotch yoke)"
    }
   },
