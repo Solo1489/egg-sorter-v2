@@ -123,6 +123,7 @@ WHITE = [("esc.*.pin*", "tray.floor*"), ("ai.shaft?", "ai.*.roller*"), ("ai.shaf
          ("ai.shaft?", "ai.shaft.mid"), ("ai.shaft1", "ai.coupler"), ("ai.coupler", "ai.n20*"), ("ai.n20", "ai.n20.mount"),
          ("disp.*", "disp.*"), ("ai.camera.lens", "ai.camera"), ("btn.*", "btn.*"), ("bay.psu", "bay.psu.case"),
          ("ai.*.candle.led", "ai.*.candle.post"), ("esc.*.pin*", "esc.*.rocker*"),
+         ("ai.drawer.stop.*", "ai.rail.b.latch"),   # ยกลิ้นชักออก (REMOVED): พลิกสลักขึ้นก่อน ขอเกี่ยวจึงผ่านได้
          ("st*.pad.*", "st*.post.*"), ("st5.*", "st5.*"), ("st*.lip", "st*.pad.back"), ("sc.lc*", "sc.lc*"), ("sc.lc.spacer", "st5.carrier"),
          ("out.*.bumper", "out.*.floor"), ("out.*.slot.*", "out.*.slot.*"),
          # คานคู่ + กลไกแขนโยก: คู่ที่ยึดติด/ร้อยจุดหมุนเดียวกัน (คู่อื่นในกลไกยังตรวจชนตามปกติ)
@@ -372,8 +373,9 @@ verdict("4 egg along paths", bad4 == 0, f"{bad4} ลำดับ")
 # ---------------- 4b. ไข่บนแถวสถานีต้องห่างตู้ AI / ตู้หลังอย่างน้อย 3 มม. (ทั้งตอนพักและตลอดทางที่คานพาไป ; ไม่มีค่ายอมทับ)
 print("== 4b. egg clearance to AI box / rear cabinet along the station row (≥ 3 mm) ==")
 RK0 = LAY["rocker"]; ST0 = LAY["stations"]; BM0 = LAY["beam"]
-near_ids = [pid for pid in static_ids if (pid.startswith("ai.") and not fnmatch.fnmatch(pid, "ai.*.exit.ramp")) or pid.startswith("cab.")]
+near_ids = [pid for pid in static_ids if (pid.startswith("ai.") and not fnmatch.fnmatch(pid, "ai.*.exit.ramp*")) or pid.startswith("cab.")]
 near_ids += [pid for g in groups.values() if g["id"] in ("cab.hood", DRAWER_G) for pid in g["parts"]]
+near_ids = [pid for pid in near_ids if not fnmatch.fnmatch(pid, "ai.*.exit.ramp*")]   # ทางลาดออก 2 ท่อน (ท่อนในอยู่ในลิ้นชัก) ไม่นับเป็นผนังตู้
 def box_sd(p, q):
     """ระยะมีเครื่องหมายจากจุดถึงกล่อง (ลบ = อยู่ข้างใน) ; ชิ้นที่ไม่ใช่กล่องใช้กรอบสี่เหลี่ยมของตัวอย่างจุด"""
     mn, mx = (np.array(p["min"], float), np.array(p["max"], float)) if p["shape"] == "box" else BB[p["id"]]
