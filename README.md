@@ -1,7 +1,7 @@
 ---
 tags: [egg-sorter, lite, threejs, 3d-model]
 created: 2026-11-15
-updated: 2026-11-26
+updated: 2026-12-16
 type: project
 ---
 [[2026-11-15]]
@@ -19,14 +19,13 @@ type: project
 | โฟลเดอร์ | เนื้อหา |
 | --- | --- |
 | `Plan/` | [Project-Plan.md](Plan/Project-Plan.md) แผนและเช็คลิสต์สร้างเครื่องจริง (อ่านก่อนเริ่มงานทุกครั้ง) |
-| `lite/3d-spec/` | สเปกโมเดล 3D ของเครื่อง **Lite** (ตู้ AI 2 เลน + walking beam 7 สถานี + ถาด เสีย / A / B ผังตัว L) สร้างจาก [specs/lite-single-lane.md](specs/lite-single-lane.md) แยกจาก v2 (git tag `v2`) ดู [lite/3d-spec/README.md](lite/3d-spec/README.md) |
-| `lite/web3d/` | เว็บโมเดล 3D ของ Lite (copy จาก `web3d/` + tween ตาม `motion.speed`, กลุ่มซ้อน `motion.parent` สำหรับคาน walking beam, ตัดคำสั่งซ้ำใน playlist) อ่านสเปกจาก `lite/3d-spec/` |
+| `lite/3d-spec/` | สเปกโมเดล 3D ของเครื่อง **Lite** (ตู้ AI 2 เลน + walking beam 7 สถานี + ถาด เสีย / A / B ผังตัว L) สร้างจาก [specs/lite-single-lane.md](specs/lite-single-lane.md) ดู [lite/3d-spec/README.md](lite/3d-spec/README.md) |
+| `lite/web3d/` | เว็บโมเดล 3D ของ Lite (Vite + Three.js, tween ตาม `motion.speed`, กลุ่มซ้อน `motion.parent` สำหรับคาน walking beam, ตัดคำสั่งซ้ำใน playlist) อ่านสเปกจาก `lite/3d-spec/` |
 | `lite/ui/` | `mockup.html` ร่างหน้าจอ UI ของเครื่อง |
-| `specs/` | เอกสารออกแบบ: สเปก Lite, BOM [specs/lite-bom.xlsx](specs/lite-bom.xlsx), v3 (พักไว้) และเอกสารของ v2 (ดูรายการด้านล่าง) |
+| `specs/` | เอกสารออกแบบ: สเปก Lite และ BOM [specs/lite-bom.xlsx](specs/lite-bom.xlsx) |
 | `dev-notes/` | [Timeline-Current.md](dev-notes/Timeline-Current.md) บันทึกประวัติงานเครื่อง Lite 5 รายการล่าสุด (เขียนเมื่อผู้ใช้สั่ง "บันทึกประวัติ") · รายการที่เก่ากว่าย้ายไป [Timeline-Archive.md](dev-notes/Timeline-Archive.md) |
 | `Video/` | คลิปเครื่องคัดไข่ในตลาดที่ใช้อ้างอิง |
 | `.venv/` | Python venv ของโปรเจ็กต์ (numpy + matplotlib) สำหรับ `tools/*.py` ไม่เก็บใน git |
-| `3d-spec/`, `web3d/` | โมเดลของรุ่น v2 (ดูหัวข้อ "รุ่นก่อนหน้า") |
 
 ## วิธีรัน (Lite)
 
@@ -52,24 +51,11 @@ npm run verify   # self-check สเปก + เทียบตำแหน่�
 2. ห้าม hardcode ขนาดหรือตำแหน่งชิ้นส่วนในโค้ด ทุกค่าต้องมาจาก `lite/3d-spec/*.json`
 3. อ่าน `lite/3d-spec/README.md` ก่อนแก้โค้ดที่เกี่ยวกับพิกัด รูปทรง กลุ่มที่ขยับได้ หรือแอนิเมชัน
 4. ไปขั้นถัดไปเมื่อ `check.py` และ `npm run verify` ผ่านเท่านั้น ถ้าไม่ผ่านให้หยุดแล้วแจ้งผู้ใช้ (`BUILD_THROUGH_MODULE` ใน `lite/web3d/src/config.js` ตอนนี้เป็น `display` คือสร้างครบทุกโมดูลแล้ว)
-5. ห้ามแก้ `3d-spec/` และ `web3d/` ของ v2 (L10)
+5. โมเดล v2 (`3d-spec/`, `web3d/`) และเอกสาร v2/v3 ถูกลบออกจาก working tree แล้ว (2026-12-16) ถ้าต้องดูให้เปิดจาก git tag `v2` หรือประวัติ git ห้ามนำกลับมาโดยไม่ได้รับคำสั่ง
 6. งานสร้างเครื่องจริง (ซื้อของ ทดลอง firmware AI ประกอบ) เดินตาม [Plan/Project-Plan.md](Plan/Project-Plan.md) · ถ้าผลวัดจากของจริงขัดกับสเปก ให้ flag ผู้ใช้ก่อนแก้สเปกหรือโมเดล
 
-## รุ่นอื่นและงานออกแบบที่พักไว้
+## รุ่นอื่น (ลบแล้ว)
 
-- [specs/v3-single-track-weighing.md](specs/v3-single-track-weighing.md) — **v3 (พักไว้เป็นรุ่นขยาย):** ตรวจ 2 เลนขนาน → รางชั่งเดี่ยวแบบหยุดเป็นจังหวะ ใช้ load cell 2 ตัว ทางออก เสีย/A/B/C (ล็อก 2026-11-22 D1–D12: walking beam ทีละ 1 ช่อง + ตัว L + ไข่นอกช่วงไป C · ช่วงน้ำหนัก A/B/C ยังไม่กำหนด)
-
-### รุ่นก่อนหน้า: v2 (git tag `v2`)
-
-เว็บโมเดล 3D ของเครื่องคัดแยกไข่ v2 (ถาดป้อน → ตู้ AI → กล่องชั่ง → ถาด เสีย / A / B) สร้างจากสเปกใน `3d-spec/` ส่วนที่ใช้ต่อใน Lite (ถาดป้อน, escapement, ลูกกลิ้ง, ตู้ AI, กล้อง, ไฟ, K0, แท่นชั่ง) copy ไปไว้ใน `lite/` แล้ว (L2, L10)
-
-| โฟลเดอร์ | เนื้อหา |
-| --- | --- |
-| `3d-spec/` | สเปกของโมเดล v2: `README.md`, `parts.json`, `animation.json`, `preview.png`, `tools/` (สคริปต์ Python ที่สร้างและตรวจไฟล์) |
-| `web3d/` | เว็บ Vite + vanilla JS + Three.js ที่อ่านสเปก v2 แล้วสร้างโมเดล |
-
-วิธีรัน v2: `cd web3d && npm install && npm run dev | npm run verify` (URL เช่น `?program=F_good_A&t=6.6&ghost=1`, `?state=insert.A:OUT`) หลังแก้ `3d-spec/tools/gen.py` ให้รัน `gen.py` → `anim.py` → `check.py` → `render.py` แล้ว `npm run verify` · ตอนสร้าง v2 ใช้กฎสร้างทีละโมดูล (base → input → ai → scale → output → display) ผ่าน `BUILD_THROUGH_MODULE` ใน `web3d/src/config.js`
-
-> 📦 Archived: งานออกแบบ 2 รายการด้านล่างเป็นของ v2 ไม่ได้ใช้ใน Lite (Lite ตัดทางลาดไข่เสีย, K2 และแอ่งปลายรางของ v2 ออกตาม L2) — 2026-11-26
-> - [specs/reject-ramp-redesign.md](specs/reject-ramp-redesign.md) — บาน F1 ยาวบานพับซ้าย + ทางลาดไข่เสีย + ย้าย load cell / K2 / ราง (ล็อกแบบ 2026-11-16) ต้องอ่านก่อนแก้ `3d-spec/tools/*.py`
-> - [specs/curved-guide-wall.md](specs/curved-guide-wall.md) — ผนังโค้งนำไข่แทนครีบเฉียงในแอ่งปลายรางทั้ง 3 ราง (ร่าง 2026-11-17 รอตอบคำถาม Q1–Q4)
+> 📦 Archived: ลบโมเดล v2 (`3d-spec/`, `web3d/`), สเปก v3 (`specs/v3-single-track-weighing.md`) และเอกสารออกแบบของ v2 (`specs/reject-ramp-redesign.md`, `specs/curved-guide-wall.md`) ออกจากโปรเจ็กต์ เพราะใช้ Lite เป็นโมเดลเดียว — 2026-12-16
+> - v2 ทั้งชุดดูได้จาก git tag `v2` (`git checkout v2 -- 3d-spec web3d`)
+> - ไฟล์ที่ลบทั้งหมดยังอยู่ในประวัติ git ก่อน commit ที่ลบ
