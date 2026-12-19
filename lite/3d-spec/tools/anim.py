@@ -355,9 +355,19 @@ def exit_push(k, key, S_kick, v_st, row=0):
     k[i_rest].setdefault("set", {})[gid] = "REST"
     return k
 
+# น้ำหนักไข่สำหรับแสดงผล (ผู้ใช้ 2026-12-19: เว็บโชว์ตัวเลขที่ตาชั่งให้กรรมการเห็น) ไม่ใช่ค่าวัดจริง
+# sequence เดี่ยวใช้ค่าแทนของเกรด ; ไข่แต่ละฟองใน demo_playlist มี weight_g ของตัวเอง (ตรงเกรดเสมอ ; check.py ข้อ 8 ตรวจ)
+GRADE_THRESHOLD_G = 65.0
+SEQ_WEIGHT_G = {"A": 68.0, "B": 61.0}
+PLAYLIST_WEIGHTS_G = {"A": [68.4, 66.1, 70.2, 67.5, 71.3, 65.8, 69.0, 72.4, 66.9],
+                      "B": [61.2, 58.7, 63.5, 60.1, 56.9, 62.8, 59.4, 64.2]}
+assert all(w >= GRADE_THRESHOLD_G for w in PLAYLIST_WEIGHTS_G["A"] + [SEQ_WEIGHT_G["A"]])
+assert all(w < GRADE_THRESHOLD_G for w in PLAYLIST_WEIGHTS_G["B"] + [SEQ_WEIGHT_G["B"]])
+
 def weigh(k, S, grade):
     w0, w1 = round(S + 2.0, 3), round(S + 2.3, 3)
-    k.append({"t": w0, "weigh": [w0, w1], "event": f"load cell อ่านค่า (servo ทุกตัวนิ่ง) → {'≥' if grade == 'A' else '<'} 65 g → เกรด {grade}"})
+    k.append({"t": w0, "weigh": [w0, w1], "weight_g": SEQ_WEIGHT_G[grade],
+              "event": f"load cell อ่านค่า (servo ทุกตัวนิ่ง) → {'≥' if grade == 'A' else '<'} {GRADE_THRESHOLD_G:g} g → เกรด {grade}"})
     return k
 
 def sequence(L, outcome):
@@ -436,7 +446,12 @@ for m, pair in enumerate(PAIRS):
             queue += [{"t": round(st + ESC_HOLD_T, 2), "pos": queue_slot(L, slot_k)},
                       {"t": round(st + ESC_HOLD_T + QUEUE_MOVE_T, 2), "pos": queue_slot(L, slot_k - 1)}]
             slot_k -= 1
-        PLAYLIST.append({"seq": f"{L}_{outcome}", "start": start, "end_pos": R(frame.pt(slot)), "queue": queue})
+        entry = {"seq": f"{L}_{outcome}", "start": start, "end_pos": R(frame.pt(slot)), "queue": queue}
+        if outcome in PLAYLIST_WEIGHTS_G:                # ไข่เสียถูกปัดที่สถานี 3 ก่อนถึงตาชั่ง → ไม่มีน้ำหนัก
+            weights = PLAYLIST_WEIGHTS_G[outcome]
+            n_graded = sum(1 for p in PLAYLIST if p["seq"].endswith(f"_{outcome}"))
+            entry["weight_g"] = weights[n_graded % len(weights)]
+        PLAYLIST.append(entry)
         lane_starts[L].append(start)
 
 anim = {
@@ -445,7 +460,7 @@ anim = {
              "interpolation": "egg.pos เชิงเส้นระหว่าง keyframe ; actuator tween แบบ smoothstep 0.2 s หรือ |Δ| / motion.speed ; กลุ่มที่มี motion.parent ขยับซ้อนบนกลุ่มแม่",
              "rolling": f"มุมกลิ้งของไข่ = ระยะทางตั้งฉากกับแกนยาว / {r:g} rad รอบแกนยาว",
              "pair_cycle_s": PAIR_CYCLE, "beam_cycle_s": 3.0,
-             "weigh": "keyframe ที่มี weigh = [t0, t1] คือช่วงที่ load cell อ่านค่า (ห้าม servo ขยับ, L3)",
+             "weigh": "keyframe ที่มี weigh = [t0, t1] คือช่วงที่ load cell อ่านค่า (ห้าม servo ขยับ, L3) ; weight_g = น้ำหนักที่ชั่งได้ (ค่าแสดงผล ; demo_playlist[].weight_g ใช้แทนเมื่อเล่น playlist)",
              "launch": "keyframe ที่มี launch = ความเร็วเริ่ม (มม./s) ของช่วงที่ไข่กลิ้งลงถาด ใช้ใน check.py ข้อ L8",
              "shared": "ไข่หลายฟองใน playlist สั่งคานและไฟด้วยคำสั่งเดียวกันในเวลาเดียวกัน ให้นับเป็นคำสั่งเดียว"},
     "actuators": ACTUATORS,

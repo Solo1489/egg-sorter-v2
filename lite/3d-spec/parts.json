@@ -11,7 +11,7 @@
   "bounding_box": {
    "min": [
     -50.0,
-    -12.0,
+    -29.5,
     0.0
    ],
    "max": [
@@ -239,21 +239,7 @@
       "v_bend": 30.0,
       "v_fixed": 122.0,
       "v_move": 153.0,
-      "name": "สายไฟ/สัญญาณ (N20, ไฟบน, ไฟส่องล่าง, servo K0 ×2, S1)"
-     },
-     "camera": {
-      "u": [
-       300.5,
-       314.0
-      ],
-      "z": [
-       172.0,
-       226.0
-      ],
-      "v_bend": 30.0,
-      "v_fixed": 123.0,
-      "v_move": 98.0,
-      "name": "สายกล้อง HDMI (บอร์ดแปลง FFC↔HDMI 2 ฝั่ง ; ถอดได้ที่ลิ้นชัก) → Pi 5"
+      "name": "สายไฟ/สัญญาณ (N20, ไฟส่องล่าง, servo K0 ×2, S1 ; ไฟบนอยู่ชุดบน เดินสายตรงจากช่องหลังคา)"
      }
     },
     "chain_parts": {
@@ -261,10 +247,6 @@
       "ai.chain.harness.anchor",
       "ai.chain.harness.end",
       "ai.chain.harness.riser"
-     ],
-     "camera": [
-      "ai.chain.camera.anchor",
-      "ai.chain.camera.end"
      ]
     },
     "note": "ช่องรางกระดูกงู: u/z = หน้าตัดช่อง ; v_bend = โค้งตอนลิ้นชักปิด ; v_fixed = ปลายยึดกับตู้ ; v_move = ปลายฝั่งลิ้นชักตอนปิด (กรอบสร้าง)"
@@ -3408,6 +3390,13 @@
    "opacity": 1.0,
    "roughness": 0.6
   },
+  "pcb_perfboard": {
+   "color": "#b87333",
+   "opacity": 1.0,
+   "metalness": 0.5,
+   "roughness": 0.45,
+   "note": "แผ่นปริ้นอเนกประสงค์ที่บัดกรีเอง (แผงไฟ servo ; ผู้ใช้ 2026-12-20 สีทองแดง แยกจากโมดูลสำเร็จรูป)"
+  },
   "psu": {
    "color": "#9ea3a8",
    "opacity": 1.0,
@@ -3441,6 +3430,18 @@
    "opacity": 1.0,
    "emissive": "#ff3b30",
    "emissiveIntensity": 0.4
+  },
+  "estop_red": {
+   "color": "#c62828",
+   "opacity": 1.0,
+   "roughness": 0.35,
+   "note": "หัวเห็ด E-STOP ไม่มีไฟ (ผู้ใช้ 2026-12-19)"
+  },
+  "estop_yellow": {
+   "color": "#f4b400",
+   "opacity": 1.0,
+   "roughness": 0.45,
+   "note": "ป้าย EMERGENCY STOP วงกลม + คอปุ่ม"
   },
   "button_green": {
    "color": "#2e9d3a",
@@ -3581,109 +3582,24 @@
   {
    "id": "out.post.front",
    "module": "output",
-   "name": "เสาพิมพ์ PETG ขอบขวาถาด B แถวหน้า สูง 72.7 (ร่องรองท่อ + เดือยสวมปลายท่อ + ผนังปิดปลาย ชิ้นเดียว)",
+   "name": "เสาพิมพ์ PETG สี่เหลี่ยมเรียบ ขอบขวาถาด B แถวหน้า 26×24 สูง 91.7 (รูสี่เหลี่ยม 20×20 ลึก 21 ให้ปลายท่อสวม ; ยางกันลื่นใต้เสา)",
    "shape": "box",
    "min": [
     568.0,
-    100.0,
-    5.0
-   ],
-   "max": [
-    592.0,
-    126.0,
-    72.7
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.front.foot",
-   "module": "output",
-   "name": "ฐานเสาพิมพ์ ยื่นเข้าใต้ถาด ติดยางกันลื่น (แถวหลังตัดขอบหลังให้พ้นแผ่นฐาน)",
-   "shape": "box",
-   "min": [
-    548.0,
     100.0,
     0.0
    ],
    "max": [
     592.0,
     126.0,
-    5.0
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.front.cap",
-   "module": "output",
-   "name": "ผนังปิดปลายคาน (บังรอยตัดเหล็ก)",
-   "shape": "box",
-   "min": [
-    589.0,
-    100.0,
-    72.7
-   ],
-   "max": [
-    592.0,
-    126.0,
     91.7
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.front.wall.f",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหน้า",
-   "shape": "box",
-   "min": [
-    568.0,
-    100.0,
-    72.7
-   ],
-   "max": [
-    589.0,
-    103.0,
-    84.7
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.front.wall.b",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหลัง",
-   "shape": "box",
-   "min": [
-    568.0,
-    123.0,
-    72.7
-   ],
-   "max": [
-    589.0,
-    126.0,
-    84.7
    ],
    "material": "petg"
   },
   {
    "id": "out.post.front.l",
    "module": "output",
-   "name": "เสาพิมพ์ PETG ขอบซ้ายถาดเสีย (ปีกยึดผนังข้างเคียงจัดแนว) แถวหน้า สูง 72.7 (ร่องรองท่อ + เดือยสวมปลายท่อ + ผนังปิดปลาย ชิ้นเดียว)",
-   "shape": "box",
-   "min": [
-    163.0,
-    100.0,
-    5.0
-   ],
-   "max": [
-    187.0,
-    126.0,
-    72.7
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.front.l.foot",
-   "module": "output",
-   "name": "ฐานเสาพิมพ์ ยื่นเข้าใต้ถาด ติดยางกันลื่น (แถวหลังตัดขอบหลังให้พ้นแผ่นฐาน)",
+   "name": "เสาพิมพ์ PETG สี่เหลี่ยมเรียบ ขอบซ้ายถาดเสีย (ปีกยึดผนังข้างเคียงจัดแนว) แถวหน้า 26×24 สูง 91.7 (รูสี่เหลี่ยม 20×20 ลึก 21 ให้ปลายท่อสวม ; ยางกันลื่นใต้เสา)",
    "shape": "box",
    "min": [
     163.0,
@@ -3691,60 +3607,9 @@
     0.0
    ],
    "max": [
-    207.0,
-    126.0,
-    5.0
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.front.l.cap",
-   "module": "output",
-   "name": "ผนังปิดปลายคาน (บังรอยตัดเหล็ก)",
-   "shape": "box",
-   "min": [
-    163.0,
-    100.0,
-    72.7
-   ],
-   "max": [
-    166.0,
+    187.0,
     126.0,
     91.7
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.front.l.wall.f",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหน้า",
-   "shape": "box",
-   "min": [
-    166.0,
-    100.0,
-    72.7
-   ],
-   "max": [
-    187.0,
-    103.0,
-    84.7
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.front.l.wall.b",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหลัง",
-   "shape": "box",
-   "min": [
-    166.0,
-    123.0,
-    72.7
-   ],
-   "max": [
-    187.0,
-    126.0,
-    84.7
    ],
    "material": "petg"
   },
@@ -3768,109 +3633,24 @@
   {
    "id": "out.post.mid",
    "module": "output",
-   "name": "เสาพิมพ์ PETG ขอบขวาถาด B แถวกลาง สูง 78.3 (ร่องรองท่อ + เดือยสวมปลายท่อ + ผนังปิดปลาย ชิ้นเดียว)",
+   "name": "เสาพิมพ์ PETG สี่เหลี่ยมเรียบ ขอบขวาถาด B แถวกลาง 26×24 สูง 97.3 (รูสี่เหลี่ยม 20×20 ลึก 21 ให้ปลายท่อสวม ; ยางกันลื่นใต้เสา)",
    "shape": "box",
    "min": [
     568.0,
-    367.0,
-    5.0
-   ],
-   "max": [
-    592.0,
-    393.0,
-    78.3
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.mid.foot",
-   "module": "output",
-   "name": "ฐานเสาพิมพ์ ยื่นเข้าใต้ถาด ติดยางกันลื่น (แถวหลังตัดขอบหลังให้พ้นแผ่นฐาน)",
-   "shape": "box",
-   "min": [
-    548.0,
     367.0,
     0.0
    ],
    "max": [
     592.0,
     393.0,
-    5.0
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.mid.cap",
-   "module": "output",
-   "name": "ผนังปิดปลายคาน (บังรอยตัดเหล็ก)",
-   "shape": "box",
-   "min": [
-    589.0,
-    367.0,
-    78.3
-   ],
-   "max": [
-    592.0,
-    393.0,
     97.3
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.mid.wall.f",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหน้า",
-   "shape": "box",
-   "min": [
-    568.0,
-    367.0,
-    78.3
-   ],
-   "max": [
-    589.0,
-    370.0,
-    90.3
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.mid.wall.b",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหลัง",
-   "shape": "box",
-   "min": [
-    568.0,
-    390.0,
-    78.3
-   ],
-   "max": [
-    589.0,
-    393.0,
-    90.3
    ],
    "material": "petg"
   },
   {
    "id": "out.post.mid.l",
    "module": "output",
-   "name": "เสาพิมพ์ PETG ขอบซ้ายถาดเสีย (ปีกยึดผนังข้างเคียงจัดแนว) แถวกลาง สูง 78.3 (ร่องรองท่อ + เดือยสวมปลายท่อ + ผนังปิดปลาย ชิ้นเดียว)",
-   "shape": "box",
-   "min": [
-    163.0,
-    367.0,
-    5.0
-   ],
-   "max": [
-    187.0,
-    393.0,
-    78.3
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.mid.l.foot",
-   "module": "output",
-   "name": "ฐานเสาพิมพ์ ยื่นเข้าใต้ถาด ติดยางกันลื่น (แถวหลังตัดขอบหลังให้พ้นแผ่นฐาน)",
+   "name": "เสาพิมพ์ PETG สี่เหลี่ยมเรียบ ขอบซ้ายถาดเสีย (ปีกยึดผนังข้างเคียงจัดแนว) แถวกลาง 26×24 สูง 97.3 (รูสี่เหลี่ยม 20×20 ลึก 21 ให้ปลายท่อสวม ; ยางกันลื่นใต้เสา)",
    "shape": "box",
    "min": [
     163.0,
@@ -3878,60 +3658,9 @@
     0.0
    ],
    "max": [
-    207.0,
-    393.0,
-    5.0
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.mid.l.cap",
-   "module": "output",
-   "name": "ผนังปิดปลายคาน (บังรอยตัดเหล็ก)",
-   "shape": "box",
-   "min": [
-    163.0,
-    367.0,
-    78.3
-   ],
-   "max": [
-    166.0,
+    187.0,
     393.0,
     97.3
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.mid.l.wall.f",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหน้า",
-   "shape": "box",
-   "min": [
-    166.0,
-    367.0,
-    78.3
-   ],
-   "max": [
-    187.0,
-    370.0,
-    90.3
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.mid.l.wall.b",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหลัง",
-   "shape": "box",
-   "min": [
-    166.0,
-    390.0,
-    78.3
-   ],
-   "max": [
-    187.0,
-    393.0,
-    90.3
    ],
    "material": "petg"
   },
@@ -3955,109 +3684,24 @@
   {
    "id": "out.post.back",
    "module": "output",
-   "name": "เสาพิมพ์ PETG ขอบขวาถาด B แถวหลัง สูง 83.4 (ร่องรองท่อ + เดือยสวมปลายท่อ + ผนังปิดปลาย ชิ้นเดียว)",
+   "name": "เสาพิมพ์ PETG สี่เหลี่ยมเรียบ ขอบขวาถาด B แถวหลัง 26×24 สูง 102.4 (รูสี่เหลี่ยม 20×20 ลึก 21 ให้ปลายท่อสวม ; ยางกันลื่นใต้เสา)",
    "shape": "box",
    "min": [
     568.0,
-    615.0,
-    5.0
-   ],
-   "max": [
-    592.0,
-    641.0,
-    83.4
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.back.foot",
-   "module": "output",
-   "name": "ฐานเสาพิมพ์ ยื่นเข้าใต้ถาด ติดยางกันลื่น (แถวหลังตัดขอบหลังให้พ้นแผ่นฐาน)",
-   "shape": "box",
-   "min": [
-    548.0,
     615.0,
     0.0
    ],
    "max": [
     592.0,
     641.0,
-    5.0
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.back.cap",
-   "module": "output",
-   "name": "ผนังปิดปลายคาน (บังรอยตัดเหล็ก)",
-   "shape": "box",
-   "min": [
-    589.0,
-    615.0,
-    83.4
-   ],
-   "max": [
-    592.0,
-    641.0,
     102.4
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.back.wall.f",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหน้า",
-   "shape": "box",
-   "min": [
-    568.0,
-    615.0,
-    83.4
-   ],
-   "max": [
-    589.0,
-    618.0,
-    95.4
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.back.wall.b",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหลัง",
-   "shape": "box",
-   "min": [
-    568.0,
-    638.0,
-    83.4
-   ],
-   "max": [
-    589.0,
-    641.0,
-    95.4
    ],
    "material": "petg"
   },
   {
    "id": "out.post.back.l",
    "module": "output",
-   "name": "เสาพิมพ์ PETG ขอบซ้ายถาดเสีย (ปีกยึดผนังข้างเคียงจัดแนว) แถวหลัง สูง 83.4 (ร่องรองท่อ + เดือยสวมปลายท่อ + ผนังปิดปลาย ชิ้นเดียว)",
-   "shape": "box",
-   "min": [
-    163.0,
-    615.0,
-    5.0
-   ],
-   "max": [
-    187.0,
-    641.0,
-    83.4
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.back.l.foot",
-   "module": "output",
-   "name": "ฐานเสาพิมพ์ ยื่นเข้าใต้ถาด ติดยางกันลื่น (แถวหลังตัดขอบหลังให้พ้นแผ่นฐาน)",
+   "name": "เสาพิมพ์ PETG สี่เหลี่ยมเรียบ ขอบซ้ายถาดเสีย (ปีกยึดผนังข้างเคียงจัดแนว) แถวหลัง 26×24 สูง 102.4 (รูสี่เหลี่ยม 20×20 ลึก 21 ให้ปลายท่อสวม ; ยางกันลื่นใต้เสา)",
    "shape": "box",
    "min": [
     163.0,
@@ -4065,60 +3709,9 @@
     0.0
    ],
    "max": [
-    207.0,
-    641.0,
-    5.0
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.back.l.cap",
-   "module": "output",
-   "name": "ผนังปิดปลายคาน (บังรอยตัดเหล็ก)",
-   "shape": "box",
-   "min": [
-    163.0,
-    615.0,
-    83.4
-   ],
-   "max": [
-    166.0,
+    187.0,
     641.0,
     102.4
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.back.l.wall.f",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหน้า",
-   "shape": "box",
-   "min": [
-    166.0,
-    615.0,
-    83.4
-   ],
-   "max": [
-    187.0,
-    618.0,
-    95.4
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "out.post.back.l.wall.b",
-   "module": "output",
-   "name": "ผนังร่องรองท่อด้านหลัง",
-   "shape": "box",
-   "min": [
-    166.0,
-    638.0,
-    83.4
-   ],
-   "max": [
-    187.0,
-    641.0,
-    95.4
    ],
    "material": "petg"
   },
@@ -4159,7 +3752,7 @@
   {
    "id": "bay.wall.front",
    "module": "input",
-   "name": "ผนังหน้าช่องอิเล็กทรอนิกส์ (เจาะรูสายปุ่ม + USB จากแผงหน้าใต้ถาดป้อน)",
+   "name": "ผนังหน้าช่องอิเล็กทรอนิกส์ (เจาะรูสายปุ่มจากแผงหน้าใต้ถาดป้อน)",
    "shape": "box",
    "min": [
     3.0,
@@ -5068,36 +4661,6 @@
    "material": "servo_horn"
   },
   {
-   "id": "btn.estop.bezel",
-   "module": "input",
-   "name": "E-STOP (มีวงกันรอบปุ่ม) ขอบ",
-   "shape": "cylinder",
-   "center": [
-    123.0,
-    -3.0,
-    60.0
-   ],
-   "radius": 13,
-   "length": 6,
-   "axis": "y",
-   "material": "metal"
-  },
-  {
-   "id": "btn.estop.cap",
-   "module": "input",
-   "name": "E-STOP (มีวงกันรอบปุ่ม) ปุ่มมีไฟ",
-   "shape": "cylinder",
-   "center": [
-    123.0,
-    -9.0,
-    60.0
-   ],
-   "radius": 10,
-   "length": 6,
-   "axis": "y",
-   "material": "button_red"
-  },
-  {
    "id": "btn.start.bezel",
    "module": "input",
    "name": "START/PAUSE (ปุ่มจมเรียบแผง) ขอบ",
@@ -5126,6 +4689,83 @@
    "length": 6,
    "axis": "y",
    "material": "button_green"
+  },
+  {
+   "id": "btn.estop.plate",
+   "module": "input",
+   "name": "ป้าย EMERGENCY STOP วงกลมเหลือง ⌀60 (ใต้แหวนล็อกปุ่ม)",
+   "shape": "cylinder",
+   "center": [
+    118.0,
+    -0.8,
+    60.0
+   ],
+   "radius": 30,
+   "length": 1.5,
+   "axis": "y",
+   "material": "estop_yellow"
+  },
+  {
+   "id": "btn.estop.collar",
+   "module": "input",
+   "name": "E-STOP คอปุ่ม (แหวนล็อก 22 มม.)",
+   "shape": "cylinder",
+   "center": [
+    118.0,
+    -8.5,
+    60.0
+   ],
+   "radius": 12,
+   "length": 14.0,
+   "axis": "y",
+   "material": "estop_yellow"
+  },
+  {
+   "id": "btn.estop.cap",
+   "module": "input",
+   "name": "E-STOP หัวเห็ด ⌀40 (กดล็อก บิดคลาย ; ไม่มีไฟ)",
+   "shape": "cylinder",
+   "center": [
+    118.0,
+    -20.0,
+    60.0
+   ],
+   "radius": 20,
+   "length": 9.0,
+   "axis": "y",
+   "material": "estop_red"
+  },
+  {
+   "id": "btn.estop.dome",
+   "module": "input",
+   "name": "E-STOP โดมหัวเห็ด",
+   "shape": "cylinder",
+   "center": [
+    118.0,
+    -27.0,
+    60.0
+   ],
+   "radius": 15,
+   "length": 5.0,
+   "axis": "y",
+   "material": "estop_red"
+  },
+  {
+   "id": "btn.estop.body",
+   "module": "input",
+   "name": "E-STOP ตัวปุ่ม + หน้าสัมผัส NC หลังแผง (ลึก ~50)",
+   "shape": "box",
+   "min": [
+    104.0,
+    3.0,
+    46.0
+   ],
+   "max": [
+    132.0,
+    53.0,
+    74.0
+   ],
+   "material": "pcb_black"
   },
   {
    "id": "bay.psu.case",
@@ -5266,19 +4906,36 @@
   {
    "id": "bay.usb",
    "module": "input",
-   "name": "ช่อง USB-C ที่แผงหน้าใต้เลนป้อน ระหว่างปุ่ม (สายต่อ USB ~0.5 ม. จาก ESP32 ; แฟลชเฟิร์มแวร์/ดู log โดยไม่ต้องเปิดประตู)",
+   "name": "ช่อง USB-C ติดแผง (หน้าแปลน 22×10 ยึดสกรู 2 ตัว) ผนังซ้ายส่วนล่างหลังขั้วไฟ AC : สายสั้น ~15 ซม. จาก ESP32 ลงผ่านบากมุมหน้าซ้ายของชั้นวางบอร์ด ; แฟลชเฟิร์มแวร์/ดู log โดยไม่ต้องเปิดประตู",
    "shape": "box",
    "min": [
-    74.0,
     -2.0,
-    56.0
+    373.0,
+    30.0
    ],
    "max": [
-    86.0,
     0.0,
-    64.0
+    395.0,
+    40.0
    ],
    "material": "pcb_black"
+  },
+  {
+   "id": "bay.usb.port",
+   "module": "input",
+   "name": "ปากช่อง USB-C",
+   "shape": "box",
+   "min": [
+    -2.5,
+    379.5,
+    33.3
+   ],
+   "max": [
+    -2.0,
+    388.5,
+    36.7
+   ],
+   "material": "metal"
   },
   {
    "id": "bay.bus.servo",
@@ -5286,29 +4943,29 @@
    "name": "แผงไฟ servo SV1–SV4: แถว 5V/GND (ยึดเสารองใต้พื้นถาดป้อน ; ไฟจาก buck สายคู่ใหญ่)",
    "shape": "box",
    "min": [
-    20.0,
-    380.0,
+    10.0,
+    370.0,
     114
    ],
    "max": [
-    70.0,
-    410.0,
+    80.0,
+    420.0,
     115.6
    ],
-   "material": "pcb_green"
+   "material": "pcb_perfboard"
   },
   {
    "id": "bay.bus.servo.cap",
    "module": "input",
-   "name": "ตัวเก็บประจุ 1000 µF 10V (แผงไฟ servo SV1–SV4)",
+   "name": "ตัวเก็บประจุ 2200 µF 16V (แผงไฟ servo SV1–SV4 ; ห้อยใต้แผ่น)",
    "shape": "cylinder",
    "center": [
-    62.0,
+    68.0,
     395.0,
-    106
+    101.5
    ],
-   "radius": 5.0,
-   "length": 16.0,
+   "radius": 6.5,
+   "length": 25.0,
    "axis": "z",
    "material": "capacitor"
   },
@@ -5606,7 +5263,7 @@
   {
    "id": "ai.drawer.front",
    "module": "ai",
-   "name": "หน้าลิ้นชัก AI = ผนังซ้ายตู้ AI (PETG พิมพ์ ; ลูกปืน 604ZZ เพลาลูกกลิ้ง 2 เพลา + ฉากยึด N20 ด้านนอก ; ร่องนิ้วจับ ปิดแม่เหล็ก + โฟมกันแสง)",
+   "name": "หน้าลิ้นชัก AI = ผนังซ้ายตู้ AI ทั้งแผ่น (PETG พิมพ์ ; ลูกปืน 604ZZ เพลาลูกกลิ้ง 2 เพลา + ฉากยึด N20 ด้านนอก ; ร่องนิ้วจับ ปิดแม่เหล็ก + โฟมกันแสง ; สูงเต็มแผ่นถึงใต้หลังคา ; 2026-12-20 รวมแถบหน้าชุดบนกลับเป็นแผ่นเดียว)",
    "shape": "box",
    "min": [
     0.0,
@@ -5685,6 +5342,74 @@
     160.0,
     632.0,
     11.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.rail.top.f",
+   "module": "ai",
+   "name": "รางบนชุดกล้อง (หน้า) PETG ติดผนังหน้าด้านในใต้หลังคา ; ปลายซ้ายปากบาน",
+   "shape": "box",
+   "min": [
+    3.0,
+    503.0,
+    222.5
+   ],
+   "max": [
+    160.0,
+    506.0,
+    230.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.rail.top.f.lip",
+   "module": "ai",
+   "name": "ปีกรางบน รับใต้ขอบเพดานชุดบน (ชุดบนวางบนปีกนี้ในเครื่อง)",
+   "shape": "box",
+   "min": [
+    3.0,
+    506.0,
+    222.5
+   ],
+   "max": [
+    160.0,
+    509.0,
+    225.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.rail.top.b",
+   "module": "ai",
+   "name": "รางบนชุดกล้อง (หลัง) PETG ติดผนังหลังด้านในใต้หลังคา ; ปลายซ้ายปากบาน",
+   "shape": "box",
+   "min": [
+    3.0,
+    632.0,
+    222.5
+   ],
+   "max": [
+    160.0,
+    635.0,
+    230.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.rail.top.b.lip",
+   "module": "ai",
+   "name": "ปีกรางบน รับใต้ขอบเพดานชุดบน (ชุดบนวางบนปีกนี้ในเครื่อง)",
+   "shape": "box",
+   "min": [
+    3.0,
+    629.0,
+    222.5
+   ],
+   "max": [
+    160.0,
+    632.0,
+    225.0
    ],
    "material": "petg"
   },
@@ -5772,7 +5497,7 @@
     235
    ],
    "material": "acrylic_black",
-   "note": "เจาะช่องสายกล้อง (ที่ยึดปลายรางกระดูกงูหลัง) + ช่องสาย 20×5 ; กล้องอยู่ในลิ้นชัก ไม่ต้องเจาะช่องกล้อง"
+   "note": "เจาะช่องสาย FFC กล้องเหนือกล้อง (กล้องอยู่ในชุดบนที่ล็อกค้างในตู้ สายขึ้นไป Pi 5 ตรง) + ช่องสาย 20×5"
   },
   {
    "id": "ai.divider",
@@ -5781,7 +5506,7 @@
    "shape": "box",
    "min": [
     79.0,
-    506.5,
+    509.5,
     118
    ],
    "max": [
@@ -5792,9 +5517,9 @@
    "material": "petg"
   },
   {
-   "id": "ai.drawer.top.f",
+   "id": "ai.top.ceil.f",
    "module": "ai",
-   "name": "เพดานลิ้นชัก AI (PETG ; รับไฟบน + กล้อง)",
+   "name": "เพดานชุดบน (PETG ; รับไฟบน + กล้อง ; ขอบหน้า/หลังวิ่งรางบน)",
    "shape": "box",
    "min": [
     3.0,
@@ -5809,9 +5534,9 @@
    "material": "petg"
   },
   {
-   "id": "ai.drawer.top.b",
+   "id": "ai.top.ceil.b",
    "module": "ai",
-   "name": "เพดานลิ้นชัก AI (PETG ; รับไฟบน + กล้อง)",
+   "name": "เพดานชุดบน (PETG ; รับไฟบน + กล้อง ; ขอบหน้า/หลังวิ่งรางบน)",
    "shape": "box",
    "min": [
     3.0,
@@ -5820,15 +5545,15 @@
    ],
    "max": [
     160.0,
-    620.0,
+    631.5,
     228.5
    ],
    "material": "petg"
   },
   {
-   "id": "ai.drawer.top.r",
+   "id": "ai.top.ceil.r",
    "module": "ai",
-   "name": "เพดานลิ้นชัก AI (PETG ; รับไฟบน + กล้อง)",
+   "name": "เพดานชุดบน (PETG ; รับไฟบน + กล้อง ; ขอบหน้า/หลังวิ่งรางบน)",
    "shape": "box",
    "min": [
     94.0,
@@ -5843,9 +5568,9 @@
    "material": "petg"
   },
   {
-   "id": "ai.drawer.top.l",
+   "id": "ai.top.ceil.l",
    "module": "ai",
-   "name": "เพดานลิ้นชัก AI (PETG ; รับไฟบน + กล้อง)",
+   "name": "เพดานชุดบน (PETG ; รับไฟบน + กล้อง ; ขอบหน้า/หลังวิ่งรางบน)",
    "shape": "box",
    "min": [
     3.0,
@@ -5860,36 +5585,36 @@
    "material": "petg"
   },
   {
-   "id": "ai.drawer.post.f",
+   "id": "ai.top.bar.f",
    "module": "ai",
-   "name": "แกนกลางลิ้นชัก (PETG ชิ้นเดียว): เสากลางหน้า รับเพดานลิ้นชัก",
+   "name": "ขาคานชุดบน (หน้า) ห้อยจากเพดาน ด้านนอก ประกบข้างคานบนชุดล่าง",
    "shape": "box",
    "min": [
-    79.0,
-    506.5,
-    148
+    3.0,
+    509.5,
+    213.5
    ],
    "max": [
-    84.0,
-    515.0,
+    160.0,
+    511.5,
     225.5
    ],
    "material": "petg"
   },
   {
-   "id": "ai.drawer.post.b",
+   "id": "ai.top.bar.b",
    "module": "ai",
-   "name": "แกนกลางลิ้นชัก (PETG ชิ้นเดียว): เสากลางหลัง รับเพดานลิ้นชัก (ใต้ไฟบนเส้นหลัง)",
+   "name": "ขาคานชุดบน (หลัง) ห้อยจากเพดาน ด้านนอก ประกบข้างคานบนชุดล่าง",
    "shape": "box",
    "min": [
-    79.0,
-    610.0,
-    148
+    3.0,
+    626.5,
+    213.5
    ],
    "max": [
-    84.0,
-    620.0,
-    222.5
+    160.0,
+    628.5,
+    225.5
    ],
    "material": "petg"
   },
@@ -5900,7 +5625,7 @@
    "shape": "box",
    "min": [
     125.0,
-    515.0,
+    516.0,
     222.5
    ],
    "max": [
@@ -5917,7 +5642,7 @@
    "shape": "box",
    "min": [
     28.0,
-    515.0,
+    516.0,
     222.5
    ],
    "max": [
@@ -5934,12 +5659,12 @@
    "shape": "box",
    "min": [
     38.0,
-    515.0,
+    516.0,
     222.5
    ],
    "max": [
     125.0,
-    525.0,
+    526.0,
     225.5
    ],
    "material": "led"
@@ -5964,7 +5689,7 @@
   {
    "id": "ai.camera",
    "module": "ai",
-   "name": "กล้อง IMX219 130° เลนส์ M12 ดูทั้ง 2 เลน (ในช่องกลางเพดานลิ้นชัก ; ปรับโฟกัสตอนดึงลิ้นชักออก)",
+   "name": "กล้อง IMX219 130° เลนส์ M12 ดูทั้ง 2 เลน (ในช่องกลางเพดานชุดบน ; ปรับโฟกัสตอนเลื่อนชุดบนออก ; สาย FFC ขึ้นช่องหลังคาไป Pi 5)",
    "shape": "box",
    "min": [
     69.0,
@@ -7028,7 +6753,7 @@
    "shape": "box",
    "min": [
     79.0,
-    506.5,
+    509.5,
     67.0
    ],
    "max": [
@@ -7076,7 +6801,7 @@
   {
    "id": "ai.drawer.end",
    "module": "ai",
-   "name": "ผนังขวาลิ้นชัก (PETG ชิ้นเดียว): ช่วงกลางเต็มความสูง รับลูกปืน MR74ZZ 4×7×2.5 ปลายเพลาลูกกลิ้ง 2 ตลับ + ขอบทางลาดออกท่อนในเลนขวา",
+   "name": "ผนังขวาลิ้นชัก (PETG ชิ้นเดียว): ช่วงกลางถึงขอบบนชุดล่าง รับลูกปืน MR74ZZ 4×7×2.5 ปลายเพลาลูกกลิ้ง 2 ตลับ + ขอบทางลาดออกท่อนในเลนขวา",
    "shape": "box",
    "min": [
     157.0,
@@ -7085,8 +6810,8 @@
    ],
    "max": [
     159.5,
-    620.0,
-    225.5
+    628.5,
+    213.0
    ],
    "material": "petg"
   },
@@ -7097,47 +6822,289 @@
    "shape": "box",
    "min": [
     157.0,
-    506.5,
+    509.5,
     67.0
    ],
    "max": [
     159.5,
     528.0,
-    225.5
+    213.0
    ],
    "material": "petg"
   },
   {
    "id": "ai.drawer.end.t",
    "module": "ai",
-   "name": "ผนังขวาลิ้นชัก (PETG ชิ้นเดียว): ช่วงท้าย ใต้ถาดรองรางกระดูกงูกล้อง",
+   "name": "ผนังขวาลิ้นชัก (PETG ชิ้นเดียว): ช่วงท้าย (บากล่างหลบปีกรางหลัง)",
    "shape": "box",
    "min": [
     157.0,
-    620.0,
+    628.5,
     14.5
    ],
    "max": [
     159.5,
     634.0,
-    168.5
+    213.0
    ],
    "material": "petg"
   },
   {
-   "id": "ai.drawer.end.t.foot",
+   "id": "ai.drawer.seat.f",
    "module": "ai",
-   "name": "ผนังขวาลิ้นชัก (PETG ชิ้นเดียว): ช่วงท้าย ขอบล่าง (บากหลบปีกรางหลัง)",
+   "name": "คานบนชุดล่าง (หน้า) ด้านใน ประกบขาคานชุดบน ; บนโต๊ะรับใต้เพดานชุดบน",
    "shape": "box",
    "min": [
-    157.0,
-    620.0,
-    8.0
+    3.0,
+    512.0,
+    213.5
    ],
    "max": [
     159.5,
-    628.5,
-    14.5
+    515.0,
+    225.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.gusset.f.top.r",
+   "module": "ai",
+   "name": "ฉากสามเหลี่ยม มุมบน ผนังขวา–คานบน",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     157.0,
+     213.5
+    ],
+    [
+     137.0,
+     213.5
+    ],
+    [
+     157.0,
+     193.5
+    ]
+   ],
+   "extrude": [
+    512.0,
+    515.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.gusset.f.top.l",
+   "module": "ai",
+   "name": "ฉากสามเหลี่ยม มุมบน หน้าลิ้นชัก–คานบน",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     3.0,
+     213.5
+    ],
+    [
+     23.0,
+     213.5
+    ],
+    [
+     3.0,
+     193.5
+    ]
+   ],
+   "extrude": [
+    512.0,
+    515.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.seat.b",
+   "module": "ai",
+   "name": "คานบนชุดล่าง (หลัง) ด้านใน ประกบขาคานชุดบน ; บนโต๊ะรับใต้เพดานชุดบน",
+   "shape": "box",
+   "min": [
+    3.0,
+    623.0,
+    213.5
+   ],
+   "max": [
+    159.5,
+    626.0,
+    225.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.gusset.b.top.r",
+   "module": "ai",
+   "name": "ฉากสามเหลี่ยม มุมบน ผนังขวา–คานบน",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     157.0,
+     213.5
+    ],
+    [
+     137.0,
+     213.5
+    ],
+    [
+     157.0,
+     193.5
+    ]
+   ],
+   "extrude": [
+    623.0,
+    626.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.gusset.b.top.l",
+   "module": "ai",
+   "name": "ฉากสามเหลี่ยม มุมบน หน้าลิ้นชัก–คานบน",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     3.0,
+     213.5
+    ],
+    [
+     23.0,
+     213.5
+    ],
+    [
+     3.0,
+     193.5
+    ]
+   ],
+   "extrude": [
+    623.0,
+    626.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.top.end",
+   "module": "ai",
+   "name": "แผ่นปิดปลายชุดบน = ผนังขวาลิ้นชักส่วนบน (PETG ห้อยจากเพดาน ; เว้นมุมให้รางบน + คาน)",
+   "shape": "box",
+   "min": [
+    157.0,
+    515.5,
+    213.5
+   ],
+   "max": [
+    159.5,
+    622.5,
+    225.5
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.gusset.b.bot.r",
+   "module": "ai",
+   "name": "ฉากสามเหลี่ยม มุมล่างหลัง",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     157.0,
+     8.0
+    ],
+    [
+     137.0,
+     8.0
+    ],
+    [
+     157.0,
+     28.0
+    ]
+   ],
+   "extrude": [
+    623.0,
+    626.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.gusset.b.bot.l",
+   "module": "ai",
+   "name": "ฉากสามเหลี่ยม มุมล่างหลัง",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     3.0,
+     8.0
+    ],
+    [
+     23.0,
+     8.0
+    ],
+    [
+     3.0,
+     28.0
+    ]
+   ],
+   "extrude": [
+    623.0,
+    626.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.gusset.b.bot.spine.r",
+   "module": "ai",
+   "name": "ฉากสามเหลี่ยม มุมล่างหลัง โคนแกนกลาง",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     84.0,
+     8.0
+    ],
+    [
+     99.0,
+     8.0
+    ],
+    [
+     84.0,
+     23.0
+    ]
+   ],
+   "extrude": [
+    623.0,
+    626.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.gusset.b.bot.spine.l",
+   "module": "ai",
+   "name": "ฉากสามเหลี่ยม มุมล่างหลัง โคนแกนกลาง",
+   "shape": "prism",
+   "plane": "xz",
+   "points": [
+    [
+     79.0,
+     8.0
+    ],
+    [
+     64.0,
+     8.0
+    ],
+    [
+     79.0,
+     23.0
+    ]
+   ],
+   "extrude": [
+    623.0,
+    626.0
    ],
    "material": "petg"
   },
@@ -7239,57 +7206,6 @@
     13.0,
     527.5,
     20
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "ai.drawer.cable.tray",
-   "module": "ai",
-   "name": "ถาดรองรางกระดูกงูหลัง (ช่วงล่างวิ่งไปกับลิ้นชัก ; เหนือทางไข่ออก)",
-   "shape": "box",
-   "min": [
-    3.0,
-    620.0,
-    168.5
-   ],
-   "max": [
-    160.0,
-    634.0,
-    171.5
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "ai.chain.camera.end",
-   "module": "ai",
-   "name": "ปลายรางกระดูกงูหลัง ฝั่งลิ้นชัก + บอร์ดแปลง FFC→HDMI (ถอดหัว HDMI ตอนยกลิ้นชักออก ; สาย FFC สั้นจากกล้องตามใต้เพดาน)",
-   "shape": "box",
-   "min": [
-    62.0,
-    620.5,
-    171.5
-   ],
-   "max": [
-    68.0,
-    634.0,
-    184
-   ],
-   "material": "petg"
-  },
-  {
-   "id": "ai.chain.camera.anchor",
-   "module": "ai",
-   "name": "ปลายยึดรางกระดูกงูหลัง (ใต้หลังคา ; สาย HDMI ขึ้นช่องหลังคา → บอร์ดแปลง HDMI→FFC ที่ Pi)",
-   "shape": "box",
-   "min": [
-    37.0,
-    620.5,
-    214
-   ],
-   "max": [
-    43.0,
-    634.0,
-    230
    ],
    "material": "petg"
   },
@@ -20330,29 +20246,29 @@
    "name": "แผงไฟ servo SV5–SV9: แถว 5V/GND (ยึดเสารองบนพื้นตู้หลัง ; ไฟจาก buck สายคู่ใหญ่)",
    "shape": "box",
    "min": [
-    440.0,
-    745.0,
+    435.0,
+    735.0,
     10
    ],
    "max": [
-    500.0,
-    775.0,
+    505.0,
+    785.0,
     11.6
    ],
-   "material": "pcb_green"
+   "material": "pcb_perfboard"
   },
   {
    "id": "cab.bus.servo.cap",
    "module": "cabinet",
-   "name": "ตัวเก็บประจุ 2200 µF 10V (แผงไฟ servo SV5–SV9)",
+   "name": "ตัวเก็บประจุ 2200 µF 16V (แผงไฟ servo SV5–SV9)",
    "shape": "cylinder",
    "center": [
-    490.0,
+    493.0,
     760.0,
-    24.6
+    24.1
    ],
-   "radius": 8.0,
-   "length": 26.0,
+   "radius": 6.5,
+   "length": 25.0,
    "axis": "z",
    "material": "capacitor"
   },
@@ -20720,18 +20636,6 @@
     "ai.drawer.stop.hook",
     "ai.drawer.floor",
     "ai.divider",
-    "ai.drawer.top.f",
-    "ai.drawer.top.b",
-    "ai.drawer.top.r",
-    "ai.drawer.top.l",
-    "ai.drawer.post.f",
-    "ai.drawer.post.b",
-    "ai.led.top.1",
-    "ai.led.top.2",
-    "ai.led.top.3",
-    "ai.led.top.4",
-    "ai.camera",
-    "ai.camera.lens",
     "ai.R.ramp",
     "ai.R.k0.guide1",
     "ai.R.k0.guide2",
@@ -20770,13 +20674,20 @@
     "ai.drawer.end",
     "ai.drawer.end.f",
     "ai.drawer.end.t",
-    "ai.drawer.end.t.foot",
+    "ai.drawer.seat.f",
+    "ai.drawer.gusset.f.top.r",
+    "ai.drawer.gusset.f.top.l",
+    "ai.drawer.seat.b",
+    "ai.drawer.gusset.b.top.r",
+    "ai.drawer.gusset.b.top.l",
+    "ai.drawer.gusset.b.bot.r",
+    "ai.drawer.gusset.b.bot.l",
+    "ai.drawer.gusset.b.bot.spine.r",
+    "ai.drawer.gusset.b.bot.spine.l",
     "ai.coupler",
     "ai.n20",
     "ai.n20.mount",
-    "ai.chain.harness.end",
-    "ai.drawer.cable.tray",
-    "ai.chain.camera.end"
+    "ai.chain.harness.end"
    ],
    "motion": {
     "type": "translate",
@@ -20795,7 +20706,7 @@
     "handles": [
      "ai.drawer.front"
     ],
-    "note": "ลิ้นชัก AI เลื่อนออกทางซ้าย 110 มม. ถึงตัวหยุด (สายยังต่อ) ; หยุดที่ผนังขวา ; ปิดด้วยแม่เหล็ก ; ดึงตอน K0 อยู่ท่าพักเท่านั้น ; ยกออกทั้งชุด: ถอดปลั๊กรวม + HDMI กล้อง แล้วกดสลักปลดตัวหยุด"
+    "note": "ลิ้นชัก AI เลื่อนออกทางซ้าย 110 มม. ถึงตัวหยุด (สายยังต่อ) ; หยุดที่ผนังขวา ; ปิดด้วยแม่เหล็ก ; ดึงตอน K0 อยู่ท่าพักเท่านั้น ; ยกออกทั้งชุด: ถอดปลั๊กรวม แล้วกดสลักปลดตัวหยุด ; กล้อง + ไฟบนเป็นชุดบน (ai.top) อยู่กับตู้"
    }
   },
   {
@@ -20984,6 +20895,64 @@
     "follows": "k0.L",
     "parent": "ai.drawer",
     "note": "servo ตัวยกส่งไข่ หมุน ±66.4° หมุดยกแผ่นต่อตัวยกส่งไข่ ขึ้นลง 22 มม. (scotch yoke)"
+   }
+  },
+  {
+   "id": "ai.top",
+   "name": "ชุดกล้อง + ไฟบน (ชุดบน)",
+   "parts": [
+    "ai.top.ceil.f",
+    "ai.top.ceil.b",
+    "ai.top.ceil.r",
+    "ai.top.ceil.l",
+    "ai.top.bar.f",
+    "ai.top.bar.b",
+    "ai.led.top.1",
+    "ai.led.top.2",
+    "ai.led.top.3",
+    "ai.led.top.4",
+    "ai.camera",
+    "ai.camera.lens",
+    "ai.top.end"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "states": {
+     "IN": 0,
+     "OUT": 110.0,
+     "REMOVED": 300.0
+    },
+    "default": "IN",
+    "speed": 200.0,
+    "handles": [
+     "ai.top.ceil.f",
+     "ai.top.ceil.b",
+     "ai.top.ceil.r",
+     "ai.top.ceil.l",
+     "ai.top.bar.f",
+     "ai.top.bar.b",
+     "ai.led.top.1",
+     "ai.led.top.2",
+     "ai.led.top.3",
+     "ai.led.top.4",
+     "ai.camera",
+     "ai.camera.lens",
+     "ai.top.end"
+    ],
+    "handle_steps": [
+     "IN",
+     "OUT",
+     "REMOVED"
+    ],
+    "requires": {
+     "ai.drawer": "REMOVED"
+    },
+    "note": "ชุดบน (กล้อง + ไฟบน) วิ่งรางบน อยู่ในตู้ตอนใช้งาน (หน้าลิ้นชักที่ปิดอยู่บังปลายซ้าย = ล็อก) ; ถอดออก: ยกชุดล่างออกก่อน (requires ai.drawer REMOVED) ถอดสาย FFC ที่ Pi แล้วเลื่อนออกทางซ้าย"
    }
   },
   {
@@ -21765,9 +21734,10 @@
    "id": "E16",
    "kind": "electronics",
    "name": "ปุ่มหยุดฉุกเฉิน",
-   "model": "E-STOP มีไฟ",
+   "model": "E-STOP หัวเห็ด 22 มม. ไม่มีไฟ",
    "parts": [
-    "btn.estop.cap"
+    "btn.estop.cap",
+    "btn.estop.dome"
    ]
   },
   {
@@ -21783,7 +21753,7 @@
    "id": "E18",
    "kind": "electronics",
    "name": "แผงไฟ servo SV5–SV9 (ตู้หลัง)",
-   "model": "แถว 5V/GND + C 2200 µF",
+   "model": "แผ่นปริ้นบัดกรีเอง 5×7 ซม. แถว 5V/GND + C 2200 µF 16V",
    "parts": [
     "cab.bus.servo",
     "cab.bus.servo.cap"
@@ -21793,7 +21763,7 @@
    "id": "E19",
    "kind": "electronics",
    "name": "แผงไฟ servo SV1–SV4 (ใต้ถาดป้อน)",
-   "model": "แถว 5V/GND + C 1000 µF",
+   "model": "แผ่นปริ้นบัดกรีเอง 5×7 ซม. แถว 5V/GND + C 2200 µF 16V",
    "parts": [
     "bay.bus.servo",
     "bay.bus.servo.cap"

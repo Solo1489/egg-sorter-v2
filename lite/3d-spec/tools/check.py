@@ -126,6 +126,7 @@ WHITE = [("esc.*.pin*", "tray.floor*"), ("ai.shaft?", "ai.*.roller*"), ("ai.shaf
          ("ai.drawer.stop.*", "ai.rail.b.latch"),   # ยกลิ้นชักออก (REMOVED): พลิกสลักขึ้นก่อน ขอเกี่ยวจึงผ่านได้
          ("st*.pad.*", "st*.post.*"), ("st5.*", "st5.*"), ("st*.lip", "st*.pad.back"), ("sc.lc*", "sc.lc*"), ("sc.lc.spacer", "st5.carrier"),
          ("out.*.bumper", "out.*.floor"), ("out.*.slot.*", "out.*.slot.*"),
+         ("out.beam.*", "out.post.*"),   # ปลายท่อเหล็กกล่องสวมในรูสี่เหลี่ยมของเสาพิมพ์ (2026-12-19)
          # คานคู่ + กลไกแขนโยก: คู่ที่ยึดติด/ร้อยจุดหมุนเดียวกัน (คู่อื่นในกลไกยังตรวจชนตามปกติ)
          ("beam.[fb].*", "beam.[fb].*"), ("beam.[fb].*", "beam.tie*"), ("beam.arm.*", "beam.tie*"), ("beam.tie*", "beam.tie*"), ("beam.spacer.*", "beam.tie*"), ("beam.spacer.*", "beam.[fb].*"), ("beam.arm.*", "beam.spacer.*"), ("beam.arm.*", "beam.arm.*"),
          ("beam.arm.*", "beam.frame*"), ("beam.frame*", "beam.frame*"), ("beam.rocker.*", "beam.frame*"), ("beam.rocker.*", "beam.platform*"),
@@ -245,6 +246,8 @@ for gid in MOVING:
     issues = {}
     for combo in itertools.product(*ranges):
         vals = dict(DEFAULTS)
+        # motion.requires: กลุ่มนี้ขยับได้เมื่อกลุ่มอื่นอยู่ท่าที่กำหนด (เช่น ชุดบน AI ถอดได้หลังยกชุดล่างออก)
+        for rg, rs in mo.get("requires", {}).items(): vals[rg] = groups[rg]["motion"]["states"][rs]
         for fg, v in zip(free, combo): vals[fg] = float(v)
         couple(vals)
         v = vals[gid]
@@ -622,7 +625,16 @@ for e in A["demo_playlist"]:
     if not (x0 + EGG[1] - 1 <= e["end_pos"][0] <= x1 - EGG[1] + 1): bad_tray.append((e["seq"], e["end_pos"]))
 ok8 &= not bad_tray
 print(f"  ไข่ทุกฟองไปถูกถาด (เสีย / A / B): {'OK' if not bad_tray else 'FAIL ' + str(bad_tray)}")
-verdict("8 playlist timing L5 / L3 / no egg collision / correct tray / rollers in sync", ok8)
+# น้ำหนักที่แสดงที่ตาชั่ง (2026-12-19): ไข่ A ≥ เกณฑ์ ไข่ B < เกณฑ์ ไข่เสียไม่มีผลชั่ง (ทั้ง playlist และ keyframe weigh ของแต่ละ sequence)
+TH_G = P["meta"]["grade"]["threshold_g"]
+def weight_ok(outcome, w):
+    return w is None if outcome == "reject" else (w is not None and (w >= TH_G) == (outcome == "A"))
+bad_w = [(e["seq"], e["start"], e.get("weight_g")) for e in A["demo_playlist"] if not weight_ok(seq_by[e["seq"]]["outcome"], e.get("weight_g"))]
+bad_w += [(s["id"], k["t"], k.get("weight_g")) for s in A["sequences"] for k in s["keyframes"]
+          if "weigh" in k and not weight_ok(s["outcome"], k.get("weight_g"))]
+ok8 &= not bad_w
+print(f"  น้ำหนักที่ตาชั่งตรงเกรด (A ≥ {TH_G} g, B < {TH_G} g, เสียไม่ชั่ง): {'OK' if not bad_w else 'FAIL ' + str(bad_w)}")
+verdict("8 playlist timing L5 / L3 / no egg collision / correct tray / rollers in sync / weight matches grade", ok8)
 
 # ---------------- 9. ขนาดเครื่อง
 bb = P["meta"]["bounding_box"]

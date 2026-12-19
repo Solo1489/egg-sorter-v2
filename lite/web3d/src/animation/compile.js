@@ -78,7 +78,7 @@ function integrateRpm(steps, t) {
 
 /**
  * ตัวอย่างของไข่ ณ เวลา t
- * @returns {null | {pos, roll, yawDeg, longAxisFrom, longAxisTo, longAxisFraction, spinDegrees, spinAxis}}
+ * @returns {null | {pos, roll, yawDeg, longAxisFrom, longAxisTo, longAxisFraction, spinDegrees, spinAxis, spinRpm}}
  *          null = ยังไม่ถึงเวลาเริ่มของไข่ฟองนี้ (ซ่อน)
  */
 export function sampleEgg(track, t) {
@@ -92,6 +92,7 @@ export function sampleEgg(track, t) {
   const span = to.t - from.t;
   const fraction = to === from || span <= 0 ? 1 : Math.min((t - from.t) / span, 1);
   const spinAxis = track.spins.find((spin) => spin.axis)?.axis ?? null;
+  const spinRpm = track.spins.filter((spin) => spin.t <= t).at(-1)?.rpm ?? 0;
 
   return {
     pos: from.pos.map((value, k) => lerp(value, to.pos[k], fraction)),
@@ -102,6 +103,7 @@ export function sampleEgg(track, t) {
     longAxisFraction: fraction,
     spinDegrees: integrateRpm(track.spins, t),
     spinAxis,
+    spinRpm,
   };
 }
 
@@ -131,7 +133,13 @@ export function compileProgram(animationSpec, partsSpec, programId) {
 
   const entries =
     programId === PLAYLIST_ID
-      ? animationSpec.demo_playlist.map((entry) => ({ seqId: entry.seq, start: entry.start, endPos: entry.end_pos, queue: entry.queue }))
+      ? animationSpec.demo_playlist.map((entry) => ({
+          seqId: entry.seq,
+          start: entry.start,
+          endPos: entry.end_pos,
+          queue: entry.queue,
+          weightG: entry.weight_g,
+        }))
       : [{ seqId: programId, start: 0, endPos: null }];
   for (const { seqId } of entries) {
     if (!sequencesById.has(seqId)) throw new Error(`ไม่พบ sequence "${seqId}"`);
@@ -183,6 +191,23 @@ export function compileProgram(animationSpec, partsSpec, programId) {
     return groupEvents.get(leaderId && groupEvents.has(leaderId) ? leaderId : groupId) ?? [];
   };
 
+  // ช่วงที่ load cell อ่านค่า (keyframe weigh) + น้ำหนักที่ชั่งได้ (playlist ใช้ weight_g ของไข่ฟองนั้น) เรียงตามเวลา
+  const weighings = entries
+    .flatMap(({ seqId, start, weightG }, eggIndex) => {
+      const sequence = sequencesById.get(seqId);
+      return sequence.keyframes
+        .filter((keyframe) => keyframe.weigh)
+        .map((keyframe) => ({
+          t0: start + keyframe.weigh[0],
+          t1: start + keyframe.weigh[1],
+          weightG: weightG ?? keyframe.weight_g ?? null,
+          grade: sequence.outcome,
+          seqId,
+          eggIndex,
+        }));
+    })
+    .sort((a, b) => a.t0 - b.t0);
+
   const programEnd = Math.max(...entries.map(({ seqId, start }) => start + sequencesById.get(seqId).keyframes.at(-1).t));
 
   return {
@@ -190,6 +215,7 @@ export function compileProgram(animationSpec, partsSpec, programId) {
     duration: programEnd + END_HOLD_SECONDS,
     eggTracks,
     messages,
+    weighings,
     drivenGroupIds: [...drivenGroupIds],
     lightIds: [...lightEvents.keys()],
 

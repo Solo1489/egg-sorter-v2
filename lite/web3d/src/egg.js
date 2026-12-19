@@ -5,6 +5,10 @@ const WIDTH_SEGMENTS = 40;
 const HEIGHT_SEGMENTS = 24;
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const BODY_LONG_AXIS = new THREE.Vector3(0, 1, 0);
+/** โหมดนำเสนอ: ไข่ที่กำลังอธิบายเรืองสีส้มอ่อน ไข่ฟองอื่นจางลง (แต่ยังเห็นว่าเครื่องทำงานหลายฟองพร้อมกัน) */
+const EMPHASIS_EMISSIVE = 0xff8a00;
+const EMPHASIS_EMISSIVE_INTENSITY = 0.45;
+const DIMMED_EGG_OPACITY = 0.35;
 
 /** ท่าพื้นฐานตาม long_axis: y = แกนยาวขนาน Y (ไม่หมุน), x = หมุน 90° รอบ Z ให้แกนยาวขนาน X */
 const BASE_ORIENTATION = {
@@ -23,6 +27,20 @@ export function createEggLayer(root, materials, eggSpec) {
   const geometry = new THREE.SphereGeometry(1, WIDTH_SEGMENTS, HEIGHT_SEGMENTS);
   geometry.scale(radiusShort, radiusLong, radiusShort);
   const material = materials.get(eggSpec.material);
+  const emphasizedMaterial = material.clone();
+  emphasizedMaterial.emissive.set(EMPHASIS_EMISSIVE);
+  emphasizedMaterial.emissiveIntensity = EMPHASIS_EMISSIVE_INTENSITY;
+  const dimmedMaterial = material.clone();
+  dimmedMaterial.transparent = true;
+  dimmedMaterial.opacity = DIMMED_EGG_OPACITY;
+  dimmedMaterial.depthWrite = false;
+  /** ลำดับไข่ที่เน้น ; null = ไม่เน้นฟองใด (ทุกฟองปกติ) */
+  let emphasized = null;
+
+  const materialOf = (index) => {
+    if (!emphasized) return material;
+    return emphasized.has(index) ? emphasizedMaterial : dimmedMaterial;
+  };
 
   const layer = new THREE.Group();
   layer.name = 'eggs';
@@ -58,6 +76,8 @@ export function createEggLayer(root, materials, eggSpec) {
       if (!mesh) return;
       mesh.visible = sample !== null;
       if (!sample) return;
+      mesh.material = materialOf(index);
+      mesh.castShadow = mesh.material !== dimmedMaterial;
 
       mesh.position.set(...sample.pos);
       baseQuaternion
@@ -79,5 +99,10 @@ export function createEggLayer(root, materials, eggSpec) {
     });
   }
 
-  return { object: layer, setCount, update };
+  /** @param {number[] | null} indices ลำดับไข่ (ตาม eggTracks) ที่ต้องเน้น ; null = เลิกเน้น */
+  function setEmphasis(indices) {
+    emphasized = indices?.length ? new Set(indices) : null;
+  }
+
+  return { object: layer, setCount, update, setEmphasis };
 }

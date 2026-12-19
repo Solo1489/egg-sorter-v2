@@ -108,6 +108,13 @@ export function checkPartsSpec(partsSpec) {
       if (!group.parts.includes(partId)) motionProblems.push(`${group.id}: ที่จับ ${partId} ไม่อยู่ในกลุ่ม`);
     }
     if (motion.handles && Object.keys(motion.states).length < 2) motionProblems.push(`${group.id}: มีที่จับแต่มีสถานะเดียว`);
+    for (const [requiredId, requiredState] of Object.entries(motion.requires ?? {})) {
+      const required = groups.find(({ id }) => id === requiredId);
+      if (!required || !(requiredState in required.motion.states)) motionProblems.push(`${group.id}: requires ${requiredId}:${requiredState} ไม่มีจริง`);
+    }
+    for (const stateName of motion.handle_steps ?? []) {
+      if (!(stateName in motion.states)) motionProblems.push(`${group.id}: handle_steps มีสถานะ "${stateName}" ที่ไม่มีจริง`);
+    }
     if (motion.type === 'spin') {
       for (const partId of group.parts) {
         if (!isVector3(motion.pivots?.[partId])) motionProblems.push(`${group.id}: ไม่มี pivots[${partId}]`);

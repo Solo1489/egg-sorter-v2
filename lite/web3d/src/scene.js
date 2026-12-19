@@ -1,26 +1,48 @@
-// ฉาก: renderer, กล้อง, OrbitControls, แสง Hemisphere + Directional (มีเงา), พื้นโต๊ะ
+// ฉาก: renderer, กล้อง, OrbitControls, แสง Hemisphere + Directional (มีเงา), พื้น
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createCameraPresets } from './cameraPresets.js';
 import { specDirectionToWorld } from './coords.js';
 
 const BACKGROUND_COLOR = 0xe9edf1;
-const TABLE_COLOR = 0xcbb89a;
+/** พื้นสีเทาอ่อนใกล้ฉากหลัง จางหายที่ขอบ (ไม่เห็นเป็นแผ่นสี่เหลี่ยม) แต่ยังรับเงาให้เครื่องดูวางอยู่บนพื้น */
+const FLOOR_COLOR = 0xd3d9e0;
 const CAMERA_FOV_DEGREES = 35;
-/** พื้นโต๊ะกว้างเป็นกี่เท่าของเส้นผ่านศูนย์กลางเครื่อง */
+/** พื้นกว้างเป็นกี่เท่าของเส้นผ่านศูนย์กลางเครื่อง */
 const TABLE_SIZE_FACTOR = 2.5;
+/** สัดส่วนรัศมีที่พื้นเริ่มจาง (0 = กลาง, 1 = ขอบ) */
+const FLOOR_FADE_START = 0.35;
 /** ทิศจากเครื่องไปหาดวงไฟหลัก ในพิกัดสเปก (หน้า-ซ้าย-บน) */
 const KEY_LIGHT_DIRECTION_SPEC = [-0.45, -0.6, 1];
 const SHADOW_MAP_SIZE = 2048;
 
-/** พื้นโต๊ะอยู่ที่ผิวล่างสุดของเครื่อง (L21: ใต้โครง 2020 ไม่ใช่ Z 0 ของสเปก) */
+/** alphaMap วงกลม: ทึบตรงกลาง จางเป็นใสที่ขอบ */
+function createRadialFadeTexture() {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  gradient.addColorStop(0, '#fff');
+  gradient.addColorStop(FLOOR_FADE_START, '#fff');
+  gradient.addColorStop(1, '#000');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(canvas);
+}
+
+/** พื้นอยู่ที่ผิวล่างสุดของเครื่อง (L21: ใต้โครง 2020 ไม่ใช่ Z 0 ของสเปก) */
 function createTable(machineSphere, floorY) {
   const size = machineSphere.radius * 2 * TABLE_SIZE_FACTOR;
   const table = new THREE.Mesh(
     new THREE.PlaneGeometry(size, size),
     new THREE.MeshStandardMaterial({
-      color: TABLE_COLOR,
-      roughness: 0.9,
+      color: FLOOR_COLOR,
+      roughness: 0.95,
+      alphaMap: createRadialFadeTexture(),
+      transparent: true,
+      depthWrite: false,
       // กันกระพริบกับผิวล่างของโครงฐานที่อยู่ระนาบเดียวกัน
       polygonOffset: true,
       polygonOffsetFactor: 1,
@@ -28,6 +50,8 @@ function createTable(machineSphere, floorY) {
     }),
   );
   table.name = 'table';
+  // พื้นโปร่งแสง (ขอบจาง) ต้องวาดก่อนอะคริลิกและชิ้นที่จางในโหมดนำเสนอ ไม่งั้นจะทับชิ้นเหล่านั้น
+  table.renderOrder = -1;
   table.rotation.x = -Math.PI / 2;
   table.position.set(machineSphere.center.x, floorY, machineSphere.center.z);
   table.receiveShadow = true;
@@ -92,6 +116,9 @@ export function createSceneContext(container, machineWorldBox) {
   controls.maxDistance = machineSphere.radius * 20;
 
   const getView = createCameraPresets(machineWorldBox);
+  /** ตำแหน่งกล้องและจุดมองของมุมสำเร็จรูป (ไม่ขยับกล้อง) */
+  const viewPose = (viewName) => getView(viewName, camera);
+
   function setView(viewName) {
     const { position, target } = getView(viewName, camera);
     camera.position.copy(position);
@@ -149,6 +176,7 @@ export function createSceneContext(container, machineWorldBox) {
     controls,
     renderer,
     setView,
+    viewPose,
     focusOn,
     enableDoubleClickFocus,
     render,

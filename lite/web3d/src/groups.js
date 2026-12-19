@@ -102,7 +102,7 @@ export function createMotionController(motionGroups, followerIdsOf) {
     return motionGroup;
   }
 
-  function setOwnState(groupId, stateName, immediate) {
+  function setOwnState(groupId, stateName, immediate, delaySeconds = 0) {
     const motionGroup = requireGroup(groupId);
     const { motion } = motionGroup;
     if (!(stateName in motion.states)) {
@@ -120,14 +120,40 @@ export function createMotionController(motionGroups, followerIdsOf) {
       runtime.tween = null;
       applyMotionValue(motionGroup, target);
     } else {
-      runtime.tween = { from: motionGroup.value, to: target, elapsed: 0, seconds: tweenSeconds(motion, motionGroup.value, target) };
+      // elapsed ติดลบ = รอเริ่ม (ให้กลุ่มที่ requires ถึงที่ก่อน)
+      runtime.tween = { from: motionGroup.value, to: target, elapsed: -delaySeconds, seconds: tweenSeconds(motion, motionGroup.value, target) };
     }
   }
 
+  /** เวลาที่ tween ของกลุ่มนี้ยังเหลือ (วินาที ; รวมช่วงรอเริ่ม) */
+  function remainingSeconds(groupId) {
+    const { tween } = runtimeById.get(groupId);
+    return tween ? Math.max(0, tween.seconds - tween.elapsed) : 0;
+  }
+
+  /**
+   * เปลี่ยนสถานะ ; motion.requires = { กลุ่ม: สถานะ }:
+   * - ออกจาก default: กลุ่มที่ requires ไปท่าที่กำหนดก่อน แล้วกลุ่มนี้เริ่มขยับเมื่อกลุ่มนั้นถึงที่ (ไม่ชนกันกลางทาง)
+   * - กลุ่มนั้นออกจากท่าที่กำหนด: กลุ่มที่ requires มันกลับ default พร้อมกันทันที (เช่น คลิกลิ้นชัก AI = เก็บทั้งชุดบน + ชุดล่าง)
+   */
   function setState(groupId, stateName, { immediate = false } = {}) {
-    setOwnState(groupId, stateName, immediate);
+    const { motion } = requireGroup(groupId);
+    let delaySeconds = 0;
+    if (stateName !== motion.default) {
+      for (const [requiredId, requiredState] of Object.entries(motion.requires ?? {})) {
+        if (!motionGroups.has(requiredId)) continue;
+        if (runtimeById.get(requiredId).stateName !== requiredState) setState(requiredId, requiredState, { immediate });
+        delaySeconds = Math.max(delaySeconds, remainingSeconds(requiredId));
+      }
+    }
+    setOwnState(groupId, stateName, immediate, delaySeconds);
     for (const followerId of followerIdsOf.get(groupId) ?? []) {
-      if (motionGroups.has(followerId)) setOwnState(followerId, stateName, immediate);
+      if (motionGroups.has(followerId)) setOwnState(followerId, stateName, immediate, delaySeconds);
+    }
+    for (const [dependentId, dependent] of motionGroups) {
+      const requiredState = dependent.motion.requires?.[groupId];
+      if (requiredState === undefined || requiredState === stateName) continue;
+      if (runtimeById.get(dependentId).stateName !== dependent.motion.default) setState(dependentId, dependent.motion.default, { immediate });
     }
   }
 
@@ -157,7 +183,7 @@ export function createMotionController(motionGroups, followerIdsOf) {
       const { tween } = runtime;
       if (!tween) continue;
       tween.elapsed += deltaSeconds;
-      const progress = Math.min(tween.elapsed / tween.seconds, 1);
+      const progress = Math.min(Math.max(tween.elapsed, 0) / tween.seconds, 1);
       const eased = THREE.MathUtils.smoothstep(progress, 0, 1);
       applyMotionValue(motionGroup, THREE.MathUtils.lerp(tween.from, tween.to, eased));
       if (progress >= 1) runtime.tween = null;

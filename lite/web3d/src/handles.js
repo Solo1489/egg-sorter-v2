@@ -12,8 +12,10 @@ export function nextHandleState(motion, currentState) {
   return Object.keys(motion.states).find((stateName) => stateName !== motion.default);
 }
 
-/** คำกริยาบนป้าย: สถานะ REMOVED = ชิ้นที่ถอดออก (ถอด / ใส่กลับ) นอกนั้น เปิด / ปิด */
+/** คำกริยาบนป้าย: สถานะ REMOVED = ชิ้นที่ถอดออก (ถอด / ใส่กลับ) นอกนั้น เปิด / ปิด ; กลุ่ม handle_steps = เลื่อนออก / เลื่อนเข้า */
 function actionVerb(motion, currentState, nextState) {
+  const steps = motion.handle_steps;
+  if (steps) return steps.indexOf(nextState) > steps.indexOf(currentState) ? 'เลื่อนออก' : 'เลื่อนเข้า';
   if (nextState === motion.default) return currentState === 'REMOVED' ? 'ใส่กลับ' : 'ปิด';
   return nextState === 'REMOVED' ? 'ถอด' : 'เปิด';
 }
@@ -51,9 +53,38 @@ export function createHandleInteraction({ machine, sceneContext, onToggle = () =
     }
   }
 
-  function toggle(groupId) {
+  // motion.handle_steps: คลิกเดินทีละขั้นตามลำดับ ถึงปลายแล้วถอยกลับทีละขั้น (จำทิศของแต่ละกลุ่ม)
+  const stepDirection = new Map();
+  function nextStateOf(groupId) {
     const { motion } = machine.motionGroups.get(groupId);
-    const stateName = nextHandleState(motion, machine.controller.getStateName(groupId));
+    const current = machine.controller.getStateName(groupId);
+    const steps = motion.handle_steps;
+    if (!steps) return nextHandleState(motion, current);
+    const index = steps.indexOf(current);
+    if (index < 0) return steps[0];
+    let direction = stepDirection.get(groupId) ?? 1;
+    if (index + direction < 0 || index + direction >= steps.length) direction = -direction;
+    return steps[index + direction];
+  }
+
+  /** motion.requires: คลิกได้เมื่อกลุ่มที่ requires ถูกเปิดออกแล้ว (ยังอยู่ default = ต้องเปิดกลุ่มนั้นก่อน) → คืน id กลุ่มนั้น */
+  function blockingGroupOf(groupId) {
+    const { motion } = machine.motionGroups.get(groupId);
+    return Object.keys(motion.requires ?? {}).find((requiredId) => {
+      const required = machine.motionGroups.get(requiredId);
+      return required && machine.controller.getStateName(requiredId) === required.motion.default;
+    });
+  }
+
+  function toggle(groupId) {
+    if (blockingGroupOf(groupId)) return;
+    const { motion } = machine.motionGroups.get(groupId);
+    const stateName = nextStateOf(groupId);
+    const steps = motion.handle_steps;
+    if (steps) {
+      const step = steps.indexOf(stateName) - steps.indexOf(machine.controller.getStateName(groupId));
+      stepDirection.set(groupId, Math.sign(step) || 1);
+    }
     onToggle(groupId, stateName);
     machine.controller.setState(groupId, stateName);
   }
@@ -87,9 +118,15 @@ export function createHandleInteraction({ machine, sceneContext, onToggle = () =
     if (!mesh) return;
     const groupId = groupIdOfHandle.get(mesh);
     const { motion, spec } = machine.motionGroups.get(groupId);
-    const next = nextHandleState(motion, machine.controller.getStateName(groupId));
     const hint = hintLabels.get(mesh);
-    hint.element.textContent = `คลิกเพื่อ${actionVerb(motion, machine.controller.getStateName(groupId), next)}${spec.name ?? groupId}`;
+    const blockingId = blockingGroupOf(groupId);
+    if (blockingId) {
+      const blocking = machine.motionGroups.get(blockingId);
+      hint.element.textContent = `เปิด${blocking.spec.name ?? blockingId} ออกก่อน`;
+    } else {
+      const current = machine.controller.getStateName(groupId);
+      hint.element.textContent = `คลิกเพื่อ${actionVerb(motion, current, nextStateOf(groupId))}${spec.name ?? groupId}`;
+    }
     hint.visible = true;
   }
 

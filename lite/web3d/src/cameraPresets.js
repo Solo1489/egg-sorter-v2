@@ -4,7 +4,7 @@ import { PREVIEW_ISO_VIEW } from './config.js';
 import { specDirectionToWorld } from './coords.js';
 
 /** ทิศจากเครื่องไปหากล้องแบบ matplotlib (elev/azim) ในพิกัดสเปก */
-function directionFromElevationAzimuth({ elevDeg, azimDeg }) {
+export function directionFromElevationAzimuth({ elevDeg, azimDeg }) {
   const elevation = THREE.MathUtils.degToRad(elevDeg);
   const azimuth = THREE.MathUtils.degToRad(azimDeg);
   return [

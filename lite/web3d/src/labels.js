@@ -30,6 +30,7 @@ export function createLabelLayer(container, machine, labelSpecs) {
 
   const nameLabels = labelSpecs.map(({ text, pos }) => {
     const label = createLabel(text, 'scene-label--name');
+    label.userData.text = text;
     label.position.set(...pos);
     machine.root.add(label);
     return label;
@@ -48,6 +49,13 @@ export function createLabelLayer(container, machine, labelSpecs) {
     for (const label of labels) label.visible = isVisible;
   };
 
+  // ป้ายชื่อแสดงเมื่อเปิดป้ายชื่อ และข้อความผ่านตัวกรอง (โหมดนำเสนอแสดงเฉพาะป้ายของขั้นที่กำลังอธิบาย)
+  let namesVisible = true;
+  let nameFilter = () => true;
+  const refreshNames = () => {
+    for (const label of nameLabels) label.visible = namesVisible && nameFilter(label.userData.text);
+  };
+
   function resize() {
     renderer.setSize(container.clientWidth, container.clientHeight);
   }
@@ -55,7 +63,15 @@ export function createLabelLayer(container, machine, labelSpecs) {
   resize();
 
   return {
-    setNamesVisible: (isVisible) => setVisible(nameLabels, isVisible),
+    setNamesVisible(isVisible) {
+      namesVisible = isVisible;
+      refreshNames();
+    },
+    /** @param {string[] | null} prefixes แสดงเฉพาะป้ายที่ข้อความขึ้นต้นด้วยคำเหล่านี้ ; null = ทุกป้าย */
+    setNameFilter(prefixes) {
+      nameFilter = prefixes ? (text) => prefixes.some((prefix) => text.startsWith(prefix)) : () => true;
+      refreshNames();
+    },
     setStatesVisible: (isVisible) => setVisible(stateLabels.map(({ label }) => label), isVisible),
     /** @param {(groupId: string) => string} stateNameOf */
     updateStates(stateNameOf) {

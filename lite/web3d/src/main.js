@@ -7,10 +7,14 @@ import { specBoundsToWorldBox, specPointToWorld } from './coords.js';
 import { createDeviceLayer, DEVICE_KINDS } from './devices.js';
 import { createDimensionLayer } from './dimensions.js';
 import { createEggLayer } from './egg.js';
+import { createMaintenanceGuard } from './maintenanceGuard.js';
 import { createHandleInteraction } from './handles.js';
 import { createPivotGizmos } from './groups.js';
 import { createLabelLayer } from './labels.js';
 import { createLightController } from './leds.js';
+import { createSpinIndicators } from './presentation/indicators.js';
+import { createPresenter } from './presentation/presenter.js';
+import { resolveSteps } from './presentation/steps.js';
 import { createReferenceTable, parseTableOption } from './referenceTable.js';
 import { createSceneContext } from './scene.js';
 import { checkAnimationSpec, checkPartsSpec } from './selfCheck.js';
@@ -28,6 +32,10 @@ const MAX_FRAME_SECONDS = 0.1;
 
 /**
  * ตัวเลือกจาก URL (ใช้ตอนตรวจงาน/จับภาพ)
+ *   (ค่าเริ่มต้น)               โหมดนำเสนอ: ภาพรวม + 6 ขั้นการทำงาน แถบปุ่มย่อ ซ่อนผลตรวจ
+ *   ?step=0..6 | feed | inspect | transfer | reject | grade-a | grade-b   เปิดที่ขั้นนั้น (โหมดนำเสนอ)
+ *   ?step=2&t=9                หยุดภาพของขั้นนั้นที่เวลา t ของ demo_playlist (จับภาพนำเสนอ)
+ *   ?dev=1                     โหมดตรวจงาน: แผงตั้งค่าเต็ม + กล่องผลตรวจ + ปุ่มโฟกัส (แบบเดิม)
  *   ?view=front|side|top|iso   มุมกล้องเริ่มต้น
  *   ?ui=0                      ซ่อนแผงควบคุมและ HUD
  *   ?ghost=1  ?gizmos=1  ?labels=0  ?states=1   โหมดโปร่งใส / แกนของกลุ่ม / ป้ายชื่อ / ป้ายสถานะ
@@ -53,6 +61,8 @@ function readUrlOptions() {
     .filter(Boolean)
     .map((pair) => pair.split(':'));
   return {
+    dev: params.get('dev') === '1',
+    stepId: params.get('step') ?? '',
     view: params.get('view') ?? 'iso',
     showUi: params.get('ui') !== '0',
     ghost: params.get('ghost') === '1',
@@ -121,7 +131,16 @@ function insertWarning(machine) {
 
 function start() {
   const options = readUrlOptions();
+  // ตัวเลือกตรวจงาน (?program= ?t= ?state=) ใช้กับแผงเดิม → ไม่เปิดโหมดนำเสนอ
+  // ยกเว้น ?step=…&t=… : เปิดขั้นนั้นแล้วหยุดภาพที่เวลา t (ใช้จับภาพนำเสนอ)
+  const isPresentation =
+    options.showUi &&
+    !options.dev &&
+    options.programId === PLAYLIST_ID &&
+    (options.time === null || options.stepId !== '') &&
+    options.initialStates.length === 0;
   document.body.classList.toggle('ui-hidden', !options.showUi);
+  document.body.classList.toggle('presentation', isPresentation);
 
   const hud = createHud(document.getElementById('hud'));
   const isPartsSpecOk = reportChecks(hud, 'parts', 'parts.json', checkPartsSpec(partsSpec));
@@ -188,15 +207,23 @@ function start() {
 
   // ตัวเล่นแอนิเมชัน ใช้ได้เมื่อ animation.json ผ่าน self-check เท่านั้น
   let player = null;
+  let eggLayer = null;
+  let presenter = null;
+  // ลูกศรหมุนรอบไข่บนลูกกลิ้ง (โหมดนำเสนอเท่านั้น ; โหมดตรวจงานคงภาพเดิม)
+  const spinIndicators = isPresentation ? createSpinIndicators(machine.root, partsSpec.meta.egg) : null;
   if (isAnimationSpecOk) {
-    const eggLayer = createEggLayer(machine.root, machine.materials, partsSpec.meta.egg);
+    eggLayer = createEggLayer(machine.root, machine.materials, partsSpec.meta.egg);
     player = createPlayer({
       machine,
       eggLayer,
       lights,
       animationSpec,
       partsSpec,
-      onFrame: (messages) => hud.setMessages(messages),
+      onEggSamples: (samples) => spinIndicators?.update(samples),
+      onFrame: (messages) => {
+        hud.setMessages(messages);
+        presenter?.setMessages(messages);
+      },
     });
     if (options.programId !== PLAYLIST_ID) player.load(options.programId);
     if (options.time !== null) player.seek(options.time);
@@ -204,6 +231,8 @@ function start() {
   } else {
     hud.setPlayback('ปิดการเล่นแอนิเมชัน เพราะ animation.json ไม่ผ่าน self-check');
   }
+  // เปิดลิ้นชัก AI = เครื่องหยุด: หยุดเล่น + ซ่อนไข่ในลิ้นชัก / ลูกศรหมุน (วัดเขตลิ้นชักก่อน ?state= จะขยับ)
+  const maintenanceGuard = createMaintenanceGuard({ machine, partsSpec, player, eggLayer, spinIndicators });
 
   for (const [groupId, stateName] of options.initialStates) {
     machine.controller.setState(groupId, stateName, { immediate: true });
@@ -228,7 +257,26 @@ function start() {
   });
 
   const visibility = createVisibilityController(machine);
-  if (options.showUi) {
+  sceneContext.setView(options.view);
+  if (isPresentation && player) {
+    presenter = createPresenter({
+      steps: resolveSteps(animationSpec, partsSpec),
+      player,
+      eggLayer,
+      machine,
+      partsSpec,
+      spinIndicators,
+      labels,
+      dimensions,
+      sceneContext,
+      initial: { stepId: options.stepId, labels: options.labels, dimensions: options.dimensions, ghost: options.ghost },
+    });
+    hud.onStatusChange((hasFailure) => presenter.setAlert(hasFailure));
+    if (options.time !== null) {
+      player.seek(options.time);
+      player.pause();
+    }
+  } else if (options.showUi) {
     createPanel({
       machine,
       sceneContext,
@@ -255,7 +303,6 @@ function start() {
     const focusToggle = createFocusToggle();
     hud.onStatusChange((hasFailure) => focusToggle.setAlert(hasFailure));
   }
-  sceneContext.setView(options.view);
   if (options.focusSpecPoint || options.zoom !== 1) {
     const focusPoint = options.focusSpecPoint
       ? specPointToWorld(options.focusSpecPoint)
@@ -276,6 +323,7 @@ function start() {
     // กลุ่มที่ timeline ไม่ได้ขับ (ฝาครอบ ลิ้นชัก ฯลฯ) ยังเดิน tween ต่อได้ระหว่างเล่น
     const isPlaying = player?.tick(deltaSeconds) ?? false;
     machine.controller.update(deltaSeconds, isPlaying ? (groupId) => !player.drivesGroup(groupId) : undefined);
+    maintenanceGuard.update();
 
     refreshStateModel();
     if (player) {
@@ -283,6 +331,7 @@ function start() {
       hud.setPlayback(`${playing ? '▶' : '⏸'} ${programId}  ${t.toFixed(2)} / ${duration.toFixed(2)} s  ×${speed}`);
     }
     hud.setWarning(insertWarning(machine));
+    presenter?.update(deltaSeconds);
     labels.updateStates(machine.controller.getStateName);
 
     sceneContext.render();

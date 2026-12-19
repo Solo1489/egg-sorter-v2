@@ -241,3 +241,321 @@ body.device-labels-compact .scene-label--device:not(.is-highlighted) .device-mod
 body.ui-hidden .label-layer {
   display: none;
 }
+
+/* ===================== โหมดนำเสนอ (ค่าเริ่มต้น ; ?dev=1 = แผงตรวจงานแบบเดิม) ===================== */
+body.presentation {
+  --present-ink: #14213d;
+  --present-muted: #5c6b80;
+  --present-accent: #f08a00;
+  --present-surface: rgba(255, 255, 255, 0.94);
+  --present-border: rgba(20, 33, 61, 0.12);
+}
+
+body.presentation #hud {
+  display: none;
+}
+
+/* ป้ายชื่อในภาพรวม: แคปซูลแบบเดียวกับป้ายของแต่ละขั้น (.scene-label--callout) */
+body.presentation .scene-label--name {
+  padding: 5px 12px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--present-ink);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+body.presentation .scene-label--dim {
+  font-size: 13px;
+}
+
+.presenter {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(8px, 2vh, 18px);
+  transform: translateX(-50%);
+  width: min(860px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2vh, 10px);
+  color: var(--present-ink);
+  z-index: 10;
+}
+
+.presenter button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.presenter button:focus-visible,
+.presenter-toolbar button:focus-visible {
+  outline: 3px solid var(--present-accent);
+  outline-offset: 2px;
+}
+
+.presenter-steps {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.presenter-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--present-border);
+  border-radius: 999px;
+  background: var(--present-surface);
+  font-size: 14px;
+  box-shadow: 0 2px 6px rgba(20, 33, 61, 0.08);
+  transition: background 0.15s, color 0.15s;
+}
+
+.presenter-step:hover {
+  border-color: var(--present-accent);
+}
+
+.presenter-step-number {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(20, 33, 61, 0.08);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.presenter-step[aria-current='true'] {
+  border-color: var(--present-ink);
+  background: var(--present-ink);
+  color: #fff;
+}
+
+.presenter-step[aria-current='true'] .presenter-step-number {
+  background: var(--present-accent);
+  color: #fff;
+}
+
+.presenter-card {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  border: 1px solid var(--present-border);
+  border-radius: 14px;
+  background: var(--present-surface);
+  box-shadow: 0 10px 30px rgba(20, 33, 61, 0.16);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+.presenter-arrow {
+  flex: none;
+  width: clamp(40px, 5vh, 56px);
+  border: 0;
+  background: transparent;
+  font-size: clamp(30px, 4.4vh, 40px) !important;
+  line-height: 1;
+  color: var(--present-ink) !important;
+}
+
+.presenter-arrow:hover:not(:disabled) {
+  background: rgba(240, 138, 0, 0.12);
+}
+
+.presenter-arrow:disabled {
+  opacity: 0.2;
+  cursor: default !important;
+}
+
+.presenter-body {
+  flex: 1;
+  min-width: 0;
+  padding: clamp(8px, 1.6vh, 14px) 6px clamp(8px, 1.4vh, 12px);
+}
+
+.presenter-kicker {
+  margin: 0;
+  color: var(--present-accent);
+  font-size: clamp(12px, 1.7vh, 14px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ขนาดตัวอักษรตามความสูงจอ: จอคอม 1080p ได้ขนาดเต็ม, โน้ตบุ๊กสเกล 150% (สูง ~720 px) ย่อลงเอง */
+.presenter-title {
+  margin: 2px 0 clamp(2px, 0.5vh, 4px);
+  font-size: clamp(19px, 2.9vh, 26px);
+  line-height: 1.25;
+}
+
+.presenter-description {
+  margin: 0;
+  font-size: clamp(14px, 2vh, 17px);
+  line-height: 1.5;
+  color: var(--present-ink);
+}
+
+.presenter-live {
+  min-height: 1.5em;
+  margin: clamp(2px, 0.6vh, 6px) 0 0;
+  color: var(--present-muted);
+  font-size: clamp(12px, 1.6vh, 14px);
+}
+
+/* ย่อคำอธิบาย (ปุ่ม / คีย์ D): เหลือหัวข้อ + แถบความคืบหน้า */
+.presenter.is-collapsed .presenter-description,
+.presenter.is-collapsed .presenter-live {
+  display: none;
+}
+
+.presenter.is-collapsed .presenter-title {
+  margin-bottom: 0;
+}
+
+.presenter-progress {
+  height: 4px;
+  margin-top: clamp(4px, 0.9vh, 8px);
+  border-radius: 2px;
+  background: rgba(20, 33, 61, 0.08);
+  overflow: hidden;
+}
+
+.presenter-progress-bar {
+  height: 100%;
+  background: var(--present-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.presenter-toolbar {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  z-index: 10;
+}
+
+.presenter-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--present-border);
+  border-radius: 999px;
+  background: var(--present-surface);
+  color: var(--present-ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(20, 33, 61, 0.08);
+}
+
+.presenter-chip:hover {
+  border-color: var(--present-accent);
+}
+
+.presenter-chip[aria-pressed='true'] {
+  border-color: var(--present-ink);
+  background: var(--present-ink);
+  color: #fff;
+}
+
+.presenter-hint {
+  padding: 0 4px;
+  color: var(--present-muted);
+  font-size: 13px;
+}
+
+.presenter-alert {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #c62828;
+  color: #fff;
+  font-size: 13px;
+}
+
+.presenter-alert[hidden] {
+  display: none;
+}
+
+/* จอเตี้ย (โน้ตบุ๊ก): แถบเลือกขั้นเล็กลง */
+@media (max-height: 820px) {
+  .presenter-step {
+    gap: 5px;
+    padding: 3px 10px 3px 3px;
+    font-size: 13px;
+  }
+
+  .presenter-step-number {
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+  }
+
+  .presenter-card {
+    border-radius: 12px;
+  }
+
+  .presenter-chip {
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 720px) {
+  .presenter-step-name {
+    display: none;
+  }
+
+  .presenter-step {
+    padding-right: 6px;
+  }
+
+  .presenter-title {
+    font-size: 20px;
+  }
+
+  .presenter-description {
+    font-size: 15px;
+  }
+
+  .presenter-hint {
+    display: none;
+  }
+}
+
+/* ตัวเลขน้ำหนักที่ตาชั่ง (โหมดนำเสนอ): ตัวเลขอย่างเดียว ไม่มีกรอบ ขอบขาวให้อ่านออกบนทุกพื้นหลัง */
+.scene-label--weight {
+  padding: 0;
+  background: none;
+  color: #14213d;
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 6px #fff,
+    0 0 10px rgba(255, 255, 255, 0.9);
+}
+
+/* ป้ายของแต่ละขั้น: สถานีปัดใช้สีตามถาด ป้ายอื่นสีน้ำเงินเข้ม */
+.scene-label--callout {
+  padding: 5px 12px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--callout-color, #14213d);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.scene-label--callout-tray {
+  font-size: 17px;
+}
