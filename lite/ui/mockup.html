@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-theme="dark" data-accent="yolk">
+<html lang="th" data-theme="light" data-accent="yolk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,7 +14,7 @@
     const T = ["dark", "light", "contrast"], A = ["yolk", "green", "blue"];
     let t = q.get("theme"), a = q.get("accent");
     try { t = t || localStorage.getItem("egg-ui-theme"); a = a || localStorage.getItem("egg-ui-accent"); } catch (e) {}
-    document.documentElement.dataset.theme = T.includes(t) ? t : "dark";
+    document.documentElement.dataset.theme = T.includes(t) ? t : "light";
     document.documentElement.dataset.accent = A.includes(a) ? a : "yolk";
   })();
 </script>
@@ -22,7 +22,7 @@
 /* ==========================================================================
    Egg Lite — หน้าจอสัมผัส 7" IPS DSI 800×480 (L6)
    อ้างอิง specs/lite-single-lane.md (L1–L21) และ Plan/Project-Plan.md (ระยะ 1, 4, 6)
-   - 3 ธีม: มืด (ค่าเริ่มต้น ลดแสงสะท้อน) / สว่าง / คอนทราสต์สูง + สีเน้น 3 แบบ
+   - 3 ธีม: สว่าง (ค่าเริ่มต้น ผู้ใช้ 2026-12-20) / มืด (ลดแสงสะท้อน) / คอนทราสต์สูง + สีเน้น 3 แบบ
    - สีความหมายคงที่ทุกธีม: แดง = ร้าว · เขียว = ถาด A · ฟ้า = ถาด B · ส้ม = เตือน
    - ปุ่มสัมผัสสูง ≥ 44 px · ตัวอักษรเล็กสุด ~11.5 px
    ========================================================================== */
@@ -33,7 +33,7 @@
   --r-md: 10px;
   --r-sm: 7px;
 
-  /* ธีมมืด (ค่าเริ่มต้น) */
+  /* ธีมมืด (ค่าพื้นฐานของตัวแปร ; ธีมเริ่มต้นคือสว่าง ตั้งที่ data-theme) */
   --page-bg: #0b0e11;
   --page-surface: #14191d;
   --page-fg: #e6ecef;
@@ -1345,7 +1345,7 @@ main { position: relative; height: 372px; overflow: hidden; }
       <div><b>ตรงสเปก L4 &amp; AI-Brief (2026-12-20)</b>แยก 2 คลาส (ปกติ / ร้าว · ไข่มีคราบไม่ร้าวนับเป็นไข่ปกติ) · 3 ถาด (เสีย / A / B) · นับไข่ค่าชั่งเชื่อไม่ได้แยกบนจอและส่งลงถาด B · แสดงสถิติแยกเบอร์ 0–5 ตาม มกษ. 6702-2553 (แสดงผลเท่านั้น)</div>
       <div><b>ความเร็ว L5 &amp; ความปลอดภัย L18</b>ตั้งจังหวะ 1,200 / 1,500 / 1,800 ฟอง/ชม. และเวลารอ load cell จากหน้าจอได้ · E-STOP ตัด 12V ฝั่งกำลังแต่จอยังติด คลายแล้วไม่เดินเอง ต้องกด START พับ servo กลับท่าพักก่อน</div>
       <div><b>รองรับงานระยะ 1, 4 และ 6</b>แท็บเก็บภาพแยกชุดตามรหัสฟอง + ระบุธรรมชาติ/เคาะเพิ่ม · แท็บรายฟองบันทึกประวัติผล AI, น้ำหนัก, เบอร์ และถาดออก พร้อมส่งออก CSV สำหรับวัดผล 500 ฟอง</div>
-      <div><b>ธีม (L6)</b>มืด (ค่าเริ่มต้น ลดแสงสะท้อนในโรงเรือน) · สว่าง (ที่สว่าง/กลางแจ้ง) · คอนทราสต์สูง (อ่านจากระยะ ~1 ม.) · สีความหมายถาดคงที่ทุกธีม · URL <code>?theme=light&amp;accent=blue</code></div>
+      <div><b>ธีม (L6)</b>สว่าง (ค่าเริ่มต้น) · มืด (ลดแสงสะท้อนในโรงเรือน) · คอนทราสต์สูง (อ่านจากระยะ ~1 ม.) · สีความหมายถาดคงที่ทุกธีม · URL <code>?theme=light&amp;accent=blue</code></div>
     </div>
   </details>
 </div>

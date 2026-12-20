@@ -17,6 +17,7 @@ import { createPresenter } from './presentation/presenter.js';
 import { resolveSteps } from './presentation/steps.js';
 import { createReferenceTable, parseTableOption } from './referenceTable.js';
 import { createSceneContext } from './scene.js';
+import { attachScreenUi } from './screenUi.js';
 import { checkAnimationSpec, checkPartsSpec } from './selfCheck.js';
 import { animationSpec, partsSpec } from './spec.js';
 import { createSpecIndex, modulesThrough } from './specIndex.js';
@@ -161,6 +162,8 @@ function start() {
 
   const machine = buildMachine(partsSpec, { modules });
   reportVerify(hud, verifyMachine(machine), moduleOrder);
+  // ภาพ UI บนจอ ใส่หลัง verify (ไม่ใช่ชิ้นส่วนในสเปก)
+  attachScreenUi(machine);
 
   const viewport = document.getElementById('viewport');
   const sceneContext = createSceneContext(viewport, specBoundsToWorldBox(partsSpec.meta.bounding_box));

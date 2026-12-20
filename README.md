@@ -39,6 +39,7 @@ cd ../../web3d
 npm install
 npm run dev      # เปิดเว็บ (เล่น demo_playlist อัตโนมัติ)
 npm run verify   # self-check สเปก + เทียบตำแหน่ง mesh และ timeline แอนิเมชันกับสเปก (ไม่ต้องเปิดเบราว์เซอร์)
+npm run ui-shot  # ถ่ายภาพ lite/ui/mockup.html (800×480 ธีมสว่าง) เป็นภาพบนจอในโมเดล ; รันใหม่หลังแก้ mockup
 ```
 
 หลังแก้ `lite/3d-spec/tools/gen.py` ให้รัน `gen.py` → `anim.py` → `check.py` → `render.py` ตามลำดับ แล้วรัน `npm run verify`
