@@ -10,7 +10,7 @@
   },
   "bounding_box": {
    "min": [
-    -50.0,
+    -53.0,
     -29.5,
     0.0
    ],
@@ -8557,6 +8557,176 @@
    ],
    "material": "petg",
    "note": "พิมพ์ PETG (L17): ฉากยึด N20 พิมพ์ มีตัวรัดมอเตอร์"
+  },
+  {
+   "id": "ai.drawer.n20cover.end",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ผนังปลาย",
+   "shape": "box",
+   "min": [
+    -53.0,
+    522.0,
+    95.0
+   ],
+   "max": [
+    -51.0,
+    550.0,
+    121.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.n20cover.side.b",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ผนังข้างหลัง",
+   "shape": "box",
+   "min": [
+    -51.0,
+    548.0,
+    95.0
+   ],
+   "max": [
+    0.0,
+    550.0,
+    121.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.n20cover.side.f",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ผนังข้างหน้า",
+   "shape": "box",
+   "min": [
+    -51.0,
+    522.0,
+    95.0
+   ],
+   "max": [
+    -6.0,
+    524.0,
+    121.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.n20cover.top",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ฝาบน (ร่องระบายอากาศ)",
+   "shape": "box",
+   "min": [
+    -51.0,
+    524.0,
+    119.0
+   ],
+   "max": [
+    0.0,
+    548.0,
+    121.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.n20cover.bot",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ฝาล่าง",
+   "shape": "box",
+   "min": [
+    -51.0,
+    524.0,
+    95.0
+   ],
+   "max": [
+    0.0,
+    548.0,
+    97.0
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.n20cover.s1.out",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ผนังนอกช่วงบ่านูน S1",
+   "shape": "box",
+   "min": [
+    -6.0,
+    506.0,
+    96.3
+   ],
+   "max": [
+    -4.0,
+    524.0,
+    129.3
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.n20cover.s1.end",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ผนังปลายช่วงบ่านูน S1",
+   "shape": "box",
+   "min": [
+    -4.0,
+    506.0,
+    96.3
+   ],
+   "max": [
+    0.0,
+    508.0,
+    129.3
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.n20cover.s1.top",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ฝาบนช่วงบ่านูน S1",
+   "shape": "box",
+   "min": [
+    -4.0,
+    508.0,
+    127.3
+   ],
+   "max": [
+    0.0,
+    524.0,
+    129.3
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.n20cover.s1.bot",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ฝาล่างช่วงบ่านูน S1",
+   "shape": "box",
+   "min": [
+    -4.0,
+    508.0,
+    96.3
+   ],
+   "max": [
+    0.0,
+    524.0,
+    98.3
+   ],
+   "material": "petg"
+  },
+  {
+   "id": "ai.drawer.n20cover.cap",
+   "module": "ai",
+   "name": "ฝาครอบ N20 + ข้อต่อ + บ่านูน S1 (PETG ชิ้นเดียว): ผนังปิดรอยต่อ 2 ช่วง",
+   "shape": "box",
+   "min": [
+    -6.0,
+    524.0,
+    121.0
+   ],
+   "max": [
+    0.0,
+    526.0,
+    129.3
+   ],
+   "material": "petg"
   },
   {
    "id": "ai.chain.harness.anchor",
@@ -22496,6 +22666,50 @@
     "follows": "k0.L",
     "parent": "ai.drawer",
     "note": "servo ตัวยกส่งไข่ หมุน ±66.4° หมุดยกแผ่นต่อตัวยกส่งไข่ ขึ้นลง 22 มม. (scotch yoke)"
+   }
+  },
+  {
+   "id": "ai.n20cover",
+   "name": "ฝาครอบมอเตอร์ N20",
+   "parts": [
+    "ai.drawer.n20cover.end",
+    "ai.drawer.n20cover.side.b",
+    "ai.drawer.n20cover.side.f",
+    "ai.drawer.n20cover.top",
+    "ai.drawer.n20cover.bot",
+    "ai.drawer.n20cover.s1.out",
+    "ai.drawer.n20cover.s1.end",
+    "ai.drawer.n20cover.s1.top",
+    "ai.drawer.n20cover.s1.bot",
+    "ai.drawer.n20cover.cap"
+   ],
+   "motion": {
+    "type": "translate",
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "states": {
+     "CLOSED": 0,
+     "OPEN": 70.0
+    },
+    "default": "CLOSED",
+    "speed": 120.0,
+    "handles": [
+     "ai.drawer.n20cover.end",
+     "ai.drawer.n20cover.side.b",
+     "ai.drawer.n20cover.side.f",
+     "ai.drawer.n20cover.top",
+     "ai.drawer.n20cover.bot",
+     "ai.drawer.n20cover.s1.out",
+     "ai.drawer.n20cover.s1.end",
+     "ai.drawer.n20cover.s1.top",
+     "ai.drawer.n20cover.s1.bot",
+     "ai.drawer.n20cover.cap"
+    ],
+    "parent": "ai.drawer",
+    "note": "คลายสกรู M3 2 ตัว ดึงฝาออกตรง ๆ ไปทางซ้าย (เปลี่ยน N20 / ขันสกรูตัวหนอนข้อต่อ / ดูบ่านูน S1) ; หยุดเครื่องก่อน"
    }
   },
   {
