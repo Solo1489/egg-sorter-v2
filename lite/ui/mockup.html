@@ -1,275 +1,1294 @@
-<title>หน้าจอเครื่องคัดไข่ Lite</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="th" data-theme="dark" data-accent="yolk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>หน้าจอเครื่องคัดไข่ Lite — 800×480 HMI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600;700&display=swap">
+<script>
+  // ใส่ธีมก่อนวาดหน้า (กันจอกะพริบ) : ?theme= / ?accent= > ค่าที่จำไว้ > ค่าเริ่มต้น
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const T = ["dark", "light", "contrast"], A = ["yolk", "green", "blue"];
+    let t = q.get("theme"), a = q.get("accent");
+    try { t = t || localStorage.getItem("egg-ui-theme"); a = a || localStorage.getItem("egg-ui-accent"); } catch (e) {}
+    document.documentElement.dataset.theme = T.includes(t) ? t : "dark";
+    document.documentElement.dataset.accent = A.includes(a) ? a : "yolk";
+  })();
+</script>
 <style>
-/* Layout: หน้า mockup = คำอธิบายสั้น + "จอ" 800×480 จริง (ย่อให้พอดีความกว้างบนมือถือ) + ปุ่มจำลองเหตุการณ์ใต้จอ
-   จอเครื่องตั้งใจใช้โทนมืดแบบเดียว (ลดแสงสะท้อนในโรงเรือน ภาพไข่เด่น) ส่วนหน้ารอบจอเปลี่ยนตามธีมผู้ดู */
+/* ==========================================================================
+   Egg Lite — หน้าจอสัมผัส 7" IPS DSI 800×480 (L6)
+   อ้างอิง specs/lite-single-lane.md (L1–L21) และ Plan/Project-Plan.md (ระยะ 1, 4, 6)
+   - 3 ธีม: มืด (ค่าเริ่มต้น ลดแสงสะท้อน) / สว่าง / คอนทราสต์สูง + สีเน้น 3 แบบ
+   - สีความหมายคงที่ทุกธีม: แดง = ร้าว · เขียว = ถาด A · ฟ้า = ถาด B · ส้ม = เตือน
+   - ปุ่มสัมผัสสูง ≥ 44 px · ตัวอักษรเล็กสุด ~11.5 px
+   ========================================================================== */
 :root {
-  /* หน้ารอบจอ (ตามธีม) */
-  --page-bg: #eef0ee; --page-fg: #1d2420; --page-muted: #5d6862; --page-line: #cfd5d0; --bezel: #1a1d1c;
-  /* จอเครื่อง (โทนมืดแบบเดียว ไม่ขึ้นกับธีม) */
-  --s-bg: #101416; --s-panel: #182024; --s-panel2: #1f292e; --s-line: #2c383e;
-  --s-fg: #e9eef0; --s-muted: #8d9ba2; --s-yolk: #f2b84b; --s-yolk-ink: #2a1d02;
-  --ok: #3dbb83; --a: #3dbb83; --b: #4f9cf0; --rej: #ec5a50; --warn: #e9a53a;
   --f-ui: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
-  --f-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --page-bg: #141816; --page-fg: #e3e8e5; --page-muted: #96a19b; --page-line: #2c3430; --bezel: #050606; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --page-bg: #141816; --page-fg: #e3e8e5; --page-muted: #96a19b; --page-line: #2c3430; --bezel: #050606; color-scheme: dark; }
+  --f-num: "IBM Plex Sans", "IBM Plex Sans Thai", "Segoe UI", sans-serif;
+  --r-lg: 14px;
+  --r-md: 10px;
+  --r-sm: 7px;
 
-body { background: var(--page-bg); color: var(--page-fg); font-family: var(--f-ui); }
-.page { max-width: 860px; margin: 0 auto; padding-block: 20px 32px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: flex; flex-direction: column; gap: 14px; }
-.intro h1 { font-size: 22px; margin: 0 0 4px; text-wrap: balance; font-weight: 700; }
-.intro p { margin: 0; color: var(--page-muted); font-size: 14px; line-height: 1.6; max-width: 65ch; }
+  /* ธีมมืด (ค่าเริ่มต้น) */
+  --page-bg: #0b0e11;
+  --page-surface: #14191d;
+  --page-fg: #e6ecef;
+  --page-muted: #8d9aa2;
+  --page-line: rgba(255, 255, 255, .08);
+  --bezel: #050607;
+
+  --bg: #0f1317;
+  --surface: #171c21;
+  --surface2: #20262c;
+  --surface3: #2a3239;
+  --line: rgba(255, 255, 255, .055);
+  --line-strong: rgba(255, 255, 255, .12);
+  --fg: #eef2f4;
+  --fg2: #bcc6cc;
+  --muted: #808d95;
+  --shadow: none;
+  --seg-on: #333c44;
+
+  --rej: #f0625f;
+  --a: #34cf8b;
+  --b: #5aa9ff;
+  --warn: #f5a83a;
+  --on-sem: #0b1410;
+
+  --acc: #f2b33d;
+  --acc-ink: #2a1a00;
+  --acc-text: var(--acc);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --page-bg: #e7ebee;
+  --page-surface: #ffffff;
+  --page-fg: #1b252b;
+  --page-muted: #5f6d75;
+  --page-line: rgba(20, 40, 50, .1);
+  --bezel: #1a1f23;
+
+  --bg: #edf0f3;
+  --surface: #ffffff;
+  --surface2: #f2f4f6;
+  --surface3: #e3e8ec;
+  --line: rgba(20, 40, 55, .08);
+  --line-strong: rgba(20, 40, 55, .16);
+  --fg: #1a2329;
+  --fg2: #3d4b54;
+  --muted: #6a7881;
+  --shadow: 0 1px 2px rgba(16, 30, 40, .05), 0 2px 10px rgba(16, 30, 40, .04);
+  --seg-on: #ffffff;
+
+  --rej: #d9443f;
+  --a: #15935a;
+  --b: #2b77cc;
+  --warn: #bd7000;
+  --on-sem: #ffffff;
+  --acc-text: color-mix(in srgb, var(--acc) 58%, #000);
+  color-scheme: light;
+}
+:root[data-theme="contrast"] {
+  --page-bg: #000;
+  --page-surface: #0c0c0c;
+  --page-fg: #fff;
+  --page-muted: #c4c4c4;
+  --page-line: rgba(255, 255, 255, .3);
+  --bezel: #000;
+
+  --bg: #000;
+  --surface: #0a0a0a;
+  --surface2: #171717;
+  --surface3: #282828;
+  --line: rgba(255, 255, 255, .34);
+  --line-strong: rgba(255, 255, 255, .62);
+  --fg: #fff;
+  --fg2: #f0f0f0;
+  --muted: #c8c8c8;
+  --shadow: none;
+
+  --rej: #ff615c;
+  --a: #3fe892;
+  --b: #66b8ff;
+  --warn: #ffb21f;
+  --on-sem: #000;
+  color-scheme: dark;
+}
+:root[data-accent="green"] { --acc: #34cf8b; --acc-ink: #04210f; }
+:root[data-accent="blue"]  { --acc: #5aa9ff; --acc-ink: #03182e; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--page-bg);
+  color: var(--page-fg);
+  font-family: var(--f-ui);
+  -webkit-font-smoothing: antialiased;
+  transition: background .2s;
+}
+button { font-family: var(--f-ui); -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+/* ---------- หน้าเว็บรอบจอ ---------- */
+.page {
+  max-width: 864px;
+  margin: 0 auto;
+  padding: 22px 16px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.intro h1 { font-size: 20px; margin: 0 0 2px; font-weight: 700; }
+.intro p { margin: 0; color: var(--page-muted); font-size: 13px; line-height: 1.5; }
 
 .stage { width: 100%; position: relative; }
-.bezel { background: var(--bezel); border-radius: 14px; padding: 12px; width: max-content; transform-origin: top left; }
-.screen { width: 800px; height: 480px; background: var(--s-bg); color: var(--s-fg); position: relative; overflow: hidden;
-  display: grid; grid-template-rows: 40px 1fr 56px; font-size: 14px; user-select: none; }
+.bezel {
+  background: var(--bezel);
+  border-radius: 18px;
+  padding: 12px;
+  width: max-content;
+  transform-origin: top left;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .22);
+}
 
-/* ---------- แถบบน ---------- */
-.top { display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--s-panel); border-bottom: 1px solid var(--s-line); }
-.pill { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 600; font-size: 13px; }
-.pill i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
-.pill.run { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
-.pill.stop { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
-.pill.err { background: color-mix(in srgb, var(--rej) 22%, transparent); color: var(--rej); }
-.rate { font-family: var(--f-num); font-size: 15px; font-weight: 600; }
-.rate small { font-family: var(--f-ui); color: var(--s-muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+/* โหมดเต็มจอ Kiosk (ดูบน Pi 5 800×480 ตรงๆ) */
+body.kiosk { background: #000; overflow: hidden; }
+body.kiosk .page { padding: 0; max-width: none; gap: 0; height: 100vh; display: grid; place-items: center; }
+body.kiosk .intro, body.kiosk .sim, body.kiosk .notes { display: none; }
+body.kiosk .bezel { padding: 0; border-radius: 0; box-shadow: none; }
+
+/* ---------- จอ 800×480 ---------- */
+.screen {
+  width: 800px;
+  height: 480px;
+  background: var(--bg);
+  color: var(--fg);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 48px 372px 60px;
+  font-size: 13px;
+  user-select: none;
+  border-radius: 6px;
+  transition: background .2s, color .2s;
+}
+
+/* ---------- แถบบน (48px) ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 10px 0 12px;
+}
+.pill {
+  --c: var(--a);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+}
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pill.run i { animation: pulse 1.8s ease-in-out infinite; }
+.pill.pause { --c: var(--warn); }
+.pill.homing { --c: var(--b); }
+.pill.err { --c: var(--rej); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+.top-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  padding-left: 16px;
+  border-left: 1px solid var(--line-strong);
+}
+.top-stat b {
+  font-family: var(--f-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 700;
+}
+.top-stat span { color: var(--muted); font-size: 12px; }
 .top .grow { flex: 1; }
-.top .meta { color: var(--s-muted); font-size: 12px; display: flex; gap: 12px; align-items: baseline; }
-.top .meta b { color: var(--s-fg); font-family: var(--f-num); font-weight: 500; font-size: 13px; }
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  border: 0;
+  background: transparent;
+  color: var(--fg2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.icon-btn:active { background: var(--surface2); }
+.icon-btn svg { width: 22px; height: 22px; }
+.clock {
+  font-family: var(--f-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fg);
+  min-width: 48px;
+  text-align: right;
+}
 
-/* ---------- เนื้อหา ---------- */
-.view { padding: 10px; display: none; min-height: 0; }
+/* ---------- พื้นที่เนื้อหา (372px) ---------- */
+main { position: relative; height: 372px; overflow: hidden; }
+.view { height: 100%; padding: 0 10px 10px; display: none; gap: 10px; }
 .view.on { display: grid; }
-.card { background: var(--s-panel); border: 1px solid var(--s-line); border-radius: 8px; min-width: 0; }
-.label { font-size: 11px; letter-spacing: .06em; color: var(--s-muted); text-transform: uppercase; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  min-width: 0;
+  min-height: 0;
+}
+.label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.hd-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
 
-/* หน้าทำงาน */
-#v-run { grid-template-columns: 392px 1fr; grid-template-rows: 1fr 124px; gap: 10px; }
-.cam { position: relative; overflow: hidden; }
-.cam canvas { display: block; width: 100%; height: 100%; }
-.cam .tag { position: absolute; left: 8px; top: 6px; font-size: 11px; color: var(--s-muted); background: rgba(0,0,0,.45); padding: 1px 7px; border-radius: 4px; }
-.side { display: grid; grid-template-rows: auto 1fr; gap: 10px; min-height: 0; }
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.tile { padding: 8px 10px 9px; border-radius: 8px; background: var(--s-panel); border: 1px solid var(--s-line); border-top: 3px solid var(--c); }
-.tile .num { font-size: 30px; font-weight: 600; line-height: 1.1; display: block; }
-.tile .sub { font-size: 12px; color: var(--s-muted); }
-.last { padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-content: start; }
-.last .big { font-family: var(--f-num); font-size: 34px; font-weight: 600; line-height: 1; }
-.last .big small { font-size: 16px; color: var(--s-muted); }
-.chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 6px; font-weight: 600; font-size: 13px; }
-.chip.A { background: color-mix(in srgb, var(--a) 20%, transparent); color: var(--a); }
-.chip.B { background: color-mix(in srgb, var(--b) 20%, transparent); color: var(--b); }
-.chip.reject { background: color-mix(in srgb, var(--rej) 20%, transparent); color: var(--rej); }
-.last .dest { grid-row: span 2; align-self: center; font-size: 22px; padding: 8px 16px; }
-.last .info { color: var(--s-muted); font-size: 13px; }
-.last .total { grid-column: 1 / -1; border-top: 1px solid var(--s-line); margin-top: 6px; padding-top: 7px; display: flex; justify-content: space-between; color: var(--s-muted); font-size: 13px; }
-.last .total b { color: var(--s-fg); }
+.chip {
+  --c: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+}
+.chip.A { --c: var(--a); }
+.chip.B { --c: var(--b); }
+.chip.reject { --c: var(--rej); }
+.chip.warn { --c: var(--warn); }
+.chip.acc { --c: var(--acc-text); background: color-mix(in srgb, var(--acc) 18%, transparent); }
+.chip.muted { --c: var(--fg2); background: var(--surface2); }
 
-.strip { grid-column: 1 / -1; padding: 8px 10px 8px; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; }
-.strip .hd { display: flex; justify-content: space-between; align-items: baseline; }
-.phase { display: flex; gap: 4px; font-size: 11px; color: var(--s-muted); }
-.phase span { padding: 1px 7px; border-radius: 4px; }
-.phase span.on { background: var(--s-yolk); color: var(--s-yolk-ink); font-weight: 600; }
+.btn {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--fg);
+  font: 600 13.5px var(--f-ui);
+  cursor: pointer;
+}
+.btn:active { background: var(--surface3); }
+.btn.pri { background: var(--acc); color: var(--acc-ink); border-color: transparent; font-weight: 700; }
+.btn.ok { background: var(--a); color: var(--on-sem); border-color: transparent; font-weight: 700; }
+.btn.danger { background: var(--rej); color: #fff; border-color: transparent; font-weight: 700; }
+
+/* ปุ่มเลือกแบบกลุ่ม (segmented) */
+.seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface2);
+  border-radius: 12px;
+}
+.seg button {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 13px var(--f-ui);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg button.on {
+  background: var(--seg-on);
+  color: var(--fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+:root[data-theme="contrast"] .seg button.on { background: var(--fg); color: var(--bg); }
+
+/* ภาพกล้อง (ภาพจากกล้องจริงจึงมืดเสมอทุกธีม) */
+.cam { position: relative; overflow: hidden; background: #0a0d0f; border-color: transparent; }
+.cam canvas { display: block; width: 100%; height: 100%; }
+.cam .tag, .cam .tag-r {
+  position: absolute;
+  top: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #d7dee2;
+  background: rgba(10, 13, 15, .72);
+  padding: 3px 9px;
+  border-radius: 99px;
+  backdrop-filter: blur(4px);
+}
+.cam .tag { left: 8px; }
+.cam .tag-r { right: 8px; color: #f2c46a; }
+.cam .tag-r.off { color: #ff7b78; }
+
+/* ==========================================================================
+   หน้า 1: ทำงาน
+   ========================================================================== */
+#v-run {
+  grid-template-columns: 360px 1fr;
+  grid-template-rows: 228px 1fr;
+}
+.side {
+  display: grid;
+  grid-template-rows: 92px 1fr;
+  gap: 10px;
+  min-height: 0;
+}
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tile {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tile .tl-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg2);
+  white-space: nowrap;
+}
+.tile .tl-name::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.tile .num { font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+.tile .tl-ft {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tile .chip { font-size: 11px; padding: 1px 7px; }
+
+.last {
+  padding: 12px 14px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 4px;
+}
+.last-meta { font-family: var(--f-num); font-size: 12px; color: var(--muted); }
+.last-main {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.last-w {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+.last-w .big {
+  font-family: var(--f-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+.last-w .big small { font-size: 15px; color: var(--muted); font-weight: 500; margin-left: 3px; }
+.last-w .big.txt { font-family: var(--f-ui); font-size: 22px; color: var(--warn); }
+.last-w .big.dim { color: var(--muted); }
+.ai-line {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--fg2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ai-line .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.ai-line b { color: var(--c); }
+.dest {
+  --c: var(--a);
+  min-width: 88px;
+  height: 72px;
+  border-radius: 12px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+  color: var(--c);
+}
+.dest small { font-size: 11.5px; font-weight: 600; opacity: .85; }
+.dest b { font-size: 26px; line-height: 1.1; }
+.dest.reject { --c: var(--rej); }
+.dest.reject b { font-size: 21px; }
+.dest.B { --c: var(--b); }
+
+/* แถบคานส่งไข่ 7 สถานี */
+.strip {
+  grid-column: 1 / -1;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+}
+.phase { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--fg2); font-weight: 600; }
+.phase-dots { display: flex; gap: 4px; }
+.phase-dots i {
+  width: 16px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--surface3);
+  transition: background .2s;
+}
+.phase-dots i.on { background: var(--acc); }
 .stations { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.st { border: 1px solid var(--s-line); border-radius: 6px; background: var(--s-panel2); display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 2px 6px; padding: 4px 6px; position: relative; }
-.st.act { border-color: color-mix(in srgb, var(--s-yolk) 55%, var(--s-line)); }
-.st .egg { width: 22px; height: 28px; border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%; background: #e9dcc4; grid-row: span 2; transition: transform .35s ease; }
-.st .egg.none { background: transparent; border: 1.5px dashed var(--s-line); }
+.st {
+  border-radius: var(--r-md);
+  background: var(--surface2);
+  border: 1px solid transparent;
+  padding: 6px 8px;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 3px;
+  min-width: 0;
+}
+.st.weighing {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 10%, var(--surface2));
+}
+:root[data-theme="contrast"] .st { border-color: var(--line); }
+:root[data-theme="contrast"] .st.weighing { border-color: var(--acc); }
+.st-role { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.st-role b { color: var(--fg2); font-family: var(--f-num); margin-right: 3px; }
+.st-body { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.st-body > div { display: grid; min-width: 0; line-height: 1.25; }
+.st .egg {
+  flex: none;
+  width: 17px;
+  height: 22px;
+  border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%;
+  background: radial-gradient(circle at 35% 30%, #f6e8cf, #c9a476);
+}
+.st .egg.none { background: transparent; border: 1.5px dashed var(--line-strong); }
 .st .egg.bad { box-shadow: 0 0 0 2.5px var(--rej); }
 .st .egg.wa { box-shadow: 0 0 0 2.5px var(--a); }
 .st .egg.wb { box-shadow: 0 0 0 2.5px var(--b); }
-.st .id { font-family: var(--f-num); font-size: 12px; }
-.st .w { font-family: var(--f-num); font-size: 11px; color: var(--s-muted); white-space: nowrap; }
-.st .kick { position: absolute; right: 4px; top: 3px; font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 3px; }
-.roles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; font-size: 11px; color: var(--s-muted); text-align: center; }
-.roles b { color: var(--s-fg); font-weight: 600; }
+.st .egg.wu { box-shadow: 0 0 0 2.5px var(--warn); }
+.st .id { font-family: var(--f-num); font-size: 12.5px; font-weight: 600; }
+.st .id.empty { color: var(--muted); font-family: var(--f-ui); font-weight: 500; }
+.st .w { font-family: var(--f-num); font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st .kick { position: absolute; right: 5px; top: 5px; font-size: 10.5px; padding: 0 6px; }
 
-/* หน้าสถิติ */
-#v-stats { grid-template-columns: 1.35fr 1fr; gap: 10px; }
-.bars { padding: 10px 12px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
-.chart { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; gap: 10px; padding: 0 0 0 34px; }
-.chart .gl { position: absolute; left: 34px; right: 0; border-top: 1px dashed var(--s-line); }
-.chart .gl span { position: absolute; left: -34px; top: -8px; font-family: var(--f-num); font-size: 10px; color: var(--s-muted); }
-.chart .gl.goal { border-top: 1.5px solid var(--s-yolk); }
-.chart .gl.goal span { color: var(--s-yolk); }
-.bar { background: color-mix(in srgb, var(--b) 70%, var(--s-panel2)); border-radius: 3px 3px 0 0; position: relative; }
-.bar.cur { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--b) 55%, var(--s-panel2)) 0 5px, color-mix(in srgb, var(--b) 30%, var(--s-panel2)) 5px 10px); }
-.xl { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; padding-left: 34px; font-family: var(--f-num); font-size: 10px; color: var(--s-muted); text-align: center; }
-.split { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
-.stack { display: flex; height: 22px; border-radius: 5px; overflow: hidden; }
+/* ==========================================================================
+   หน้า 2: สถิติ
+   ========================================================================== */
+#v-stats { grid-template-columns: 1.06fr 1fr; }
+.stats-left { display: grid; grid-template-rows: 1fr auto; gap: 10px; min-height: 0; }
+.bars {
+  padding: 12px 14px 10px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+}
+.chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  align-items: end;
+  gap: 9px;
+  padding-left: 34px;
+  height: 100%;
+}
+.chart .gl { position: absolute; left: 34px; right: 0; border-top: 1px dashed var(--line-strong); }
+.chart .gl span {
+  position: absolute;
+  left: -34px;
+  top: -8px;
+  font-family: var(--f-num);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.chart .gl.goal { border-top: 1.5px solid var(--acc); }
+.chart .gl.goal span { color: var(--acc-text); font-weight: 700; }
+.bar { background: var(--b); border-radius: 5px 5px 2px 2px; min-height: 2px; opacity: .9; }
+.bar.cur {
+  background: repeating-linear-gradient(135deg,
+    color-mix(in srgb, var(--b) 85%, transparent) 0 4px,
+    color-mix(in srgb, var(--b) 35%, transparent) 4px 8px);
+}
+.xl {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 9px;
+  padding-left: 34px;
+  font-family: var(--f-num);
+  font-size: 10.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.split { padding: 12px 14px; display: grid; gap: 9px; }
+.stack { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--surface2); gap: 2px; }
 .stack div { height: 100%; }
-.rows { display: grid; gap: 7px; }
-.row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; align-items: center; font-size: 13px; }
-.row .sw { width: 12px; height: 12px; border-radius: 3px; }
-.row .num { text-align: right; }
-.row .pc { color: var(--s-muted); width: 52px; text-align: right; font-family: var(--f-num); font-size: 12px; }
-.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.mini > div { background: var(--s-panel2); border-radius: 6px; padding: 7px 10px; }
-.mini .num { font-size: 20px; font-weight: 600; display: block; }
-.sample { font-size: 11px; color: var(--warn); }
+.rows { display: grid; gap: 4px; }
+.row { display: grid; grid-template-columns: 10px 1fr auto 48px; gap: 8px; align-items: center; font-size: 13px; }
+.row .sw { width: 10px; height: 10px; border-radius: 3px; }
+.row .pc { color: var(--muted); text-align: right; font-family: var(--f-num); font-size: 12px; }
+.kpi3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.kpi3 > div { background: var(--surface2); border-radius: var(--r-md); padding: 6px 10px; }
+.kpi3 .label { font-size: 11.5px; }
+.kpi3 .num { font-size: 16px; font-weight: 700; display: block; }
+.kpi3 .warn-k .num { color: var(--warn); }
 
-/* หน้าเก็บภาพ */
-#v-data { grid-template-columns: 392px 1fr; gap: 10px; }
-.dset { padding: 10px 12px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; }
-.lanes { display: flex; gap: 6px; }
-.seg { flex: 1; min-height: 40px; border-radius: 6px; border: 1px solid var(--s-line); background: var(--s-panel2); color: var(--s-fg); font: 600 14px var(--f-ui); cursor: pointer; }
-.seg.on { background: var(--s-fg); color: var(--s-bg); border-color: var(--s-fg); }
-.lbls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.lb { min-height: 50px; border-radius: 7px; border: 1px solid var(--s-line); background: var(--s-panel2); color: var(--s-fg); font: 600 15px var(--f-ui); cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0 12px; text-align: left; }
-.lb .num { font-size: 13px; color: var(--s-muted); font-weight: 500; }
-.lb .prog { grid-column: 1 / -1; height: 3px; background: var(--s-line); border-radius: 2px; overflow: hidden; margin-top: -8px; }
-.lb .prog i { display: block; height: 100%; background: var(--c); }
-.lb:active { transform: translateY(1px); }
-.saved { font-size: 12px; color: var(--s-muted); font-family: var(--f-num); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grades {
+  padding: 12px 14px;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 10px;
+}
+.grades-sub { font-size: 12px; color: var(--muted); }
+.grades-sub b { color: var(--fg); }
+.grade-list { display: grid; gap: 9px; align-content: center; }
+.g-row {
+  display: grid;
+  grid-template-columns: 60px 60px 1fr 44px 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.g-badge { font-weight: 700; font-size: 12px; padding: 3px 0; border-radius: 99px; text-align: center; }
+.g-badge.gA { color: var(--a); background: color-mix(in srgb, var(--a) 14%, transparent); }
+.g-badge.gB { color: var(--b); background: color-mix(in srgb, var(--b) 14%, transparent); }
+.g-rng { font-family: var(--f-num); font-size: 11.5px; color: var(--muted); }
+.g-track { height: 10px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+.g-fill { height: 100%; border-radius: 99px; transition: width .25s ease; }
+.g-cnt { font-family: var(--f-num); font-weight: 600; text-align: right; }
+.g-pc { font-family: var(--f-num); font-size: 11.5px; color: var(--muted); text-align: right; }
+.grades-ft {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+.grades-ft b { color: var(--fg2); font-family: var(--f-num); }
 
-/* หน้าตั้งค่า */
-#v-set { grid-template-columns: 1fr 1fr; gap: 10px; }
+/* ==========================================================================
+   หน้า 3: รายฟอง
+   ========================================================================== */
+#v-log { grid-template-columns: 1fr; }
+.log-card {
+  padding: 10px 12px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+  height: 100%;
+}
+.log-bar { display: flex; align-items: center; gap: 10px; }
+.log-bar .seg { flex: 1; }
+.csv-btn { min-height: 46px; }
+.log-wrap { overflow-y: auto; border-radius: var(--r-md); }
+.log-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.log-tbl th {
+  position: sticky;
+  top: 0;
+  background: var(--surface2);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11.5px;
+  text-align: left;
+  padding: 7px 10px;
+}
+.log-tbl td { padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.log-tbl .chip { font-size: 11.5px; padding: 1px 8px; }
+.log-tbl .dim { color: var(--muted); }
+.log-ft { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+/* ==========================================================================
+   หน้า 4: เก็บภาพ
+   ========================================================================== */
+#v-data { grid-template-columns: 340px 1fr; }
+.data-left { display: grid; grid-template-rows: 1fr auto; gap: 10px; min-height: 0; }
+.lane-ctrl { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.lane-ctrl .seg button { min-height: 40px; }
+.lane-ctrl .btn { min-height: 48px; }
+.dset {
+  padding: 12px 14px;
+  display: grid;
+  grid-template-rows: auto auto auto auto 1fr;
+  gap: 10px;
+}
+.egg-id-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.egg-id-bar .eid { font-family: var(--f-num); font-weight: 700; font-size: 20px; line-height: 1.1; }
+.src-seg button.on.nat { color: var(--a); }
+.src-seg button.on.ind { color: var(--warn); }
+.ds-group-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  color: var(--fg2);
+}
+.ds-group-lbl .num { color: var(--muted); }
+.lbls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lb {
+  min-height: 44px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--fg);
+  font: 600 13px var(--f-ui);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  padding: 0 12px;
+  text-align: left;
+  gap: 8px;
+}
+.lb::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.lb:active { transform: scale(0.98); background: var(--surface3); }
+.lb .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.saved-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-family: var(--f-num);
+}
+.saved-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ==========================================================================
+   หน้า 5: ตั้งค่า (แบ่ง 3 หัวข้อย่อย)
+   ========================================================================== */
+#v-set { grid-template-rows: auto 1fr; }
+#setSeg { width: 460px; }
+.subpage { display: none; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 0; }
+.subpage.on { display: grid; }
 .setcol { display: grid; gap: 10px; align-content: start; }
-.setting { padding: 9px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
-.setting .hint { font-size: 12px; color: var(--s-muted); grid-column: 1; }
-.stepper { grid-row: span 2; display: flex; align-items: center; gap: 6px; }
-.stepper button { width: 48px; height: 48px; border-radius: 8px; border: 1px solid var(--s-line); background: var(--s-panel2); color: var(--s-fg); font: 600 22px var(--f-num); cursor: pointer; }
-.stepper .num { min-width: 78px; text-align: center; font-size: 22px; font-weight: 600; }
-.calib { padding: 9px 12px; display: grid; gap: 7px; }
-.calib ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 13px; color: var(--s-muted); }
-.calib ol li.on { color: var(--s-fg); font-weight: 600; }
-.calib ol li.done { text-decoration: line-through; }
-.calib .act { display: flex; gap: 8px; align-items: center; }
-.btn { min-height: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--s-line); background: var(--s-panel2); color: var(--s-fg); font: 600 14px var(--f-ui); cursor: pointer; }
-.btn.pri { background: var(--s-yolk); color: var(--s-yolk-ink); border-color: var(--s-yolk); }
-.tests { padding: 9px 12px; display: grid; gap: 7px; }
+.s-title { font-weight: 700; font-size: 14px; }
+.hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+.setting { padding: 12px 14px; display: grid; gap: 8px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stepper button, .mini-step button {
+  width: 48px;
+  height: 46px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--fg);
+  font: 600 22px var(--f-num);
+  cursor: pointer;
+}
+.stepper button:active, .mini-step button:active { background: var(--surface3); }
+.stepper .num { flex: 1; text-align: center; font-size: 22px; font-weight: 700; }
+
+.speed-card { padding: 12px 14px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; }
+.speed-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sp-btn {
+  min-height: 62px;
+  height: 100%;
+  border-radius: var(--r-md);
+  border: 1.5px solid transparent;
+  background: var(--surface2);
+  color: var(--fg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.sp-btn b { font-family: var(--f-num); font-size: 17px; }
+.sp-btn small { font-size: 11.5px; color: var(--muted); }
+.sp-btn.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, var(--surface2)); }
+.sp-btn.on b { color: var(--acc-text); }
+.settle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--fg2);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.mini-step { display: flex; align-items: center; gap: 6px; }
+.mini-step button { width: 44px; height: 44px; font-size: 19px; }
+.mini-step span { font-family: var(--f-num); font-weight: 700; min-width: 58px; text-align: center; font-size: 15px; }
+
+.calib { padding: 12px 14px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; }
+.calib ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: s; align-content: start; }
+.calib ol li {
+  counter-increment: s;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 8px;
+  align-items: start;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.calib ol li::before {
+  content: counter(s);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 11.5px var(--f-num);
+  background: var(--surface2);
+  color: var(--muted);
+}
+.calib ol li.on { color: var(--fg); font-weight: 600; }
+.calib ol li.on::before { background: var(--acc); color: var(--acc-ink); }
+.calib ol li.done { opacity: .6; }
+.calib ol li.done::before { content: "✓"; background: color-mix(in srgb, var(--a) 22%, transparent); color: var(--a); }
+.calib .act { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.calib .read { font-size: 26px; font-weight: 700; }
+
+.tests { padding: 12px 14px; display: grid; grid-template-rows: auto 1fr; gap: 10px; }
 .tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.tgrid .btn { min-height: 48px; font-size: 13px; padding: 0 6px; line-height: 1.25; }
+.tgrid .btn { min-height: 54px; font-size: 12.5px; padding: 2px 6px; line-height: 1.3; }
 
-/* ---------- แถบล่าง ---------- */
-.nav { display: flex; background: var(--s-panel); border-top: 1px solid var(--s-line); }
-.tab { flex: 1; border: 0; background: transparent; color: var(--s-muted); font: 600 15px var(--f-ui); cursor: pointer; position: relative; }
-.tab.on { color: var(--s-fg); }
-.tab.on::after { content: ""; position: absolute; left: 22%; right: 22%; top: 0; height: 3px; background: var(--s-yolk); border-radius: 0 0 3px 3px; }
-.startstop { width: 150px; margin: 6px 8px 6px 4px; border-radius: 8px; border: 0; font: 700 16px var(--f-ui); cursor: pointer; }
-.startstop.run { background: var(--rej); color: #fff; }
-.startstop.stop { background: var(--ok); color: #06210f; }
-button:focus-visible { outline: 2px solid var(--s-yolk); outline-offset: 2px; }
+.theme-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.theme-opt {
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface2);
+  color: var(--fg);
+  padding: 8px;
+  cursor: pointer;
+  display: grid;
+  gap: 7px;
+  font: 600 12.5px var(--f-ui);
+}
+.theme-opt.on { border-color: var(--acc); }
+.theme-opt .pv {
+  height: 46px;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 6px;
+}
+.theme-opt .pv i { border-radius: 4px; }
+.pv.dark { background: #0f1317; }
+.pv.dark i { background: #20262c; }
+.pv.light { background: #edf0f3; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.pv.light i { background: #fff; }
+.pv.contrast { background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.pv.contrast i { background: #000; box-shadow: inset 0 0 0 1.5px #fff; }
+.acc-opts { display: flex; gap: 8px; }
+.acc-opt {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface2);
+  color: var(--fg);
+  font: 600 12.5px var(--f-ui);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.acc-opt i { width: 16px; height: 16px; border-radius: 50%; background: var(--sw); }
+.acc-opt.on { border-color: var(--acc); }
 
-/* ---------- แจ้งเตือน ---------- */
-.overlay { position: absolute; inset: 0; background: rgba(6, 9, 10, .72); display: grid; place-items: center; z-index: 5; }
-.alert { width: 520px; background: var(--s-panel); border: 1px solid var(--s-line); border-radius: 10px; overflow: hidden; }
-.alert .ah { background: var(--rej); color: #fff; padding: 10px 16px; font-weight: 700; font-size: 18px; display: flex; justify-content: space-between; }
-.alert .ah span { font-family: var(--f-num); font-size: 13px; font-weight: 500; opacity: .9; }
-.alert .ab { padding: 12px 16px; display: grid; gap: 8px; font-size: 14px; }
-.alert ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--s-muted); }
-.alert .acts { display: flex; gap: 8px; justify-content: flex-end; padding: 0 16px 14px; }
-.alert.estop .ah { background: #b3261e; font-size: 22px; }
-.toast { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); background: var(--s-fg); color: var(--s-bg); padding: 8px 16px; border-radius: 8px; font-weight: 600; z-index: 6; }
+.sys-list { padding: 4px 14px; display: grid; }
+.sys-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--fg2);
+}
+.sys-list > div:last-child { border-bottom: 0; }
+.sys-list b { font-family: var(--f-num); color: var(--fg); font-weight: 600; }
+.link-ok { display: inline-flex; align-items: center; gap: 6px; color: var(--a); font-weight: 600; }
+.link-ok::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
-/* ---------- ใต้จอ ---------- */
-.sim { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--page-muted); }
-.sim button { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--page-line); background: transparent; color: var(--page-fg); font: 500 13px var(--f-ui); cursor: pointer; }
-.sim button.on { background: var(--page-fg); color: var(--page-bg); }
-.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 24px; font-size: 13px; line-height: 1.6; color: var(--page-muted); border-top: 1px solid var(--page-line); padding-top: 12px; }
-.notes b { color: var(--page-fg); font-weight: 600; display: block; }
-@media (prefers-reduced-motion: reduce) { .st .egg { transition: none; } }
+/* ---------- แถบนำทางล่าง (60px) ---------- */
+.nav {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 8px 8px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.tab {
+  flex: 1;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 12.5px var(--f-ui);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.tab svg { width: 21px; height: 21px; }
+.tab.on { color: var(--fg); background: var(--surface2); }
+.tab.on svg { color: var(--acc-text); }
+:root[data-theme="contrast"] .tab.on { box-shadow: inset 0 0 0 1.5px var(--fg); }
+.startstop {
+  width: 150px;
+  margin-left: 6px;
+  border-radius: 12px;
+  border: 0;
+  font: 700 15px var(--f-ui);
+  cursor: pointer;
+}
+.startstop.run { background: var(--warn); color: var(--on-sem); }
+.startstop.stop { background: var(--a); color: var(--on-sem); }
+.startstop.locked { background: var(--surface3); color: var(--rej); cursor: not-allowed; }
+
+/* ---------- แจ้งเตือน & Toast ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}
+.overlay[hidden] { display: none; }
+.alert {
+  --c: var(--rej);
+  width: 560px;
+  max-width: 94%;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, .45);
+}
+.alert.warn { --c: var(--warn); }
+.alert .ah {
+  padding: 13px 18px;
+  font-weight: 700;
+  font-size: 17px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, var(--surface));
+}
+.alert.estop .ah { background: var(--rej); color: #fff; font-size: 19px; }
+.alert .ah span { font-family: var(--f-num); font-size: 12px; font-weight: 600; opacity: .85; }
+.alert .ab { padding: 12px 18px; display: grid; gap: 9px; font-size: 13px; line-height: 1.55; color: var(--fg2); }
+.alert .state-box {
+  background: var(--surface2);
+  border-radius: var(--r-md);
+  padding: 8px 12px;
+  font-size: 12.5px;
+  display: grid;
+  gap: 3px;
+}
+.alert ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; }
+.alert b { color: var(--fg); }
+.alert .acts { display: flex; gap: 8px; justify-content: flex-end; padding: 2px 18px 16px; }
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  background: var(--fg);
+  color: var(--bg);
+  padding: 9px 18px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 13px;
+  z-index: 12;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+  white-space: nowrap;
+}
+
+/* ---------- แผงจำลองเหตุการณ์ใต้จอ ---------- */
+.sim {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--page-muted);
+  background: var(--page-surface);
+  border: 1px solid var(--page-line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.sim-btn {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 99px;
+  border: 1px solid var(--page-line);
+  background: transparent;
+  color: var(--page-fg);
+  font: 600 12.5px var(--f-ui);
+  cursor: pointer;
+}
+.sim-btn:hover { background: rgba(127, 127, 127, .1); }
+.sim-btn.on { background: var(--page-fg); color: var(--page-bg); border-color: var(--page-fg); }
+.sim-btn.danger { border-color: color-mix(in srgb, var(--rej) 55%, transparent); color: var(--rej); }
+
+.notes { font-size: 13px; line-height: 1.6; color: var(--page-muted); }
+.notes summary { cursor: pointer; font-weight: 600; color: var(--page-fg); padding: 4px 0; }
+.notes .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px 22px;
+  padding-top: 8px;
+}
+.notes b { color: var(--page-fg); display: block; margin-bottom: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .pill.run i { animation: none; }
+  * { transition: none !important; }
+}
 </style>
+</head>
+<body>
 
 <div class="page">
   <div class="intro">
-    <h1>หน้าจอเครื่องคัดไข่ Lite</h1>
-    <p>Mockup จอสัมผัส 7 นิ้ว 800×480 ข้อมูลทั้งหมดเป็นตัวอย่างจำลอง คานเดิน 1 รอบทุก 3 วินาทีและรับไข่เข้าคู่ละ 6 วินาทีเหมือนเครื่องจริง (~1,200 ฟอง/ชม.) แตะแท็บด้านล่างจอเพื่อเปลี่ยนหน้า</p>
+    <div>
+      <h1>หน้าจอเครื่องคัดไข่ Lite (800×480)</h1>
+      <p>Mockup จอสัมผัส 7″ · ข้อมูลทั้งหมดเป็นค่าจำลอง · เปลี่ยนธีมได้ที่ปุ่ม ◐ บนจอ หรือ ตั้งค่า → หน้าจอ</p>
+    </div>
+    <button class="sim-btn" id="kioskBtn">โหมดเต็มจอ</button>
   </div>
 
   <div class="stage" id="stage">
     <div class="bezel" id="bezel">
       <div class="screen" id="screen">
+
+        <!-- แถบบน (48px) -->
         <header class="top">
           <span class="pill run" id="pill"><i></i><span id="pillTxt">กำลังทำงาน</span></span>
-          <span class="rate num" id="rate">1,188<small>ฟอง/ชม. · เป้า 1,200</small></span>
+          <div class="top-stat"><b id="rate">1,194</b><span>ฟอง/ชม. · <span id="targetTag">เป้า 1,200</span></span></div>
+          <div class="top-stat"><b id="todayTot">1,656</b><span>ฟองวันนี้</span></div>
           <span class="grow"></span>
-          <span class="meta">เดินเครื่อง <b id="up">01:24:16</b></span>
-          <span class="meta"><b id="clock">10:35</b></span>
+          <button class="icon-btn" id="themeQuick" aria-label="เปลี่ยนธีมหน้าจอ" title="เปลี่ยนธีม">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <span class="clock" id="clock">10:35</span>
         </header>
 
-        <main style="min-height:0; position:relative;">
-          <!-- หน้าทำงาน -->
+        <!-- พื้นที่เนื้อหาหลัก (372px) -->
+        <main>
+          <!-- หน้า 1: ทำงาน -->
           <section class="view on" id="v-run">
-            <div class="card cam"><canvas id="cam" width="392" height="226"></canvas><span class="tag">กล้อง · ผล AI ล่าสุด 2 เลน</span></div>
+            <div class="card cam">
+              <canvas id="cam" width="360" height="228"></canvas>
+              <span class="tag">กล้อง · 2 เลน</span>
+              <span class="tag-r" id="lightTag">ไฟส่อง 100%</span>
+            </div>
+
             <div class="side">
               <div class="tiles">
-                <div class="tile" style="--c: var(--rej)"><span class="label">ไข่เสีย</span><span class="num" id="cRej">52</span><span class="sub" id="pRej">3.1%</span></div>
-                <div class="tile" style="--c: var(--a)"><span class="label">ถาด A ≥ <span id="thA">65</span> g</span><span class="num" id="cA">862</span><span class="sub" id="pA">52.1%</span></div>
-                <div class="tile" style="--c: var(--b)"><span class="label">ถาด B</span><span class="num" id="cB">742</span><span class="sub" id="pB">44.8%</span></div>
+                <div class="card tile" style="--c: var(--rej)">
+                  <span class="tl-name">ไข่ร้าว</span>
+                  <span class="num" id="cRej">52</span>
+                  <div class="tl-ft"><span id="pRej">3.1%</span></div>
+                </div>
+                <div class="card tile" style="--c: var(--a)">
+                  <span class="tl-name"><span>ถาด A · ≥ <span id="thA">65</span> g</span></span>
+                  <span class="num" id="cA">862</span>
+                  <div class="tl-ft"><span id="pA">52.1%</span></div>
+                </div>
+                <div class="card tile" style="--c: var(--b)">
+                  <span class="tl-name">ถาด B</span>
+                  <span class="num" id="cB">742</span>
+                  <div class="tl-ft"><span id="pB">44.8%</span><span class="chip warn" id="uBadge">ชั่งไม่ได้ 4</span></div>
+                </div>
               </div>
               <div class="card last" id="last"></div>
             </div>
+
             <div class="card strip">
-              <div class="hd"><span class="label">คานส่งไข่ · สถานี 1–7</span>
-                <span class="phase" id="phase"><span>ยกขึ้น</span><span>เลื่อนไป</span><span>วางลง</span><span>ถอยกลับ</span><span>ชั่ง / ปัด</span></span></div>
+              <div class="hd-row">
+                <span class="label">คานส่งไข่ · 7 สถานี</span>
+                <span class="phase"><span class="phase-dots" id="phaseDots"><i></i><i></i><i></i><i></i><i></i></span><span id="phaseTxt">1/5 · คานเดิน</span></span>
+              </div>
               <div class="stations" id="stations"></div>
-              <div class="roles"><span>1 <b>รับไข่ ซ้าย</b></span><span>2 <b>รับไข่ ขวา</b></span><span>3 <b>ปัดไข่เสีย</b></span><span>4 ว่าง</span><span>5 <b>ชั่ง + ปัด A</b></span><span>6 ว่าง</span><span>7 <b>ปัดไข่ B</b></span></div>
             </div>
           </section>
 
-          <!-- หน้าสถิติ -->
+          <!-- หน้า 2: สถิติ + เบอร์ 0–5 -->
           <section class="view" id="v-stats">
-            <div class="card bars">
-              <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="label">ฟองต่อชั่วโมง · วันนี้</span><span class="sample">ข้อมูลตัวอย่าง</span></div>
-              <div class="chart" id="chart"></div>
-              <div class="xl" id="xl"></div>
+            <div class="stats-left">
+              <div class="card bars">
+                <div class="hd-row">
+                  <span class="label">ปริมาณคัดรายชั่วโมง · วันนี้</span>
+                  <span class="chip muted" style="font-size:11px">ข้อมูลจำลอง</span>
+                </div>
+                <div class="chart" id="chart"></div>
+                <div class="xl" id="xl"></div>
+              </div>
+
+              <div class="card split">
+                <div class="hd-row">
+                  <span class="label">สรุป 3 ทางออก</span>
+                  <span class="num" style="font-size:12px;color:var(--muted)" id="totStat">รวม 1,656 ฟอง</span>
+                </div>
+                <div class="stack" id="stack"></div>
+                <div class="rows" id="rows"></div>
+                <div class="kpi3">
+                  <div><span class="label">น้ำหนักเฉลี่ย</span><span class="num" id="avgW">63.8 g</span></div>
+                  <div class="warn-k"><span class="label">ชั่งไม่ได้</span><span class="num" id="uStat">4 ฟอง</span></div>
+                  <div><span class="label">อัตราร้าว</span><span class="num" id="crkRate">3.1%</span></div>
+                </div>
+              </div>
             </div>
-            <div class="card split">
-              <span class="label">ผลคัดวันนี้</span>
-              <div class="stack" id="stack"></div>
-              <div class="rows" id="rows"></div>
-              <span class="label" style="margin-top:2px">สาเหตุไข่เสีย (ผล AI)</span>
-              <div class="rows" id="reasons"></div>
-              <div class="mini">
-                <div><span class="label">น้ำหนักเฉลี่ย</span><span class="num" id="avgW">63.8 g</span></div>
-                <div><span class="label">ไข่ค้าง / หยุดเครื่อง</span><span class="num">2 ครั้ง</span></div>
+
+            <div class="card grades">
+              <div class="hd-row">
+                <span class="label">แยกเบอร์ 0–5 (มกษ. 6702-2553)</span>
+                <span class="chip acc" style="font-size:11px">แสดงผลเท่านั้น</span>
+              </div>
+              <div class="grades-sub">เกณฑ์ถาด A <b class="num" id="gThTxt">≥ 65.0 g</b> · ไข่ยังลง 3 ถาดตามเดิม</div>
+              <div class="grade-list" id="gradeList"></div>
+              <div class="grades-ft">
+                <span>มีคราบ (นับปกติ) <b id="dirtyNormCnt">48</b></span>
+                <span>ชั่งได้ <b id="weighedCnt">1,600</b> ฟอง</span>
               </div>
             </div>
           </section>
 
-          <!-- หน้าเก็บภาพ (dataset) -->
+          <!-- หน้า 3: ผลรายฟอง -->
+          <section class="view" id="v-log">
+            <div class="card log-card">
+              <div class="log-bar">
+                <div class="seg" id="logSeg">
+                  <button class="fchip on" data-f="all">ทั้งหมด</button>
+                  <button class="fchip" data-f="reject">ร้าว</button>
+                  <button class="fchip" data-f="A">ถาด A</button>
+                  <button class="fchip" data-f="B">ถาด B</button>
+                  <button class="fchip" data-f="unrel">ชั่งไม่ได้</button>
+                </div>
+                <button class="btn csv-btn" id="csvBtn">ส่งออก CSV</button>
+              </div>
+              <div class="log-wrap">
+                <table class="log-tbl">
+                  <thead>
+                    <tr>
+                      <th>ฟอง</th>
+                      <th>เวลา</th>
+                      <th>เลน</th>
+                      <th>ผล AI</th>
+                      <th>น้ำหนัก</th>
+                      <th>เบอร์</th>
+                      <th>ถาด</th>
+                      <th>หมายเหตุ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="logBody"></tbody>
+                </table>
+              </div>
+              <div class="log-ft">
+                <span>บันทึกอัตโนมัติทุกฟอง ใช้วัดผลระยะ 6</span>
+                <span class="num" id="logCount">แสดง 0 รายการ</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- หน้า 4: เก็บภาพ Dataset -->
           <section class="view" id="v-data">
-            <div class="card cam"><canvas id="cam2" width="392" height="364"></canvas><span class="tag">ภาพสด · เลือกเลน แล้วแตะป้ายเพื่อบันทึก</span></div>
+            <div class="data-left">
+              <div class="card cam">
+                <canvas id="cam2" width="340" height="294"></canvas>
+                <span class="tag">ภาพสด · ลิ้นชัก AI</span>
+                <span class="tag-r" id="laneBadge">เลนซ้าย</span>
+              </div>
+              <div class="lane-ctrl">
+                <div class="seg">
+                  <button class="on" data-lane="L" id="laneL">เลนซ้าย</button>
+                  <button data-lane="R" id="laneR">เลนขวา</button>
+                </div>
+                <button class="btn" id="skipBtn">ข้าม</button>
+              </div>
+            </div>
+
             <div class="card dset">
-              <span class="label">เก็บภาพสำหรับเทรน AI · เป้า 500 ภาพต่อป้าย</span>
-              <div class="lanes"><button class="seg on" data-lane="L" id="laneL">เลนซ้าย</button><button class="seg" data-lane="R" id="laneR">เลนขวา</button></div>
-              <div class="lbls" id="lbls"></div>
-              <span class="saved" id="saved">ล่าสุด: L_20261123_103512_good.jpg</span>
+              <div class="egg-id-bar">
+                <div>
+                  <div class="label">รหัสฟอง · แยก Train/Test ตามฟอง</div>
+                  <div class="eid" id="dsEggId">EGG-0148</div>
+                </div>
+                <button class="btn" id="nextEggBtn">ฟองใหม่ +1</button>
+              </div>
+
+              <div class="seg src-seg">
+                <button class="on nat" id="srcNat">ร้าวธรรมชาติ (ทดสอบได้)</button>
+                <button id="srcInd">เคาะเพิ่ม (เทรนเท่านั้น)</button>
+              </div>
+
+              <div>
+                <div class="ds-group-lbl"><span>ไข่ปกติ</span><span class="num" id="dsNormSum">0 ภาพ</span></div>
+                <div class="lbls-grid" id="lblsNorm"></div>
+              </div>
+
+              <div>
+                <div class="ds-group-lbl"><span>ไข่ร้าว · เปลือกเสียหายทุกแบบ</span><span class="num" id="dsCrkSum">0 ภาพ</span></div>
+                <div class="lbls-grid" id="lblsCrk"></div>
+              </div>
+
+              <div class="saved-bar">
+                <span id="saved">ล่าสุด: EGG0148_L_normal_clean_nat_103512.jpg</span>
+                <span id="dsFrames">0 ภาพ/ฟอง</span>
+              </div>
             </div>
           </section>
 
-          <!-- หน้าตั้งค่า -->
+          <!-- หน้า 5: ตั้งค่า -->
           <section class="view" id="v-set">
-            <div class="setcol">
-              <div class="card setting"><span>เกณฑ์น้ำหนักถาด A</span>
-                <div class="stepper"><button id="wMinus" aria-label="ลดเกณฑ์น้ำหนัก">−</button><span class="num" id="wVal">65.0 g</span><button id="wPlus" aria-label="เพิ่มเกณฑ์น้ำหนัก">+</button></div>
-                <span class="hint">≥ เกณฑ์ → ถาด A · น้อยกว่า → ถาด B</span></div>
-              <div class="card setting"><span>ความมั่นใจขั้นต่ำของ AI</span>
-                <div class="stepper"><button id="cMinus" aria-label="ลดความมั่นใจขั้นต่ำ">−</button><span class="num" id="cVal">80%</span><button id="cPlus" aria-label="เพิ่มความมั่นใจขั้นต่ำ">+</button></div>
-                <span class="hint">ต่ำกว่านี้ถือเป็นไข่เสีย (กันพลาด)</span></div>
-              <div class="card calib">
-                <span class="label">คาลิเบรตตาชั่ง (load cell สถานี 5)</span>
-                <ol id="calSteps"><li class="on">เอาไข่ออกจากแท่นพักสถานี 5 แล้วแตะ "ตั้งศูนย์"</li><li>วางตุ้มน้ำหนัก 100 g บนแท่นพัก แล้วแตะ "บันทึก"</li><li>ตรวจค่าที่อ่านได้ 100.0 ± 0.2 g</li></ol>
-                <div class="act"><button class="btn pri" id="calBtn">ตั้งศูนย์</button><span class="num" id="calRead" style="font-size:18px">0.0 g</span></div>
+            <div class="seg" id="setSeg">
+              <button class="on" data-sub="sub-sort">การคัดแยก</button>
+              <button data-sub="sub-cal">คาลิเบรต &amp; ทดสอบ</button>
+              <button data-sub="sub-disp">หน้าจอ &amp; ระบบ</button>
+            </div>
+
+            <!-- 5.1 การคัดแยก -->
+            <div class="subpage on" id="sub-sort">
+              <div class="setcol">
+                <div class="card setting">
+                  <span class="s-title">เกณฑ์น้ำหนักถาด A</span>
+                  <span class="hint">ถึงเกณฑ์ → ถาด A · ต่ำกว่าหรือชั่งไม่ได้ → ถาด B</span>
+                  <div class="stepper">
+                    <button id="wMinus" aria-label="ลดเกณฑ์น้ำหนัก">−</button>
+                    <span class="num" id="wVal">65.0 g</span>
+                    <button id="wPlus" aria-label="เพิ่มเกณฑ์น้ำหนัก">+</button>
+                  </div>
+                </div>
+                <div class="card setting">
+                  <span class="s-title">ความมั่นใจ AI ขั้นต่ำ (ร้าว)</span>
+                  <span class="hint">มั่นใจว่าร้าวถึงเกณฑ์ → ปัดลงถาดไข่ร้าว</span>
+                  <div class="stepper">
+                    <button id="cMinus" aria-label="ลดความมั่นใจ">−</button>
+                    <span class="num" id="cVal">75%</span>
+                    <button id="cPlus" aria-label="เพิ่มความมั่นใจ">+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card speed-card">
+                <div class="hd-row">
+                  <span class="s-title">ความเร็วคัดแยก</span>
+                  <span class="num" style="font-size:12px;color:var(--muted)" id="cycleMeta">คู่ 6.0s · คาน 3.0s</span>
+                </div>
+                <span class="hint">ฟองต่อชั่วโมง — ปรับจังหวะคานและตู้ AI อัตโนมัติ</span>
+                <div class="speed-presets" id="speedPresets">
+                  <button class="sp-btn on" data-rpm="1200"><b>1,200</b><small>มาตรฐาน</small></button>
+                  <button class="sp-btn" data-rpm="1500"><b>1,500</b><small>เร็ว</small></button>
+                  <button class="sp-btn" data-rpm="1800"><b>1,800</b><small>เร็วสุด</small></button>
+                </div>
+                <div class="settle-row">
+                  <span>เวลารอตาชั่งอ่านนิ่ง</span>
+                  <div class="mini-step">
+                    <button id="stMinus" aria-label="ลดเวลารอตาชั่ง">−</button>
+                    <span id="stVal">0.40 s</span>
+                    <button id="stPlus" aria-label="เพิ่มเวลารอตาชั่ง">+</button>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="setcol">
+
+            <!-- 5.2 คาลิเบรต & ทดสอบ -->
+            <div class="subpage" id="sub-cal">
+              <div class="card calib">
+                <div class="hd-row">
+                  <span class="s-title">คาลิเบรตตาชั่ง (สถานี 5)</span>
+                  <span class="chip A" style="font-size:11px">เป้า ±1.0 g</span>
+                </div>
+                <ol id="calSteps">
+                  <li class="on">เอาไข่ออกจากแท่นชั่ง แล้วแตะ "ตั้งศูนย์"</li>
+                  <li>วางตุ้ม 100 g บนแท่นชั่ง แล้วแตะ "บันทึก"</li>
+                  <li>ค่าที่อ่านได้ควรอยู่ใน 100.0 ± 0.5 g</li>
+                </ol>
+                <div class="act">
+                  <button class="btn pri" id="calBtn">ตั้งศูนย์ (Tare)</button>
+                  <span class="num read" id="calRead">0.0 g</span>
+                </div>
+              </div>
               <div class="card tests">
-                <span class="label">ทดสอบกลไก (เครื่องต้องหยุดก่อน)</span>
+                <div class="hd-row">
+                  <span class="s-title">ทดสอบกลไก</span>
+                  <span class="chip warn" style="font-size:11px">พักเครื่องก่อน</span>
+                </div>
                 <div class="tgrid" id="tgrid"></div>
               </div>
-              <div class="card setting" style="grid-template-columns:1fr"><span>ไฟส่อง (ไฟบน + ไฟส่องล่าง)</span><span class="hint">ใช้ค่าคงที่ 100% ตอนถ่ายภาพ ห้ามเปลี่ยนหลังเก็บ dataset</span></div>
+            </div>
+
+            <!-- 5.3 หน้าจอ & ระบบ -->
+            <div class="subpage" id="sub-disp">
+              <div class="card setting">
+                <span class="s-title">ธีมหน้าจอ</span>
+                <div class="theme-opts" id="themeOpts">
+                  <button class="theme-opt" data-theme="dark"><span class="pv dark"><i></i><i></i></span>มืด</button>
+                  <button class="theme-opt" data-theme="light"><span class="pv light"><i></i><i></i></span>สว่าง</button>
+                  <button class="theme-opt" data-theme="contrast"><span class="pv contrast"><i></i><i></i></span>คอนทราสต์สูง</button>
+                </div>
+                <span class="s-title" style="margin-top:4px">สีเน้น</span>
+                <div class="acc-opts" id="accOpts">
+                  <button class="acc-opt" data-accent="yolk" style="--sw:#f2b33d"><i></i>ไข่แดง</button>
+                  <button class="acc-opt" data-accent="green" style="--sw:#34cf8b"><i></i>เขียว</button>
+                  <button class="acc-opt" data-accent="blue" style="--sw:#5aa9ff"><i></i>ฟ้า</button>
+                </div>
+              </div>
+              <div class="card sys-list">
+                <div><span>ESP32 (UART)</span><span class="link-ok">เชื่อมต่อ</span></div>
+                <div><span>เดินเครื่องต่อเนื่อง</span><b id="up">01:24:16</b></div>
+                <div><span>ไฟส่องตู้ AI (บน 4 + ล่าง 2)</span><b>100% · ≥20 kHz</b></div>
+                <div><span>กล้อง</span><b>IMX219 · YOLO 2 คลาส</b></div>
+                <div><span>จอ</span><b>7″ IPS DSI · 800×480</b></div>
+              </div>
             </div>
           </section>
 
@@ -277,280 +1296,1178 @@ button:focus-visible { outline: 2px solid var(--s-yolk); outline-offset: 2px; }
           <div class="toast" id="toast" hidden></div>
         </main>
 
+        <!-- แถบนำทางล่าง (60px) -->
         <nav class="nav">
-          <button class="tab on" data-v="v-run">ทำงาน</button>
-          <button class="tab" data-v="v-stats">สถิติ</button>
-          <button class="tab" data-v="v-data">เก็บภาพ</button>
-          <button class="tab" data-v="v-set">ตั้งค่า</button>
-          <button class="startstop run" id="ss">หยุดเครื่อง</button>
+          <button class="tab on" data-v="v-run">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>
+            <span>ทำงาน</span>
+          </button>
+          <button class="tab" data-v="v-stats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 19v-6M12 19V6M18 19v-9M3.5 19.5h17"/></svg>
+            <span>สถิติ</span>
+          </button>
+          <button class="tab" data-v="v-log">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1" fill="currentColor"/><circle cx="4.8" cy="12" r="1" fill="currentColor"/><circle cx="4.8" cy="17.5" r="1" fill="currentColor"/></svg>
+            <span>รายฟอง</span>
+          </button>
+          <button class="tab" data-v="v-data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h2.2l1.8-2.3h5l1.8 2.3h2.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.4"/></svg>
+            <span>เก็บภาพ</span>
+          </button>
+          <button class="tab" data-v="v-set">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+            <span>ตั้งค่า</span>
+          </button>
+          <button class="startstop run" id="ss">พักเครื่อง</button>
         </nav>
+
       </div>
     </div>
   </div>
 
+  <!-- แผงจำลองเหตุการณ์ (อยู่นอกจอ 800×480) -->
   <div class="sim">
-    <span>จำลองเหตุการณ์:</span>
-    <button id="simJam">ไข่ค้างที่สถานี 3</button>
-    <button id="simScale">ค่าชั่งผิดปกติ</button>
-    <button id="simEstop">กด E-STOP</button>
+    <span>จำลอง:</span>
+    <button class="sim-btn" id="simUnrel">ค่าชั่งเชื่อไม่ได้</button>
+    <button class="sim-btn" id="simJam3">ไข่ค้างสถานี 3</button>
+    <button class="sim-btn" id="simJamAI">ไข่ไม่ออกจากตู้ AI (S2 ไม่บัง)</button>
+    <button class="sim-btn" id="simJamExit">ไข่ติดทางออกตู้ AI (S2 บังค้าง)</button>
+    <button class="sim-btn danger" id="simEstop">กด E-STOP</button>
     <span style="flex:1"></span>
     <span>ความเร็วจำลอง</span>
-    <button id="sp1" class="on">×1</button><button id="sp4">×4</button>
+    <button class="sim-btn on" id="sp1">×1</button>
+    <button class="sim-btn" id="sp3">×3</button>
   </div>
 
-  <div class="notes">
-    <div><b>หน้าทำงาน</b>ภาพกล้อง 2 เลนพร้อมผล AI, ตัวนับ 3 ถาด, ฟองล่าสุด และแถบสถานี 1–7 ที่เลื่อนตามคานจริง (ข้อมูลเดียวกับ shift register ใน ESP32)</div>
-    <div><b>อ่านได้จากระยะ ~1 ม.</b>ตัวเลขสำคัญใหญ่ 30–34 px · ปุ่มทุกปุ่มสูง ≥ 48 px กดด้วยนิ้วได้ · สีถาดใช้เหมือนกันทุกหน้า (เสีย แดง · A เขียว · B ฟ้า)</div>
-    <div><b>ทำต่อเป็น UI จริง</b>เปิดไฟล์นี้เต็มจอบน Pi 5 (Chromium kiosk) แล้วเปลี่ยนข้อมูลจำลองเป็นข้อมูลจาก AI + ESP32 ผ่าน server ในเครื่อง</div>
-  </div>
+  <details class="notes">
+    <summary>หน้าจอนี้รองรับสเปกอะไรบ้าง</summary>
+    <div class="grid">
+      <div><b>ตรงสเปก L4 &amp; AI-Brief (2026-12-20)</b>แยก 2 คลาส (ปกติ / ร้าว · ไข่มีคราบไม่ร้าวนับเป็นไข่ปกติ) · 3 ถาด (เสีย / A / B) · นับไข่ค่าชั่งเชื่อไม่ได้แยกบนจอและส่งลงถาด B · แสดงสถิติแยกเบอร์ 0–5 ตาม มกษ. 6702-2553 (แสดงผลเท่านั้น)</div>
+      <div><b>ความเร็ว L5 &amp; ความปลอดภัย L18</b>ตั้งจังหวะ 1,200 / 1,500 / 1,800 ฟอง/ชม. และเวลารอ load cell จากหน้าจอได้ · E-STOP ตัด 12V ฝั่งกำลังแต่จอยังติด คลายแล้วไม่เดินเอง ต้องกด START พับ servo กลับท่าพักก่อน</div>
+      <div><b>รองรับงานระยะ 1, 4 และ 6</b>แท็บเก็บภาพแยกชุดตามรหัสฟอง + ระบุธรรมชาติ/เคาะเพิ่ม · แท็บรายฟองบันทึกประวัติผล AI, น้ำหนัก, เบอร์ และถาดออก พร้อมส่งออก CSV สำหรับวัดผล 500 ฟอง</div>
+      <div><b>ธีม (L6)</b>มืด (ค่าเริ่มต้น ลดแสงสะท้อนในโรงเรือน) · สว่าง (ที่สว่าง/กลางแจ้ง) · คอนทราสต์สูง (อ่านจากระยะ ~1 ม.) · สีความหมายถาดคงที่ทุกธีม · URL <code>?theme=light&amp;accent=blue</code></div>
+    </div>
+  </details>
 </div>
 
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const fmt = (n) => n.toLocaleString("en-US");
-  const TH_NAME = { good: "ดี", crack: "ร้าว", dirty: "เปื้อน", shape: "รูปผิด" };
-  const DEST = { A: "ถาด A", B: "ถาด B", reject: "ถาดเสีย" };
+  const fmt = (n) => Math.round(n).toLocaleString("en-US");
+  const root = document.documentElement;
 
-  // ---------- ย่อจอให้พอดีความกว้าง ----------
+  // ---------- ย่อกรอบจอ 800×480 ให้พอดีความกว้างหน้าต่าง ----------
   function fit() {
     const stage = $("stage"), bezel = $("bezel");
+    if (document.body.classList.contains("kiosk")) {
+      const s = Math.min(window.innerWidth / 800, window.innerHeight / 480);
+      bezel.style.transform = `scale(${s})`;
+      stage.style.height = "";
+      return;
+    }
     const s = Math.min(1, stage.clientWidth / 824);
     bezel.style.transform = `scale(${s})`;
     stage.style.height = Math.ceil(504 * s) + "px";
   }
-  addEventListener("resize", fit); fit();
+  addEventListener("resize", fit);
+  fit();
 
-  // ---------- สถานะจำลอง (ตัวอย่าง: เดินเครื่องมาแล้ว 1 ชม. 24 นาที) ----------
-  const S = {
-    running: true, speed: 1, alert: null, tick: 0,
-    upSec: 5056, counts: { reject: 52, A: 862, B: 742 }, nextId: 1657,
-    st: Array(8).fill(null), last: null, threshold: 65.0, conf: 80,
-    reasons: { crack: 31, dirty: 15, shape: 6 }, wSum: 63.8 * 1604, wN: 1604,
-    cam: null, lane: "L", ds: { good: 312, crack: 148, dirty: 96, shape: 41 },
-    hourly: [1182, 1196, 1203, 1188, 1171, 1199, 1201, 0], cal: 0,
+  $("kioskBtn").onclick = () => {
+    document.body.classList.toggle("kiosk");
+    fit();
   };
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("kiosk")) {
+      document.body.classList.remove("kiosk");
+      fit();
+    }
+  });
+
+  // ---------- ธีมหน้าจอ ----------
+  const THEMES = ["dark", "light", "contrast"];
+  const THEME_NAME = { dark: "มืด", light: "สว่าง", contrast: "คอนทราสต์สูง" };
+  const ACCENT_NAME = { yolk: "ไข่แดง", green: "เขียว", blue: "ฟ้า" };
+  let ACC = "#f2b33d"; // สีเน้นสำหรับวาดบน canvas
+
+  function syncThemeUI() {
+    const t = root.dataset.theme, a = root.dataset.accent;
+    document.querySelectorAll(".theme-opt").forEach((b) => b.classList.toggle("on", b.dataset.theme === t));
+    document.querySelectorAll(".acc-opt").forEach((b) => b.classList.toggle("on", b.dataset.accent === a));
+    ACC = getComputedStyle(root).getPropertyValue("--acc").trim() || ACC;
+  }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function setTheme(t) {
+    root.dataset.theme = t;
+    save("egg-ui-theme", t);
+    syncThemeUI();
+    if ($("v-stats").classList.contains("on")) renderStats();
+  }
+  function setAccent(a) {
+    root.dataset.accent = a;
+    save("egg-ui-accent", a);
+    syncThemeUI();
+  }
+  $("themeQuick").onclick = () => {
+    const next = THEMES[(THEMES.indexOf(root.dataset.theme) + 1) % THEMES.length];
+    setTheme(next);
+    toast(`ธีม: ${THEME_NAME[next]}`);
+  };
+  $("themeOpts").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".theme-opt");
+    if (b) setTheme(b.dataset.theme);
+  });
+  $("accOpts").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".acc-opt");
+    if (b) { setAccent(b.dataset.accent); toast(`สีเน้น: ${ACCENT_NAME[b.dataset.accent]}`); }
+  });
+  syncThemeUI();
+
+  // ---------- มาตรฐานเบอร์ไข่ไก่ มกษ. 6702-2553 (แสดงผลเท่านั้น ตามหมายเหตุ L4) ----------
+  const SIZES = [
+    { key: "0", label: "เบอร์ 0", range: "≥ 70 g", min: 70, max: 999 },
+    { key: "1", label: "เบอร์ 1", range: "65–70 g", min: 65, max: 70 },
+    { key: "2", label: "เบอร์ 2", range: "60–65 g", min: 60, max: 65 },
+    { key: "3", label: "เบอร์ 3", range: "55–60 g", min: 55, max: 60 },
+    { key: "4", label: "เบอร์ 4", range: "50–55 g", min: 50, max: 55 },
+    { key: "5", label: "เบอร์ 5", range: "45–50 g", min: 45, max: 50 },
+  ];
+  function getEggSize(w) {
+    if (w == null) return null;
+    for (const s of SIZES) {
+      if (w >= s.min && w < s.max) return s.key;
+    }
+    return w < 45 ? "<5" : "0";
+  }
+
+  // ประเภทย่อยใน dataset / AI (2 คลาสหลัก: normal | crack)
+  const SUB_LABEL = {
+    clean: "สะอาด",
+    dirty: "มีคราบ",
+    hairline: "ร้าวขนแมว",
+    long: "ร้าวยาว",
+    dent: "บุบ",
+    broken: "แตก",
+  };
+  const DEST_NAME = { A: "ถาด A", B: "ถาด B", reject: "ไข่ร้าว" };
+  const DEST_SHORT = { A: "A", B: "B", reject: "ร้าว" };
+
+  // โหมดความเร็ว L5
+  const SPEED_MODES = {
+    1200: { target: 1200, beamSec: 3.0, pairSec: 6.0, label: "1,200" },
+    1500: { target: 1500, beamSec: 2.4, pairSec: 4.8, label: "1,500" },
+    1800: { target: 1800, beamSec: 2.0, pairSec: 4.0, label: "1,800" },
+  };
+
+  // หน้าที่ของแต่ละสถานีบนคานส่งไข่
+  const ROLES = ["รับซ้าย", "รับขวา", "ปัดร้าว", "—", "ชั่ง + A", "—", "ปัด B"];
+  const PHASES = ["คานเดิน", "ปัดร้าว / ปัด B", "ดีดคู่ใหม่", "อ่านตาชั่ง", "ปัด A"];
+
+  // ---------- สถานะเครื่องจำลอง ----------
+  const S = {
+    mode: "run", // "run" | "pause" | "estop_latched" | "estop_wait_start" | "homing" | "fault"
+    simSpeed: 1,
+    speedMode: 1200,
+    settleSec: 0.40,
+    threshold: 65.0,
+    confTh: 75,
+    upSec: 5056, // 01:24:16
+    s1Count: 1662,
+    counts: { reject: 52, A: 862, B: 742 },
+    unreliableCount: 4,
+    dirtyNormalCount: 48,
+    sizes: { "0": 148, "1": 462, "2": 584, "3": 292, "4": 88, "5": 26 },
+    wSum: 63.8 * 1600,
+    wN: 1600,
+    nextId: 1657,
+    st: Array(8).fill(null),
+    last: null,
+    cam: null,
+    forceUnrelNext: false,
+    logFilter: "all",
+    logs: [],
+    hourly: [1182, 1196, 1203, 1188, 1171, 1199, 1201, 780],
+    // Dataset tab
+    dsLane: "L",
+    dsEggNum: 148,
+    dsEggFrames: 3,
+    dsSource: "nat", // "nat" | "ind"
+    ds: {
+      clean: 264,
+      dirty: 82,
+      hairline: 74,
+      long: 58,
+      dent: 42,
+      broken: 29,
+    },
+    calStep: 0,
+  };
+
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  function gauss(m, sd) { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return m + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function gauss(m, sd) {
+    let u = 0, v = 0;
+    while (!u) u = Math.random();
+    while (!v) v = Math.random();
+    return m + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function nowTimeStr() {
+    const d = new Date();
+    const p = (x) => String(x).padStart(2, "0");
+    return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+
   function newEgg(lane) {
     const r = Math.random();
-    const ai = r < 0.965 ? "good" : r < 0.985 ? "crack" : r < 0.995 ? "dirty" : "shape";
-    return { id: S.nextId++, lane, ai, conf: Math.round(rnd(ai === "good" ? 88 : 80, 99.4) * 10) / 10,
-             w: Math.max(48, Math.min(80, Math.round(gauss(64, 4.6) * 10) / 10)), weighed: false, out: null, tilt: rnd(-12, 12) };
+    let ai = "normal", sub = "clean";
+    if (r < 0.895) {
+      ai = "normal"; sub = "clean";
+    } else if (r < 0.964) {
+      ai = "normal"; sub = "dirty"; // ไข่มีคราบ นับเป็นไข่ปกติตามสเปก
+    } else if (r < 0.980) {
+      ai = "crack"; sub = "hairline";
+    } else if (r < 0.990) {
+      ai = "crack"; sub = "long";
+    } else if (r < 0.996) {
+      ai = "crack"; sub = "dent";
+    } else {
+      ai = "crack"; sub = "broken";
+    }
+    const conf = Math.round(rnd(ai === "normal" ? 87 : 78, 99.4) * 10) / 10;
+    const w = Math.max(46.0, Math.min(76.5, Math.round(gauss(63.8, 5.2) * 10) / 10));
+    return {
+      id: S.nextId++,
+      lane,
+      ai,
+      sub,
+      conf,
+      w,
+      weighed: false,
+      unreliable: false,
+      size: null,
+      out: null,
+      tilt: rnd(-10, 10),
+    };
   }
+
+  // เติมข้อมูลเริ่มต้นให้สมจริง
   S.cam = [newEgg("L"), newEgg("R")];
-  // เติมสถานีเริ่มต้นให้ดูเหมือนเครื่องกำลังเดิน
-  [[1, "L"], [2, "R"], [3, "L"], [4, "R"], [5, "L"], [7, "L"]].forEach(([k, l]) => { const e = newEgg(l); e.id -= 40; if (k >= 5) e.weighed = true; S.st[k] = e; });
-  S.last = { id: 1655, lane: "R", ai: "good", conf: 97.2, w: 61.4, out: "B" };
+  [[1, "L"], [2, "R"], [3, "L"], [5, "L"], [7, "R"]].forEach(([k, l]) => {
+    const e = newEgg(l);
+    e.id -= 15;
+    if (k >= 5) { e.ai = "normal"; e.sub = "clean"; e.weighed = true; e.size = getEggSize(e.w); }
+    S.st[k] = e;
+  });
+
+  // เติมประวัติเริ่มต้น
+  const seedLogs = [
+    { id: 1656, time: "10:34:54", lane: "R", ai: "normal", sub: "clean", conf: 97.4, w: 66.8, unreliable: false, size: "1", out: "A", note: "" },
+    { id: 1655, time: "10:34:51", lane: "L", ai: "normal", sub: "dirty", conf: 91.2, w: 62.4, unreliable: false, size: "2", out: "B", note: "มีคราบ (นับปกติ)" },
+    { id: 1654, time: "10:34:48", lane: "R", ai: "crack", sub: "hairline", conf: 88.6, w: null, unreliable: false, size: null, out: "reject", note: "ร้าวขนแมว · ข้ามตาชั่ง" },
+    { id: 1653, time: "10:34:45", lane: "L", ai: "normal", sub: "clean", conf: 98.1, w: 71.2, unreliable: false, size: "0", out: "A", note: "" },
+    { id: 1652, time: "10:34:42", lane: "R", ai: "normal", sub: "clean", conf: 95.8, w: null, unreliable: true, size: null, out: "B", note: "ค่าชั่งเชื่อไม่ได้ → ลง B" },
+    { id: 1651, time: "10:34:39", lane: "L", ai: "normal", sub: "clean", conf: 96.5, w: 58.9, unreliable: false, size: "3", out: "B", note: "" },
+    { id: 1650, time: "10:34:36", lane: "R", ai: "crack", sub: "dent", conf: 93.1, w: null, unreliable: false, size: null, out: "reject", note: "บุบ · ข้ามตาชั่ง" },
+    { id: 1649, time: "10:34:33", lane: "L", ai: "normal", sub: "clean", conf: 97.9, w: 67.3, unreliable: false, size: "1", out: "A", note: "" },
+  ];
+  S.logs = seedLogs;
+  S.last = seedLogs[0];
 
   // ---------- แถบบน ----------
-  function top() {
-    const tot = S.counts.reject + S.counts.A + S.counts.B;
-    $("rate").firstChild.nodeValue = fmt(Math.round(tot / (S.upSec / 3600)));
+  function renderTop() {
+    const sp = SPEED_MODES[S.speedMode];
+    const jitter = S.mode === "run" ? Math.round(Math.sin(S.upSec * 0.4) * 8) : 0;
+    const rate = S.mode === "run" ? sp.target - 6 + jitter : 0;
+    $("rate").textContent = fmt(rate);
+    $("targetTag").textContent = `เป้า ${sp.label}`;
+
     const h = Math.floor(S.upSec / 3600), m = Math.floor(S.upSec / 60) % 60, s = S.upSec % 60;
     $("up").textContent = [h, m, s].map((x) => String(x).padStart(2, "0")).join(":");
-    const d = new Date(); $("clock").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-    const pill = $("pill");
-    pill.className = "pill " + (S.alert ? "err" : S.running ? "run" : "stop");
-    $("pillTxt").textContent = S.alert ? "มีข้อผิดพลาด" : S.running ? "กำลังทำงาน" : "หยุดอยู่";
-    const ss = $("ss"); ss.className = "startstop " + (S.running ? "run" : "stop"); ss.textContent = S.running ? "หยุดเครื่อง" : "เริ่มทำงาน";
+    const d = new Date();
+    $("clock").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+
+    const pill = $("pill"), pillTxt = $("pillTxt");
+    const ss = $("ss");
+    const lightTag = $("lightTag");
+
+    if (S.mode === "run") {
+      pill.className = "pill run"; pillTxt.textContent = "กำลังทำงาน";
+      ss.className = "startstop run"; ss.textContent = "พักเครื่อง";
+      lightTag.className = "tag-r"; lightTag.textContent = "ไฟส่อง 100%";
+    } else if (S.mode === "pause") {
+      pill.className = "pill pause"; pillTxt.textContent = "พักเครื่อง";
+      ss.className = "startstop stop"; ss.textContent = "เริ่มทำงาน";
+      lightTag.className = "tag-r"; lightTag.textContent = "ไฟส่องพร้อม";
+    } else if (S.mode === "estop_latched") {
+      pill.className = "pill err"; pillTxt.textContent = "หยุดฉุกเฉิน";
+      ss.className = "startstop locked"; ss.textContent = "ล็อก E-STOP";
+      lightTag.className = "tag-r off"; lightTag.textContent = "ตัดไฟ 12V";
+    } else if (S.mode === "estop_wait_start") {
+      pill.className = "pill pause"; pillTxt.textContent = "รอกด START";
+      ss.className = "startstop stop"; ss.textContent = "กด START";
+      lightTag.className = "tag-r"; lightTag.textContent = "ไฟ 12V กลับมาแล้ว";
+    } else if (S.mode === "homing") {
+      pill.className = "pill homing"; pillTxt.textContent = "กลับท่าพัก…";
+      ss.className = "startstop locked"; ss.textContent = "รอสักครู่…";
+      lightTag.className = "tag-r"; lightTag.textContent = "รีเซ็ต Servo";
+    } else {
+      pill.className = "pill err"; pillTxt.textContent = "มีแจ้งเตือน";
+      ss.className = "startstop locked"; ss.textContent = "มีแจ้งเตือน";
+      lightTag.className = "tag-r"; lightTag.textContent = "ไฟส่องพร้อม";
+    }
   }
 
-  // ---------- หน้าทำงาน ----------
-  function tiles() {
-    const c = S.counts, tot = c.reject + c.A + c.B;
-    $("cRej").textContent = fmt(c.reject); $("cA").textContent = fmt(c.A); $("cB").textContent = fmt(c.B);
-    $("pRej").textContent = (100 * c.reject / tot).toFixed(1) + "%"; $("pA").textContent = (100 * c.A / tot).toFixed(1) + "%"; $("pB").textContent = (100 * c.B / tot).toFixed(1) + "%";
+  // ---------- หน้า 1: ทำงาน ----------
+  function renderTilesAndLast() {
+    const c = S.counts, tot = Math.max(1, c.reject + c.A + c.B);
+    $("cRej").textContent = fmt(c.reject);
+    $("cA").textContent = fmt(c.A);
+    $("cB").textContent = fmt(c.B);
+    $("pRej").textContent = (100 * c.reject / tot).toFixed(1) + "%";
+    $("pA").textContent = (100 * c.A / tot).toFixed(1) + "%";
+    $("pB").textContent = (100 * c.B / tot).toFixed(1) + "%";
     $("thA").textContent = S.threshold % 1 ? S.threshold.toFixed(1) : S.threshold;
-    const L = S.last, tot2 = tot;
+    $("uBadge").textContent = `ชั่งไม่ได้ ${S.unreliableCount}`;
+    $("todayTot").textContent = fmt(tot);
+
+    const L = S.last;
+    const laneTh = L.lane === "L" ? "เลนซ้าย" : "เลนขวา";
+    let wHtml;
+    if (L.out === "reject") {
+      wHtml = `<span class="big dim">—</span><span class="chip muted">ไม่ผ่านตาชั่ง</span>`;
+    } else if (L.unreliable) {
+      wHtml = `<span class="big txt">ชั่งไม่ได้</span><span class="chip warn">ส่งลง B</span>`;
+    } else {
+      wHtml = `<span class="big">${L.w.toFixed(1)}<small>g</small></span><span class="chip acc">เบอร์ ${L.size}</span>`;
+    }
+
+    let aiTxt;
+    if (L.ai === "crack") {
+      aiTxt = `<span class="dot" style="--c:var(--rej)"></span><span style="--c:var(--rej)"><b>ร้าว</b> · ${SUB_LABEL[L.sub]} · มั่นใจ ${L.conf.toFixed(1)}%</span>`;
+    } else if (L.sub === "dirty") {
+      aiTxt = `<span class="dot" style="--c:var(--a)"></span><span style="--c:var(--a)"><b>ปกติ</b> · มีคราบ · มั่นใจ ${L.conf.toFixed(1)}%</span>`;
+    } else {
+      aiTxt = `<span class="dot" style="--c:var(--a)"></span><span style="--c:var(--a)"><b>ปกติ</b> · มั่นใจ ${L.conf.toFixed(1)}%</span>`;
+    }
+
     $("last").innerHTML = `
-      <span class="label">ฟองล่าสุด · #${L.id} เลน${L.lane === "L" ? "ซ้าย" : "ขวา"}</span>
-      <span class="chip ${L.out} dest">${DEST[L.out]}</span>
-      <span class="big">${L.out === "reject" ? "—" : L.w.toFixed(1)}<small> g</small></span>
-      <span class="info">AI: ${TH_NAME[L.ai]} ${L.conf.toFixed(1)}%${L.out === "reject" ? " · ไม่ผ่านตาชั่ง" : ""}</span>
-      <span class="total"><span>รวมวันนี้</span><b class="num">${fmt(tot2)} ฟอง</b></span>`;
+      <div class="hd-row">
+        <span class="label">ฟองล่าสุด</span>
+        <span class="last-meta">#${L.id} · ${laneTh} · ${L.time || ""}</span>
+      </div>
+      <div class="last-main">
+        <div>
+          <div class="last-w">${wHtml}</div>
+          <div class="ai-line">${aiTxt}</div>
+        </div>
+        <div class="dest ${L.out}"><small>ลงถาด</small><b>${DEST_SHORT[L.out]}</b></div>
+      </div>`;
   }
-  function stations(kicked) {
+
+  function renderStations(kicked, weighingNow) {
     let h = "";
     for (let k = 1; k <= 7; k++) {
       const e = S.st[k];
-      const act = k === 3 || k === 5 || k === 7;
-      let cls = "none", w = "—", id = "", badge = "";
+      let cls = "none", idHtml = `<span class="id empty">ว่าง</span>`, wTxt = "", badge = "";
       if (e) {
-        cls = e.ai !== "good" ? "bad" : e.weighed ? (e.w >= S.threshold ? "wa" : "wb") : "";
-        id = "#" + e.id; w = e.weighed ? e.w.toFixed(1) + " g" : TH_NAME[e.ai];
+        if (e.ai === "crack") cls = "bad";
+        else if (e.unreliable) cls = "wu";
+        else if (e.weighed) cls = e.w >= S.threshold ? "wa" : "wb";
+        else cls = "";
+        idHtml = `<span class="id">#${e.id}</span>`;
+        if (e.unreliable) wTxt = "ชั่งไม่ได้";
+        else if (e.weighed) wTxt = `${e.w.toFixed(1)} g`;
+        else wTxt = e.ai === "crack" ? "ร้าว" : (e.sub === "dirty" ? "ปกติ*" : "ปกติ");
       }
       const kk = kicked && kicked[k];
-      if (kk) badge = `<span class="kick chip ${kk}" style="padding:0 5px;font-size:10px">${kk === "reject" ? "ปัดเสีย" : "ปัด " + kk}</span>`;
-      h += `<div class="st${act ? " act" : ""}"><span class="egg ${cls}"></span><span class="id">${id || "ว่าง"}</span><span class="w">${e ? w : ""}</span>${badge}</div>`;
+      if (kk) {
+        badge = `<span class="kick chip ${kk}">${DEST_SHORT[kk]}</span>`;
+      } else if (weighingNow && k === 5 && e) {
+        badge = `<span class="kick chip acc">ชั่ง</span>`;
+      }
+      h += `<div class="st${weighingNow && k === 5 ? " weighing" : ""}">
+        <div class="st-role"><b>${k}</b>${ROLES[k - 1]}</div>
+        <div class="st-body"><span class="egg ${cls}"></span><div>${idHtml}<span class="w">${wTxt}</span></div></div>${badge}
+      </div>`;
     }
     $("stations").innerHTML = h;
   }
-  function setPhase(i) { [...$("phase").children].forEach((s, j) => s.classList.toggle("on", j === i)); }
 
-  // ภาพกล้อง: 2 เลนบนลูกกลิ้ง + กรอบผล AI
-  function drawCam(cv, big) {
+  function setPhase(idx) {
+    [...$("phaseDots").children].forEach((el, i) => el.classList.toggle("on", i <= idx));
+    $("phaseTxt").textContent = `${idx + 1}/5 · ${PHASES[idx]}`;
+  }
+
+  // ---------- วาดภาพกล้อง 2 เลน (IMX219 130° + ลูกกลิ้ง N20) ----------
+  let rollerPhase = 0;
+  function drawCam(cv, isDataset) {
     const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
-    ctx.fillStyle = "#0b0e0f"; ctx.fillRect(0, 0, W, H);
-    const t = performance.now() / 1000;
+    const powerCut = S.mode === "estop_latched";
+    const top = 34;
+    ctx.fillStyle = "#0a0d0f";
+    ctx.fillRect(0, 0, W, H);
+
     const laneW = W / 2;
     for (let l = 0; l < 2; l++) {
       const x0 = l * laneW;
-      ctx.fillStyle = l ? "#15191b" : "#131719"; ctx.fillRect(x0 + 6, 26, laneW - 12, H - 32);
-      // ลูกกลิ้ง 2 ลูก (ลายเลื่อนตามการหมุน)
-      for (let r = 0; r < 2; r++) {
-        const ry = H * (r ? 0.68 : 0.36);
-        ctx.fillStyle = "#2a2f31"; ctx.fillRect(x0 + 10, ry - 9, laneW - 20, 18);
-        ctx.strokeStyle = "#3a4144"; ctx.lineWidth = 2;
-        for (let s = 0; s < 14; s++) { const xx = x0 + 10 + ((s * 14 + t * 40) % (laneW - 20)); ctx.beginPath(); ctx.moveTo(xx, ry - 9); ctx.lineTo(xx - 5, ry + 9); ctx.stroke(); }
+      ctx.fillStyle = powerCut ? "#090b0c" : (l ? "#12181c" : "#101619");
+      ctx.fillRect(x0 + 6, top, laneW - 12, H - top - 6);
+
+      // ไฟส่องล่าง (candling glow) เมื่อมีไฟ 12V
+      if (!powerCut) {
+        const glow = ctx.createRadialGradient(x0 + laneW / 2, H * 0.56, 6, x0 + laneW / 2, H * 0.56, laneW * 0.42);
+        glow.addColorStop(0, "rgba(255, 224, 150, 0.14)");
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(x0 + 6, top, laneW - 12, H - top - 6);
       }
-      const e = big ? (S.lane === (l ? "R" : "L") ? S.cam[l] : null) || S.cam[l] : S.cam[l];
-      const cx = x0 + laneW / 2, cy = H * 0.52, rx = laneW * 0.27, ry2 = rx * 0.78;
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate((e.tilt + Math.sin(t * 2 + l) * 3) * Math.PI / 180);
-      const g = ctx.createRadialGradient(-rx * 0.3, -ry2 * 0.4, 4, 0, 0, rx * 1.1);
-      g.addColorStop(0, "#f7ead2"); g.addColorStop(1, e.ai === "dirty" ? "#a88f6a" : "#d2b48a");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, rx, ry2, 0, 0, Math.PI * 2); ctx.fill();
-      if (e.ai === "crack") { ctx.strokeStyle = "#5b4630"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-rx * 0.2, -ry2 * 0.6); ctx.lineTo(0, -ry2 * 0.1); ctx.lineTo(-rx * 0.1, ry2 * 0.2); ctx.lineTo(rx * 0.15, ry2 * 0.55); ctx.stroke(); }
-      if (e.ai === "dirty") { ctx.fillStyle = "rgba(70,52,30,.55)"; ctx.beginPath(); ctx.ellipse(rx * 0.3, ry2 * 0.2, rx * 0.22, ry2 * 0.16, 0.5, 0, Math.PI * 2); ctx.fill(); }
+
+      // ลูกกลิ้งซิลิโคน Ø20 2 เพลา (หมุนพร้อมกัน 2 เลน ตาม L16)
+      for (let r = 0; r < 2; r++) {
+        const ry = H * (r ? 0.71 : 0.40);
+        ctx.fillStyle = powerCut ? "#171a1c" : "#262f35";
+        ctx.fillRect(x0 + 12, ry - 9, laneW - 24, 18);
+        ctx.strokeStyle = powerCut ? "#1f2326" : "#36424a";
+        ctx.lineWidth = 2;
+        for (let s = 0; s < 14; s++) {
+          const xx = x0 + 12 + ((s * 14 + rollerPhase * 36) % (laneW - 24));
+          ctx.beginPath();
+          ctx.moveTo(xx, ry - 9);
+          ctx.lineTo(xx - 5, ry + 9);
+          ctx.stroke();
+        }
+      }
+
+      const e = S.cam[l];
+      const cx = x0 + laneW / 2, cy = H * 0.555;
+      const rx = laneW * 0.26, ry2 = rx * 0.77;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((e.tilt + Math.sin(rollerPhase * 1.6 + l) * 2.5) * Math.PI / 180);
+
+      // ตัวไข่
+      const g = ctx.createRadialGradient(-rx * 0.28, -ry2 * 0.36, 4, 0, 0, rx * 1.15);
+      if (powerCut) {
+        g.addColorStop(0, "#463d33");
+        g.addColorStop(1, "#211c17");
+      } else {
+        g.addColorStop(0, "#f9edd7");
+        g.addColorStop(1, "#cfa97c");
+      }
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // คราบสกปรก (ไข่ปกติมีคราบ — ไม่ใช่รอยร้าว)
+      if (e.sub === "dirty") {
+        ctx.fillStyle = powerCut ? "rgba(40,30,18,.5)" : "rgba(92, 66, 36, .62)";
+        ctx.beginPath();
+        ctx.ellipse(rx * 0.26, ry2 * 0.16, rx * 0.22, ry2 * 0.15, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(-rx * 0.18, -ry2 * 0.12, rx * 0.10, ry2 * 0.08, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // รอยร้าว / บุบ / แตก (คลาสร้าว)
+      if (e.ai === "crack") {
+        ctx.strokeStyle = powerCut ? "#2a1d14" : "#6c2d1e";
+        ctx.lineWidth = e.sub === "hairline" ? 1.2 : 1.9;
+        ctx.beginPath();
+        if (e.sub === "dent") {
+          ctx.ellipse(rx * 0.22, -ry2 * 0.1, rx * 0.18, ry2 * 0.22, 0.2, 0, Math.PI * 2);
+          ctx.moveTo(rx * 0.1, -ry2 * 0.2); ctx.lineTo(rx * 0.35, ry2 * 0.05);
+        } else {
+          ctx.moveTo(-rx * 0.22, -ry2 * 0.56);
+          ctx.lineTo(0, -ry2 * 0.12);
+          ctx.lineTo(-rx * 0.12, ry2 * 0.18);
+          ctx.lineTo(rx * 0.18, ry2 * 0.52);
+          if (e.sub === "broken" || e.sub === "long") {
+            ctx.moveTo(0, -ry2 * 0.12);
+            ctx.lineTo(rx * 0.34, -ry2 * 0.28);
+          }
+        }
+        ctx.stroke();
+      }
       ctx.restore();
-      const col = e.ai === "good" ? "#3dbb83" : "#ec5a50";
-      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(cx - rx - 8, cy - ry2 - 8, (rx + 8) * 2, (ry2 + 8) * 2);
-      const txt = `${TH_NAME[e.ai]} ${e.conf.toFixed(0)}%`;
-      ctx.font = "600 13px 'IBM Plex Sans Thai', Tahoma, sans-serif"; const tw = ctx.measureText(txt).width + 12;
-      ctx.fillStyle = col; ctx.fillRect(cx - rx - 8, cy - ry2 - 28, tw, 20);
-      ctx.fillStyle = e.ai === "good" ? "#06210f" : "#fff"; ctx.fillText(txt, cx - rx - 2, cy - ry2 - 13);
-      ctx.fillStyle = "#8d9ba2"; ctx.font = "500 11px 'IBM Plex Sans Thai', Tahoma, sans-serif";
-      ctx.fillText((l ? "เลนขวา" : "เลนซ้าย") + "  #" + e.id, x0 + 12, H - 12);
-      if (big && S.lane === (l ? "R" : "L")) { ctx.strokeStyle = "#f2b84b"; ctx.lineWidth = 3; ctx.strokeRect(x0 + 4, 24, laneW - 8, H - 28); }
+
+      // กรอบผล YOLO (ซ่อนเมื่อไฟตัด)
+      if (!powerCut) {
+        const isCrack = e.ai === "crack";
+        const col = isCrack ? "#f0625f" : "#34cf8b";
+        const bx = cx - rx - 8, by = cy - ry2 - 8, bw = (rx + 8) * 2, bh = (ry2 + 8) * 2;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 6) : ctx.rect(bx, by, bw, bh);
+        ctx.stroke();
+
+        const lbl = isCrack ? `ร้าว ${e.conf.toFixed(0)}%` : `ปกติ ${e.conf.toFixed(0)}%`;
+        ctx.font = "600 12px 'IBM Plex Sans Thai', Tahoma, sans-serif";
+        const tw = ctx.measureText(lbl).width + 14;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by - 22, tw, 19, 9.5) : ctx.rect(bx, by - 22, tw, 19);
+        ctx.fill();
+        ctx.fillStyle = isCrack ? "#fff" : "#042113";
+        ctx.fillText(lbl, bx + 7, by - 8);
+      }
+
+      // ป้ายชื่อเลนด้านล่าง
+      ctx.fillStyle = "#8d9aa2";
+      ctx.font = "600 11.5px 'IBM Plex Sans Thai', Tahoma, sans-serif";
+      ctx.fillText(`${l ? "ขวา" : "ซ้าย"}  #${e.id}`, x0 + 13, H - 13);
+
+      // กรอบเลือกเลนในหน้าเก็บภาพ
+      if (isDataset && S.dsLane === (l ? "R" : "L")) {
+        ctx.strokeStyle = ACC;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x0 + 6, top, laneW - 12, H - top - 6, 8) : ctx.rect(x0 + 6, top, laneW - 12, H - top - 6);
+        ctx.stroke();
+      }
     }
-    ctx.fillStyle = "#0b0e0f"; ctx.fillRect(W / 2 - 2, 26, 4, H - 32);
+
+    // เส้นแบ่งแกนกลางลิ้นชัก AI
+    ctx.fillStyle = "#0a0d0f";
+    ctx.fillRect(W / 2 - 2, top, 4, H - top - 6);
+
+    if (powerCut) {
+      ctx.fillStyle = "rgba(179, 34, 28, .88)";
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(W / 2 - 120, H / 2 - 17, 240, 34, 17) : ctx.rect(W / 2 - 120, H / 2 - 17, 240, 34);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 13px 'IBM Plex Sans Thai', Tahoma, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("E-STOP: ตัดไฟส่อง & มอเตอร์แล้ว", W / 2, H / 2 + 5);
+      ctx.textAlign = "left";
+    }
   }
 
-  // ---------- หน้าสถิติ ----------
-  function stats() {
-    const hrs = ["06", "07", "08", "09", "10", "11", "12", "13"], max = 1400;
-    S.hourly[7] = S.counts.reject + S.counts.A + S.counts.B - 1604 + 664;
-    let h = "";
-    [1400, 1000, 500].forEach((v) => (h += `<div class="gl" style="bottom:${(v / max) * 100}%"><span>${fmt(v)}</span></div>`));
-    h += `<div class="gl goal" style="bottom:${(1200 / max) * 100}%"><span>1,200</span></div>`;
-    S.hourly.forEach((v, i) => (h += `<div class="bar${i === 7 ? " cur" : ""}" style="height:${(v / max) * 100}%" title="${fmt(v)} ฟอง"></div>`));
-    $("chart").innerHTML = h; $("chart").style.height = "100%";
+  // ---------- หน้า 2: สถิติ + เบอร์ 0–5 (มกษ. 6702-2553) ----------
+  function renderStats() {
+    const sp = SPEED_MODES[S.speedMode];
+    const hrs = ["06", "07", "08", "09", "10", "11", "12", "13"];
+    const maxY = Math.max(1600, sp.target + 200);
+    const curHr = Math.min(maxY, 780 + (S.counts.A + S.counts.B + S.counts.reject - 1656));
+    S.hourly[7] = curHr;
+
+    let ch = "";
+    const steps = sp.target === 1200 ? [1600, 800, 400] : sp.target === 1500 ? [1800, 900, 450] : [2000, 1000, 500];
+    steps.forEach((v) => {
+      ch += `<div class="gl" style="bottom:${(v / maxY) * 100}%"><span>${fmt(v)}</span></div>`;
+    });
+    ch += `<div class="gl goal" style="bottom:${(sp.target / maxY) * 100}%"><span>${sp.label}</span></div>`;
+    S.hourly.forEach((v, i) => {
+      ch += `<div class="bar${i === 7 ? " cur" : ""}" style="height:${Math.min(100, (v / maxY) * 100)}%" title="${fmt(v)} ฟอง"></div>`;
+    });
+    $("chart").innerHTML = ch;
     $("xl").innerHTML = hrs.map((x, i) => `<span>${x}:00${i === 7 ? "*" : ""}</span>`).join("");
-    const c = S.counts, tot = c.reject + c.A + c.B;
-    const parts = [["A", "ถาด A", c.A, "var(--a)"], ["B", "ถาด B", c.B, "var(--b)"], ["reject", "ไข่เสีย", c.reject, "var(--rej)"]];
-    $("stack").innerHTML = parts.map((p) => `<div style="width:${(100 * p[2]) / tot}%;background:${p[3]}"></div>`).join("");
-    $("rows").innerHTML = parts.map((p) => `<div class="row"><span class="sw" style="background:${p[3]}"></span><span>${p[1]}</span><span class="num">${fmt(p[2])}</span><span class="pc">${((100 * p[2]) / tot).toFixed(1)}%</span></div>`).join("");
-    const rs = S.reasons, rt = rs.crack + rs.dirty + rs.shape;
-    $("reasons").innerHTML = [["crack", "ร้าว"], ["dirty", "เปื้อน"], ["shape", "รูปผิด"]].map(([k, n]) => `<div class="row"><span class="sw" style="background:color-mix(in srgb, var(--rej) ${k === "crack" ? 100 : k === "dirty" ? 65 : 35}%, var(--s-panel2))"></span><span>${n}</span><span class="num">${rs[k]}</span><span class="pc">${((100 * rs[k]) / rt).toFixed(0)}%</span></div>`).join("");
-    $("avgW").textContent = (S.wSum / S.wN).toFixed(1) + " g";
+
+    const c = S.counts, tot = Math.max(1, c.reject + c.A + c.B);
+    $("totStat").textContent = `รวม ${fmt(tot)} · เข้า ${fmt(S.s1Count)} ฟอง`;
+    const parts = [
+      ["ถาด A (≥ " + S.threshold.toFixed(1) + " g)", c.A, "var(--a)"],
+      ["ถาด B (ต่ำกว่าเกณฑ์ + ชั่งไม่ได้)", c.B, "var(--b)"],
+      ["ไข่ร้าว", c.reject, "var(--rej)"],
+    ];
+    $("stack").innerHTML = parts.map((p) => `<div style="width:${(100 * p[1]) / tot}%;background:${p[2]}"></div>`).join("");
+    $("rows").innerHTML = parts.map((p) =>
+      `<div class="row"><span class="sw" style="background:${p[2]}"></span><span>${p[0]}</span><span class="num" style="font-weight:700">${fmt(p[1])}</span><span class="pc">${((100 * p[1]) / tot).toFixed(1)}%</span></div>`
+    ).join("");
+
+    $("avgW").textContent = (S.wSum / Math.max(1, S.wN)).toFixed(1) + " g";
+    $("uStat").textContent = `${S.unreliableCount} ฟอง`;
+    $("crkRate").textContent = ((100 * c.reject) / tot).toFixed(1) + "%";
+
+    $("gThTxt").textContent = `≥ ${S.threshold.toFixed(1)} g`;
+    const wTot = Math.max(1, Object.values(S.sizes).reduce((a, b) => a + b, 0));
+    const maxCnt = Math.max(1, ...Object.values(S.sizes));
+    $("gradeList").innerHTML = SIZES.map((s) => {
+      const cnt = S.sizes[s.key] || 0;
+      const pct = ((100 * cnt) / wTot).toFixed(1);
+      const barW = (100 * cnt) / maxCnt;
+      const isA = s.min >= S.threshold;
+      const col = isA ? "var(--a)" : "var(--b)";
+      return `<div class="g-row">
+        <span class="g-badge ${isA ? "gA" : "gB"}">${s.label}</span>
+        <span class="g-rng">${s.range}</span>
+        <div class="g-track"><div class="g-fill" style="width:${barW}%;background:${col}"></div></div>
+        <span class="g-cnt">${fmt(cnt)}</span>
+        <span class="g-pc">${pct}%</span>
+      </div>`;
+    }).join("");
+    $("dirtyNormCnt").textContent = fmt(S.dirtyNormalCount);
+    $("weighedCnt").textContent = fmt(wTot);
   }
 
-  // ---------- หน้าเก็บภาพ ----------
-  const LBL = [["good", "ดี", "var(--ok)"], ["crack", "ร้าว", "var(--rej)"], ["dirty", "เปื้อน", "var(--warn)"], ["shape", "รูปผิด", "var(--b)"]];
-  function dset() {
-    $("lbls").innerHTML = LBL.map(([k, n, c]) => `<button class="lb" data-k="${k}" style="--c:${c}">${n}<span class="num">${S.ds[k]} / 500</span><span class="prog"><i style="width:${Math.min(100, S.ds[k] / 5)}%"></i></span></button>`).join("") +
-      `<button class="lb" data-k="skip" style="--c:var(--s-muted)">ข้าม (ไม่บันทึก)<span class="num"></span></button>`;
+  // ---------- หน้า 3: ผลรายฟอง (Log + CSV Export) ----------
+  function renderLog() {
+    const list = S.logs.filter((r) => {
+      if (S.logFilter === "all") return true;
+      if (S.logFilter === "unrel") return r.unreliable;
+      return r.out === S.logFilter;
+    });
+    $("logBody").innerHTML = list.slice(0, 60).map((r) => {
+      const aiBadge = r.ai === "crack"
+        ? `<span class="chip reject">ร้าว ${r.conf.toFixed(0)}%</span>`
+        : `<span class="chip A">ปกติ ${r.conf.toFixed(0)}%</span>`;
+      const wCell = r.unreliable
+        ? `<span style="color:var(--warn);font-weight:600">ชั่งไม่ได้</span>`
+        : (r.w != null ? `<span class="num">${r.w.toFixed(1)} g</span>` : `<span class="dim">—</span>`);
+      const szCell = r.size ? `<span class="num">${r.size}</span>` : `<span class="dim">—</span>`;
+      return `<tr>
+        <td class="num" style="font-weight:600">#${r.id}</td>
+        <td class="num dim">${r.time}</td>
+        <td>${r.lane === "L" ? "ซ้าย" : "ขวา"}</td>
+        <td>${aiBadge}</td>
+        <td>${wCell}</td>
+        <td>${szCell}</td>
+        <td><span class="chip ${r.out}">${DEST_NAME[r.out]}</span></td>
+        <td class="dim" ${r.unreliable ? 'style="color:var(--warn)"' : ""}>${r.note || ""}</td>
+      </tr>`;
+    }).join("");
+    $("logCount").textContent = `แสดง ${Math.min(list.length, 60)} จาก ${S.logs.length} รายการ`;
   }
-  $("lbls").addEventListener("click", (ev) => {
-    const b = ev.target.closest(".lb"); if (!b) return;
-    const k = b.dataset.k;
-    if (k !== "skip") {
-      S.ds[k]++;
-      const d = new Date(), p = (x) => String(x).padStart(2, "0");
-      $("saved").textContent = `ล่าสุด: ${S.lane}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}_${k}.jpg`;
-      toast(`บันทึกภาพ "${LBL.find((x) => x[0] === k)[1]}" แล้ว`);
-    }
-    S.cam[S.lane === "L" ? 0 : 1] = newEgg(S.lane);
-    dset();
+
+  document.querySelectorAll(".fchip").forEach((btn) => {
+    btn.onclick = () => {
+      S.logFilter = btn.dataset.f;
+      document.querySelectorAll(".fchip").forEach((b) => b.classList.toggle("on", b === btn));
+      renderLog();
+    };
   });
-  ["laneL", "laneR"].forEach((id) => $(id).addEventListener("click", () => { S.lane = $(id).dataset.lane; $("laneL").classList.toggle("on", S.lane === "L"); $("laneR").classList.toggle("on", S.lane === "R"); }));
 
-  // ---------- หน้าตั้งค่า ----------
-  function setVals() { $("wVal").textContent = S.threshold.toFixed(1) + " g"; $("cVal").textContent = S.conf + "%"; tiles(); }
-  $("wMinus").onclick = () => { S.threshold = Math.max(50, S.threshold - 0.5); setVals(); };
-  $("wPlus").onclick = () => { S.threshold = Math.min(80, S.threshold + 0.5); setVals(); };
-  $("cMinus").onclick = () => { S.conf = Math.max(50, S.conf - 5); setVals(); };
-  $("cPlus").onclick = () => { S.conf = Math.min(99, S.conf + 5); setVals(); };
-  const CAL = [["ตั้งศูนย์", "0.0 g"], ["บันทึก", "100.0 g"], ["เริ่มใหม่", "100.0 g"]];
-  $("calBtn").onclick = () => {
-    S.cal = (S.cal + 1) % 3;
-    [...$("calSteps").children].forEach((li, i) => { li.className = i < S.cal ? "done" : i === S.cal ? "on" : ""; });
-    if (S.cal === 2) [...$("calSteps").children][2].className = "on";
-    $("calBtn").textContent = CAL[S.cal][0]; $("calRead").textContent = S.cal === 0 ? "0.0 g" : S.cal === 1 ? "0.0 g" : "100.1 g";
-    toast(S.cal === 1 ? "ตั้งศูนย์แล้ว" : S.cal === 2 ? "บันทึกค่าคาลิเบรตแล้ว" : "เริ่มคาลิเบรตใหม่");
+  $("csvBtn").onclick = () => {
+    const header = "egg_id,time,lane,ai_class,subtype,confidence,weight_g,weight_reliable,thai_size_display,tray,note\n";
+    const rows = S.logs.map((r) =>
+      `${r.id},${r.time},${r.lane},${r.ai},${r.sub},${r.conf},${r.w ?? ""},${r.unreliable ? "false" : "true"},${r.size ?? ""},${r.out},"${r.note}"`
+    ).join("\n");
+    const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `egg-lite-log-${S.logs.length}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast(`ส่งออก CSV (${S.logs.length} ฟอง) แล้ว`);
   };
-  const TESTS = ["ประตูปล่อยไข่ ซ้าย", "ประตูปล่อยไข่ ขวา", "ลูกกลิ้ง เปิด/ปิด", "ตัวยกส่งไข่ ซ้าย", "ตัวยกส่งไข่ ขวา", "คานส่งไข่ 1 รอบ", "แขนปัดไข่เสีย", "แขนปัดไข่ A", "แขนปัดไข่ B"];
+
+  // ---------- หน้า 4: เก็บภาพ Dataset (ระยะ 0–1) ----------
+  const DS_NORM = [
+    ["clean", "สะอาด", "var(--a)"],
+    ["dirty", "มีคราบ", "var(--a)"],
+  ];
+  const DS_CRK = [
+    ["hairline", "ร้าวขนแมว", "var(--rej)"],
+    ["long", "ร้าวยาว / ใยแมงมุม", "var(--rej)"],
+    ["dent", "บุบ", "var(--rej)"],
+    ["broken", "แตก (ไม่ไหล)", "var(--rej)"],
+  ];
+
+  function renderDataset() {
+    const normSum = S.ds.clean + S.ds.dirty;
+    const crkSum = S.ds.hairline + S.ds.long + S.ds.dent + S.ds.broken;
+    $("dsNormSum").textContent = `${fmt(normSum)} ภาพ`;
+    $("dsCrkSum").textContent = `${fmt(crkSum)} ภาพ`;
+    $("dsEggId").textContent = `EGG-${String(S.dsEggNum).padStart(4, "0")}`;
+    $("dsFrames").textContent = `${S.dsEggFrames} ภาพ/ฟอง`;
+    $("laneBadge").textContent = S.dsLane === "L" ? "เลนซ้าย" : "เลนขวา";
+
+    const mkBtn = ([k, name, col]) => `
+      <button class="lb" data-k="${k}" style="--c:${col}">
+        <span>${name}</span>
+        <span class="num">${S.ds[k]}</span>
+      </button>`;
+    $("lblsNorm").innerHTML = DS_NORM.map(mkBtn).join("");
+    $("lblsCrk").innerHTML = DS_CRK.map(mkBtn).join("");
+  }
+
+  function handleCaptureClick(ev) {
+    const b = ev.target.closest(".lb");
+    if (!b) return;
+    const k = b.dataset.k;
+    const cls = (k === "clean" || k === "dirty") ? "normal" : "crack";
+    S.ds[k]++;
+    S.dsEggFrames++;
+    const d = new Date(), p = (x) => String(x).padStart(2, "0");
+    const ts = `${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+    const fname = `EGG${String(S.dsEggNum).padStart(4, "0")}_${S.dsLane}_${cls}_${k}_${S.dsSource}_${ts}.jpg`;
+    $("saved").textContent = `ล่าสุด: ${fname}`;
+    toast(`บันทึก ${cls === "normal" ? "ปกติ" : "ร้าว"} (${SUB_LABEL[k]}) · EGG-${String(S.dsEggNum).padStart(4, "0")}`);
+    S.cam[S.dsLane === "L" ? 0 : 1] = newEgg(S.dsLane);
+    renderDataset();
+  }
+  $("lblsNorm").addEventListener("click", handleCaptureClick);
+  $("lblsCrk").addEventListener("click", handleCaptureClick);
+
+  ["laneL", "laneR"].forEach((id) => {
+    $(id).onclick = () => {
+      S.dsLane = $(id).dataset.lane;
+      $("laneL").classList.toggle("on", S.dsLane === "L");
+      $("laneR").classList.toggle("on", S.dsLane === "R");
+      renderDataset();
+    };
+  });
+  $("nextEggBtn").onclick = () => {
+    S.dsEggNum++;
+    S.dsEggFrames = 0;
+    S.cam[S.dsLane === "L" ? 0 : 1] = newEgg(S.dsLane);
+    renderDataset();
+    toast(`เริ่มเก็บฟองใหม่ EGG-${String(S.dsEggNum).padStart(4, "0")}`);
+  };
+  $("skipBtn").onclick = () => {
+    S.cam[S.dsLane === "L" ? 0 : 1] = newEgg(S.dsLane);
+    toast("ข้ามเฟรมนี้แล้ว");
+  };
+  $("srcNat").onclick = () => {
+    S.dsSource = "nat";
+    $("srcNat").className = "on nat";
+    $("srcInd").className = "";
+  };
+  $("srcInd").onclick = () => {
+    S.dsSource = "ind";
+    $("srcNat").className = "";
+    $("srcInd").className = "on ind";
+  };
+
+  // ---------- หน้า 5: ตั้งค่า ----------
+  $("setSeg").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (b) showSub(b.dataset.sub);
+  });
+  function showSub(id) {
+    document.querySelectorAll("#setSeg button").forEach((x) => x.classList.toggle("on", x.dataset.sub === id));
+    document.querySelectorAll(".subpage").forEach((p) => p.classList.toggle("on", p.id === id));
+  }
+
+  function renderSettings() {
+    $("wVal").textContent = `${S.threshold.toFixed(1)} g`;
+    $("cVal").textContent = `${S.confTh}%`;
+    $("stVal").textContent = `${S.settleSec.toFixed(2)} s`;
+    const sp = SPEED_MODES[S.speedMode];
+    $("cycleMeta").textContent = `คู่ ${sp.pairSec.toFixed(1)}s · คาน ${sp.beamSec.toFixed(1)}s`;
+    document.querySelectorAll(".sp-btn").forEach((b) =>
+      b.classList.toggle("on", Number(b.dataset.rpm) === S.speedMode)
+    );
+  }
+
+  $("wMinus").onclick = () => { S.threshold = Math.max(45, +(S.threshold - 0.5).toFixed(1)); renderSettings(); renderTilesAndLast(); renderStats(); };
+  $("wPlus").onclick = () => { S.threshold = Math.min(80, +(S.threshold + 0.5).toFixed(1)); renderSettings(); renderTilesAndLast(); renderStats(); };
+  $("cMinus").onclick = () => { S.confTh = Math.max(50, S.confTh - 5); renderSettings(); };
+  $("cPlus").onclick = () => { S.confTh = Math.min(95, S.confTh + 5); renderSettings(); };
+  $("stMinus").onclick = () => { S.settleSec = Math.max(0.20, +(S.settleSec - 0.05).toFixed(2)); renderSettings(); };
+  $("stPlus").onclick = () => { S.settleSec = Math.min(0.80, +(S.settleSec + 0.05).toFixed(2)); renderSettings(); };
+
+  $("speedPresets").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".sp-btn");
+    if (!b) return;
+    S.speedMode = Number(b.dataset.rpm);
+    renderSettings();
+    renderTop();
+    renderStats();
+    toast(`ตั้งความเร็ว ${SPEED_MODES[S.speedMode].label} ฟอง/ชม. (คาน ${SPEED_MODES[S.speedMode].beamSec.toFixed(1)}s)`);
+  });
+
+  // คาลิเบรตตาชั่ง 3 ขั้น
+  const CAL_BTN = ["ตั้งศูนย์ (Tare)", "บันทึกตุ้ม 100 g", "เริ่มคาลิเบรตใหม่"];
+  $("calBtn").onclick = () => {
+    S.calStep = (S.calStep + 1) % 3;
+    [...$("calSteps").children].forEach((li, i) => {
+      li.className = i < S.calStep ? "done" : i === S.calStep ? "on" : "";
+    });
+    $("calBtn").textContent = CAL_BTN[S.calStep];
+    $("calRead").textContent = S.calStep === 2 ? "100.1 g" : "0.0 g";
+    toast(S.calStep === 1 ? "ตั้งศูนย์แล้ว — วางตุ้ม 100 g" : S.calStep === 2 ? "บันทึกค่าคาลิเบรตสำเร็จ (±0.1 g)" : "พร้อมคาลิเบรตใหม่");
+  };
+
+  // ทดสอบกลไก 9 Servo + N20
+  const TESTS = [
+    "ประตูซ้าย", "ประตูขวา", "ลูกกลิ้ง N20",
+    "ยกส่ง K0 ซ้าย", "ยกส่ง K0 ขวา", "คานเดิน 1 รอบ",
+    "ปัดร้าว F1", "ปัด A (K1)", "ปัด B (KB)",
+  ];
   $("tgrid").innerHTML = TESTS.map((t) => `<button class="btn">${t}</button>`).join("");
   $("tgrid").addEventListener("click", (ev) => {
-    const b = ev.target.closest(".btn"); if (!b) return;
-    toast(S.running ? "หยุดเครื่องก่อนทดสอบกลไก" : `สั่ง "${b.textContent}" แล้ว`);
+    const b = ev.target.closest(".btn");
+    if (!b) return;
+    if (S.mode === "run") {
+      toast("กด 'พักเครื่อง' ก่อนทดสอบกลไก");
+    } else if (S.mode === "estop_latched") {
+      toast("ไฟ 12V ถูกตัดด้วย E-STOP");
+    } else {
+      toast(`สั่งทดสอบ "${b.textContent}" แล้ว`);
+    }
   });
 
-  // ---------- แท็บ / ปุ่มเริ่ม-หยุด / toast ----------
-  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
-    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === t.dataset.v));
-    if (t.dataset.v === "v-stats") stats();
-    if (t.dataset.v === "v-data") dset();
-  }));
-  $("ss").onclick = () => { if (S.alert) return; S.running = !S.running; top(); toast(S.running ? "เริ่มทำงาน" : "หยุดเมื่อคานจบรอบ"); };
-  let toastT;
-  function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 1800); }
-
-  // ---------- แจ้งเตือน ----------
-  const ALERTS = {
-    jam: { h: "ไข่ค้างที่สถานี 3", code: "E-21", body: "แขนปัดไข่เสียปัดแล้ว แต่เซนเซอร์ยังเห็นไข่บนแท่นพัก เครื่องหยุดคานส่งไข่ไว้", steps: ["เปิดฝาตู้หลัง", "เอาไข่ออกจากแท่นพักสถานี 3 (ตรวจว่ามีเปลือกติดไหม)", "ปิดฝา แล้วแตะ \"แก้แล้ว เริ่มต่อ\""] },
-    scale: { h: "ค่าชั่งผิดปกติ", code: "E-32", body: "load cell อ่านได้ −4.8 g ตอนแท่นพักว่าง ไข่ที่ชั่งช่วงนี้ส่งไปถาด B ทั้งหมด", steps: ["ตรวจว่าไม่มีเศษเปลือกหรือของวางบนแท่นพักสถานี 5", "ไปหน้า \"ตั้งค่า\" → คาลิเบรตตาชั่ง → ตั้งศูนย์", "ถ้ายังผิด ตรวจสาย HX711"] },
-    estop: { h: "หยุดฉุกเฉิน (E-STOP)", code: "", body: "ตัดไฟ servo และมอเตอร์ทั้งหมดแล้ว ไข่ที่อยู่บนคานยังจำตำแหน่งไว้", steps: ["ตรวจว่าไม่มีมือหรือของอยู่ในเครื่อง", "หมุนปุ่ม E-STOP ให้คลาย", "กดปุ่ม START ที่แผงหน้าเครื่อง"], estop: true },
-  };
-  function showAlert(k) {
-    S.alert = k; S.running = false; top();
-    const a = ALERTS[k];
-    $("overlay").innerHTML = `<div class="alert${a.estop ? " estop" : ""}"><div class="ah">${a.h}<span>${a.code}</span></div>
-      <div class="ab"><span>${a.body}</span><ol>${a.steps.map((s) => `<li>${s}</li>`).join("")}</ol></div>
-      <div class="acts">${k === "scale" ? '<button class="btn" id="goCal">ไปหน้าคาลิเบรต</button>' : ""}<button class="btn pri" id="clr">${a.estop ? "คลาย E-STOP แล้ว" : "แก้แล้ว เริ่มต่อ"}</button></div></div>`;
-    $("overlay").hidden = false;
-    $("clr").onclick = () => { S.alert = null; $("overlay").hidden = true; S.running = true; top(); toast("เริ่มทำงานต่อ"); };
-    if ($("goCal")) $("goCal").onclick = () => { S.alert = null; $("overlay").hidden = true; top(); document.querySelector('.tab[data-v="v-set"]').click(); };
+  // ---------- แท็บนำทาง & ปุ่ม พักเครื่อง / เริ่มทำงาน ----------
+  function showView(v) {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x.dataset.v === v));
+    document.querySelectorAll(".view").forEach((el) => el.classList.toggle("on", el.id === v));
+    if (v === "v-stats") renderStats();
+    if (v === "v-log") renderLog();
+    if (v === "v-data") renderDataset();
   }
-  $("simJam").onclick = () => showAlert("jam");
-  $("simScale").onclick = () => showAlert("scale");
-  $("simEstop").onclick = () => showAlert("estop");
-  ["sp1", "sp4"].forEach((id) => $(id).addEventListener("click", () => { S.speed = id === "sp4" ? 4 : 1; $("sp1").classList.toggle("on", S.speed === 1); $("sp4").classList.toggle("on", S.speed === 4); }));
+  document.querySelectorAll(".tab").forEach((t) => {
+    t.onclick = () => showView(t.dataset.v);
+  });
 
-  // ---------- จังหวะคาน 3 s: ยก → เลื่อน → วาง → ถอย → ชั่ง/ปัด ----------
-  function step() {
-    // ปัดไข่ที่ถูกตัดสินในรอบก่อนออก แล้วเลื่อนคาน 1 สถานี
-    for (let k = 7; k >= 2; k--) S.st[k] = S.st[k - 1];
-    S.st[1] = null;
-    if (!S.st[1] && !S.st[2]) { S.st[1] = S.cam[0]; S.st[2] = S.cam[1]; S.cam = [newEgg("L"), newEgg("R")]; }
-    const kicked = {};
-    const out = (k, dest) => {
-      const e = S.st[k]; e.out = dest; kicked[k] = dest; S.counts[dest]++; S.last = e; S.st[k] = null;
-      if (dest === "reject") S.reasons[e.ai] = (S.reasons[e.ai] || 0) + 1; else { S.wSum += e.w; S.wN++; }
-    };
-    if (S.st[3] && (S.st[3].ai !== "good" || S.st[3].conf < S.conf)) out(3, "reject");
-    if (S.st[5]) { S.st[5].weighed = true; if (S.st[5].w >= S.threshold) out(5, "A"); }
-    if (S.st[7]) { S.st[7].weighed = true; out(7, "B"); }
-    stations(kicked); tiles();
-    if ($("v-stats").classList.contains("on")) stats();
-  }
-
-  let phaseT = 0, last = performance.now(), secAcc = 0;
-  function loop(now) {
-    const dt = Math.min(0.1, (now - last) / 1000) * S.speed; last = now;
-    if (S.running && !S.alert) {
-      phaseT += dt; secAcc += dt;
-      while (secAcc >= 1) { secAcc -= 1; S.upSec++; top(); }
-      const p = phaseT / 3;
-      setPhase(p < 0.25 ? 0 : p < 0.6 ? 1 : p < 0.85 ? 2 : 3);
-      if (phaseT >= 3) { phaseT -= 3; step(); setPhase(4); }
+  $("ss").onclick = () => {
+    if (S.mode === "run") {
+      S.mode = "pause";
+      renderTop();
+      toast("พักเครื่อง — หยุดเมื่อจบรอบคาน");
+    } else if (S.mode === "pause") {
+      S.mode = "run";
+      renderTop();
+      toast("เริ่มทำงานต่อแล้ว");
+    } else if (S.mode === "estop_wait_start") {
+      runHomingAndStart();
+    } else if (S.mode === "estop_latched") {
+      toast("ต้องบิดคลายปุ่ม E-STOP ก่อน");
     }
+  };
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+  }
+
+  // ---------- แจ้งเตือน & ลำดับ E-STOP ตาม L18 ----------
+  function closeOverlay() {
+    $("overlay").hidden = true;
+    $("overlay").innerHTML = "";
+  }
+
+  function runHomingAndStart() {
+    closeOverlay();
+    S.mode = "homing";
+    renderTop();
+    toast("พับ Servo กลับท่าพัก: คานลง → แขนปัด REST → ประตู HOLD");
+    setTimeout(() => {
+      S.mode = "run";
+      renderTop();
+      toast("กลับท่าพักครบแล้ว — เริ่มเดินเครื่อง");
+    }, 1400);
+  }
+
+  function showJam3() {
+    S.mode = "fault";
+    renderTop();
+    $("overlay").innerHTML = `
+      <div class="alert">
+        <div class="ah">ไข่ค้างที่สถานี 3 (แขนปัดร้าว)<span>E-21 · หยุดแล้ว</span></div>
+        <div class="ab">
+          <span>แขนปัด F1 ดันแล้วแต่ยังมีไข่ค้างบนแท่นพักสถานี 3 — หยุดคานส่งไข่ไว้แล้ว</span>
+          <ol>
+            <li>หยิบไข่ออกจากแท่นพักสถานี 3 ได้ทันที (รางด้านบนเปิดโล่ง)</li>
+            <li>ถ้ามีคราบ ยกแท่นพักออกล้างได้โดยไม่ใช้เครื่องมือ</li>
+            <li>วางแท่นพักกลับให้เข้าที่ แล้วแตะ "แก้แล้ว เริ่มต่อ"</li>
+          </ol>
+        </div>
+        <div class="acts">
+          <button class="btn" id="alPause">พักเครื่องไว้ก่อน</button>
+          <button class="btn pri" id="alResume">แก้แล้ว เริ่มต่อ</button>
+        </div>
+      </div>`;
+    $("overlay").hidden = false;
+    $("alPause").onclick = () => { closeOverlay(); S.mode = "pause"; renderTop(); };
+    $("alResume").onclick = () => { closeOverlay(); S.mode = "run"; renderTop(); toast("เริ่มทำงานต่อแล้ว"); };
+  }
+
+  // S2 (L22) = break beam หลังผนังหลังตู้ AI : หลัง K0 ดีดต้องเห็น "บังแล้วโล่ง" ภายในเวลารอ
+  //   kind "none" = แสงไม่ถูกบังเลย → ไข่ยังค้างในตู้ (ลูกกลิ้ง / ทางลาดออกท่อนใน) · kind "hold" = บังค้างนานเกิน → ไข่ติดม่านยางหรือขอบแท่นพัก
+  function showJamAI(kind = "none") {
+    S.mode = "fault";
+    renderTop();
+    const lane = Math.random() < 0.5 ? "ซ้าย" : "ขวา";
+    const st = lane === "ซ้าย" ? 1 : 2;
+    const hold = kind === "hold";
+    $("overlay").innerHTML = hold ? `
+      <div class="alert warn">
+        <div class="ah">ไข่ติดที่ทางออกตู้ AI เลน${lane}<span>E-15 · หยุดแล้ว</span></div>
+        <div class="ab">
+          <span>เซนเซอร์ S2 ถูกบังค้างนานเกิน — ไข่น่าจะติดม่านยางหรือขอบแท่นพักสถานี ${st} · คานส่งไข่หยุดรอแล้ว</span>
+          <ol>
+            <li>มองที่ช่องผนังหลังตู้ AI เลน${lane} (ด้านหลังเครื่อง ระหว่างตู้กับแท่นพักสถานี ${st})</li>
+            <li>ดันไข่ให้ลงแท่นพัก หรือหยิบออกถ้าร้าว (ไม่ต้องดึงลิ้นชัก)</li>
+            <li>แตะ "เอาไข่ออกแล้ว เริ่มต่อ" — ถ้าหยิบไข่ออก ระบบจะนับเป็นไข่หายจากเลนนี้ 1 ฟอง</li>
+          </ol>
+        </div>
+        <div class="acts">
+          <button class="btn" id="alPause">พักเครื่องไว้ก่อน</button>
+          <button class="btn pri" id="alResume">เอาไข่ออกแล้ว เริ่มต่อ</button>
+        </div>
+      </div>` : `
+      <div class="alert warn">
+        <div class="ah">ไข่ไม่ออกจากตู้ AI เลน${lane}<span>E-14 · หยุดแล้ว</span></div>
+        <div class="ab">
+          <span>เซนเซอร์ S2 ไม่เห็นไข่ผ่านหลังตัวยกส่ง K0 ดีด — ไข่ยังค้างบนลูกกลิ้งหรือทางลาดออกในตู้ · หยุดเครื่องและพับ K0 กลับท่าพักแล้ว</span>
+          <ol>
+            <li>ดึง <b>ลิ้นชัก AI (ชุดล่าง)</b> ออกทางซ้าย 110 มม. ถึงตัวหยุด (ชุดบนที่มีกล้องค้างในตู้)</li>
+            <li>หยิบไข่ที่ค้างออก เช็ดคราบบนลูกกลิ้ง (ถ้าแตกจนไหล ให้ถอดปลั๊กแล้วยกลิ้นชักออกล้าง)</li>
+            <li>ดันลิ้นชักกลับจนแนบแม่เหล็ก แล้วแตะ "ปิดลิ้นชักแล้ว เริ่มต่อ"</li>
+          </ol>
+        </div>
+        <div class="acts">
+          <button class="btn" id="alPause">พักเครื่องไว้ก่อน</button>
+          <button class="btn pri" id="alResume">ปิดลิ้นชักแล้ว เริ่มต่อ</button>
+        </div>
+      </div>`;
+    $("overlay").hidden = false;
+    $("alPause").onclick = () => { closeOverlay(); S.mode = "pause"; renderTop(); };
+    $("alResume").onclick = () => { closeOverlay(); S.mode = "run"; renderTop(); toast(hold ? "ทางออกตู้ AI โล่งแล้ว — เริ่มทำงานต่อ" : "ลิ้นชักปิดสนิทแล้ว — เริ่มทำงานต่อ"); };
+  }
+
+  function showEstopLatched() {
+    S.mode = "estop_latched";
+    renderTop();
+    $("overlay").innerHTML = `
+      <div class="alert estop">
+        <div class="ah">หยุดฉุกเฉิน (E-STOP)<span>L18 · ตัดไฟ 12V</span></div>
+        <div class="ab">
+          <div class="state-box">
+            <div>• <b>ตัดไฟ 12V แล้ว:</b> Servo 9 ตัว, มอเตอร์ลูกกลิ้ง N20, ไฟส่องบน + ล่าง</div>
+            <div>• <b>ESP32 &amp; Pi 5 ยังมีไฟ:</b> หยุดส่ง PWM ทุกช่องแล้ว (ไฟกลับมา Servo ไม่กระโดด)</div>
+          </div>
+          <ol>
+            <li>ตรวจว่าไม่มีมือหรือสิ่งกีดขวางในคานส่งไข่ / ลูกกลิ้ง / แขนปัด</li>
+            <li>บิดปุ่มหัวเห็ดแดงตามลูกศรเพื่อคลายล็อก</li>
+            <li>คลายแล้ว <b>เครื่องจะยังไม่เดินเอง</b> — ต้องกด <b>START</b> ให้ Servo กลับท่าพักก่อน</li>
+          </ol>
+        </div>
+        <div class="acts">
+          <button class="btn pri" id="alRelease">จำลองบิดคลายปุ่ม E-STOP</button>
+        </div>
+      </div>`;
+    $("overlay").hidden = false;
+    $("alRelease").onclick = () => showEstopWaitStart();
+  }
+
+  function showEstopWaitStart() {
+    S.mode = "estop_wait_start";
+    renderTop();
+    $("overlay").innerHTML = `
+      <div class="alert warn">
+        <div class="ah">คลาย E-STOP แล้ว · รอกด START<span>L18 · SAFE RESTART</span></div>
+        <div class="ab">
+          <span>ไฟ 12V กลับมาแล้ว แต่ระบบล็อกไม่ให้เดินเครื่องเอง (จำตำแหน่งไข่สถานี 1–7 ไว้แล้ว)</span>
+          <div class="state-box">
+            <div>เมื่อกด START: <b>คานลงท่าพัก → แขนปัด F1/K1/KB กลับ REST → ประตูปล่อยไข่ HOLD → เริ่มรอบปกติ</b></div>
+          </div>
+        </div>
+        <div class="acts">
+          <button class="btn" id="alStayPause">พักเครื่องไว้ก่อน</button>
+          <button class="btn ok" id="alStart">กด START</button>
+        </div>
+      </div>`;
+    $("overlay").hidden = false;
+    $("alStayPause").onclick = () => { closeOverlay(); S.mode = "pause"; renderTop(); toast("พักเครื่องไว้"); };
+    $("alStart").onclick = () => runHomingAndStart();
+  }
+
+  // ปุ่มจำลองเหตุการณ์ใต้จอ
+  $("simUnrel").onclick = () => {
+    S.forceUnrelNext = true;
+    toast("รอบถัดไปที่สถานี 5 จะจำลองค่าชั่งเชื่อไม่ได้ → ลงถาด B");
+    if (S.mode === "pause") { S.mode = "run"; renderTop(); }
+  };
+  $("simJam3").onclick = () => showJam3();
+  $("simJamAI").onclick = () => showJamAI("none");
+  $("simJamExit").onclick = () => showJamAI("hold");
+  $("simEstop").onclick = () => showEstopLatched();
+
+  ["sp1", "sp3"].forEach((id) => {
+    $(id).onclick = () => {
+      S.simSpeed = id === "sp3" ? 3 : 1;
+      $("sp1").classList.toggle("on", S.simSpeed === 1);
+      $("sp3").classList.toggle("on", S.simSpeed === 3);
+    };
+  });
+
+  // ---------- ลำดับรอบคานส่งไข่ (ตาม AI-Brief §2) ----------
+  // 1. คานเดิน → 2. F1/KB ปัด → 3. K0 ดีด (ทุก 2 รอบ) → 4. อ่าน load cell (นิ่ง) → 5. K1 ปัด A
+  let phaseT = 0;
+  let stageFlag = 0;
+  let kickedThisCycle = {};
+
+  function pushLog(egg, dest, note) {
+    const rec = {
+      id: egg.id,
+      time: nowTimeStr(),
+      lane: egg.lane,
+      ai: egg.ai,
+      sub: egg.sub,
+      conf: egg.conf,
+      w: egg.unreliable || dest === "reject" ? null : egg.w,
+      unreliable: !!egg.unreliable,
+      size: egg.unreliable || dest === "reject" ? null : egg.size,
+      out: dest,
+      note,
+    };
+    S.logs.unshift(rec);
+    if (S.logs.length > 200) S.logs.pop();
+    S.last = rec;
+  }
+
+  function recordExit(k, dest) {
+    const e = S.st[k];
+    if (!e) return;
+    e.out = dest;
+    kickedThisCycle[k] = dest;
+    S.counts[dest]++;
+    S.st[k] = null;
+
+    let note = "";
+    if (dest === "reject") {
+      note = `${SUB_LABEL[e.sub]} · ข้ามตาชั่ง`;
+    } else if (e.unreliable) {
+      S.unreliableCount++;
+      note = "ค่าชั่งเชื่อไม่ได้ → ลง B";
+    } else {
+      if (e.sub === "dirty") {
+        S.dirtyNormalCount++;
+        note = "มีคราบ (นับปกติ)";
+      }
+      S.wSum += e.w;
+      S.wN++;
+      if (e.size && S.sizes[e.size] !== undefined) S.sizes[e.size]++;
+    }
+    pushLog(e, dest, note);
+  }
+
+  let lastTs = performance.now(), secAcc = 0;
+  function loop(now) {
+    const rawDt = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+    const dt = rawDt * S.simSpeed;
+
+    if (S.mode === "run") {
+      rollerPhase += dt;
+      phaseT += dt;
+      secAcc += dt;
+      while (secAcc >= 1) {
+        secAcc -= 1;
+        S.upSec++;
+        renderTop();
+      }
+
+      const cycle = SPEED_MODES[S.speedMode].beamSec;
+      const p = phaseT / cycle;
+
+      // ขั้น 0: คานเดินเลื่อน 1 สถานี (0%–32%)
+      if (p < 0.32) {
+        if (stageFlag !== 1) {
+          stageFlag = 1;
+          kickedThisCycle = {};
+          for (let k = 7; k >= 2; k--) S.st[k] = S.st[k - 1];
+          S.st[1] = null;
+          setPhase(0);
+          renderStations(null, false);
+        }
+      }
+      // ขั้น 1: แขนปัดไข่ F1 (สถานี 3) และ KB (สถานี 7) (32%–50%)
+      else if (p < 0.50) {
+        if (stageFlag !== 2) {
+          stageFlag = 2;
+          setPhase(1);
+          const e3 = S.st[3];
+          if (e3 && e3.ai === "crack" && e3.conf >= S.confTh) recordExit(3, "reject");
+          if (S.st[7]) recordExit(7, "B");
+          renderStations(kickedThisCycle, false);
+          renderTilesAndLast();
+        }
+      }
+      // ขั้น 2: ตัวยกส่งไข่ K0 ดีดคู่ใหม่เมื่อสถานี 1–2 ว่าง (50%–66%)
+      else if (p < 0.66) {
+        if (stageFlag !== 3) {
+          stageFlag = 3;
+          setPhase(2);
+          if (!S.st[1] && !S.st[2]) {
+            S.st[1] = S.cam[0];
+            S.st[2] = S.cam[1];
+            S.s1Count += 2;
+            S.cam = [newEgg("L"), newEgg("R")];
+          }
+          renderStations(kickedThisCycle, false);
+          renderTilesAndLast();
+        }
+      }
+      // ขั้น 3: ทุกอย่างนิ่ง อ่าน load cell สถานี 5 (66%–84%)
+      else if (p < 0.84) {
+        if (stageFlag !== 4) {
+          stageFlag = 4;
+          setPhase(3);
+          const e5 = S.st[5];
+          if (e5) {
+            e5.weighed = true;
+            const badScale = S.forceUnrelNext || Math.random() < 0.015;
+            S.forceUnrelNext = false;
+            if (badScale) {
+              e5.unreliable = true;
+              e5.size = null;
+              toast(`ฟอง #${e5.id}: ค่าชั่งเชื่อไม่ได้ → ลงถาด B`);
+            } else {
+              e5.size = getEggSize(e5.w);
+            }
+          }
+          renderStations(kickedThisCycle, true);
+        }
+      }
+      // ขั้น 4: แขนปัดไข่ K1 ดันถาด A (84%–100%)
+      else if (p < 1.0) {
+        if (stageFlag !== 5) {
+          stageFlag = 5;
+          setPhase(4);
+          const e5 = S.st[5];
+          if (e5 && !e5.unreliable && e5.w >= S.threshold) {
+            recordExit(5, "A");
+          }
+          renderStations(kickedThisCycle, false);
+          renderTilesAndLast();
+          if ($("v-stats").classList.contains("on")) renderStats();
+          if ($("v-log").classList.contains("on")) renderLog();
+        }
+      } else {
+        phaseT -= cycle;
+        stageFlag = 0;
+      }
+    }
+
     if ($("v-run").classList.contains("on")) drawCam($("cam"), false);
     if ($("v-data").classList.contains("on")) drawCam($("cam2"), true);
     requestAnimationFrame(loop);
   }
-  top(); tiles(); stations(null); stats(); dset(); setPhase(4);
+
+  // เรนเดอร์เริ่มต้นทุกหน้า
+  renderTop();
+  renderTilesAndLast();
+  renderStations(null, false);
+  renderStats();
+  renderLog();
+  renderDataset();
+  renderSettings();
+  setPhase(0);
+
+  // URL query เปิดแท็บ/โหมดตรง เช่น ?tab=set&sub=disp&kiosk=1&theme=light
+  const q = new URLSearchParams(location.search);
+  const tabMap = { run: "v-run", stats: "v-stats", log: "v-log", data: "v-data", set: "v-set" };
+  const subMap = { sort: "sub-sort", cal: "sub-cal", disp: "sub-disp" };
+  if (q.get("kiosk") === "1") { document.body.classList.add("kiosk"); fit(); }
+  if (tabMap[q.get("tab")]) showView(tabMap[q.get("tab")]);
+  if (subMap[q.get("sub")]) showSub(subMap[q.get("sub")]);
+  if (q.get("sim") === "estop") showEstopLatched();
+  else if (q.get("sim") === "jam3") showJam3();
+  else if (q.get("sim") === "jamai") showJamAI("none");
+  else if (q.get("sim") === "jamexit") showJamAI("hold");
+
   requestAnimationFrame(loop);
 })();
 </script>
+</body>
+</html>

@@ -779,6 +779,92 @@ for key, ch in DR["chains"].items():
           f"ช่วงยึดกับตู้ {ch['v_fixed'] - ch['v_bend']:.0f} → {ch['v_fixed'] - ch['v_bend'] - DR['travel'] / 2:.0f} มม. · {'OK' if ok else 'FAIL ' + str(hits[:8])}")
 verdict("14 AI drawer cable-chain channels clear over full travel", ok14, f"{len(DR['chains'])} ช่อง · ดึงได้ {DR['travel']:g} มม.")
 
+# ---------------- 15. break beam S1 (ทางเข้าตู้ AI ; L18) / S2 (ทางออกตู้ AI ; L22): ไข่ Ø41 / Ø48 ที่กลิ้งผ่านบังแสงจริง · ไข่ที่พัก / คานพาไป ไม่บังแสง
+EM = P["meta"]["egg"]
+SIZES = {f"Ø{EM['diameter']:g}": (EM["length"] / 2, EM["diameter"] / 2), f"Ø{EM['min_diameter']:g}": (EM["min_length"] / 2, EM["min_diameter"] / 2)}
+BEAM_R = 2.5                                         # รัศมีหลอด 5 มม. (แสงกว้างราวหน้าหลอด)
+MIN_CHORD = 10.0                                     # ไข่ต้องบังแนวแสงยาวอย่างน้อยเท่านี้ (2 เท่าหน้าหลอด) จึงนับว่าบังชัด
+AXIS_LIFT = 1.0                                      # แกนแสงต้องสูงกว่าผิวทางลาดอย่างน้อยเท่านี้ (ผิวล่างหลอดลงในรอยบากขอบทางลาดได้ ; ผู้ใช้ 2026-12-20)
+SIDE_MIN = 1.0                                       # ไข่กลิ้งเบียดผนังฝั่งหลอดสุด ต้องห่างหลอดอย่างน้อยเท่านี้ (ไม่ติด)
+RAMP_OF = {"s1": "ai.{L}.ramp", "s2": "ai.{L}.exit.ramp.out"}
+print(f"== 15. break beam S1 / S2: ไข่ {' / '.join(SIZES)} ที่กลิ้งผ่านบัง ≥ {MIN_CHORD:g} มม. · แกนแสงเหนือทางลาด ≥ {AXIS_LIFT:g} · ไข่เบียดขอบเลนห่างหลอด ≥ {SIDE_MIN:g} · ไข่พัก / คานพา ห่างแนวแสง ≥ {BEAM_R:g} มม. ==")
+def beam_of(sn, L):
+    tx, rx = parts[f"ai.{L}.{sn}.tx"], parts[f"ai.{L}.{sn}.rx"]
+    assert tx["shape"] == rx["shape"] == "cylinder" and tx["axis"] == rx["axis"] == "x", f"{sn} {L}: หลอดต้องเป็นทรงกระบอกแกน X"
+    (ct, cr) = tx["center"], rx["center"]
+    assert abs(ct[1] - cr[1]) < 0.05 and abs(ct[2] - cr[2]) < 0.05, f"{sn} {L}: ตัวส่ง/ตัวรับไม่อยู่แนวเดียวกัน"
+    s = 1 if ct[0] < cr[0] else -1
+    x0, x1 = ct[0] + s * tx["length"] / 2, cr[0] - s * rx["length"] / 2
+    return min(x0, x1), max(x0, x1), ct[1], ct[2]
+def ramp_top(pid, y):
+    p = parts[pid]; assert p["shape"] == "prism" and p["plane"] == "yz"
+    (y0, z0), (y1, z1) = p["points"][0], p["points"][1]
+    assert min(y0, y1) - 1e-6 <= y <= max(y0, y1) + 1e-6, f"{pid}: แนวแสง Y {y} อยู่นอกทางลาด"
+    return z0 + (z1 - z0) * (y - y0) / (y1 - y0)
+def lane_x(sn, L):
+    """ขอบเลนตาม X ที่ไข่เบียดได้: S1 = ทางลาดเข้า (รวมแถบขอบรอบรอยบาก .nN) · S2 = ช่องเลนของผนังหลังตู้ AI"""
+    if sn == "s1":
+        ex = [parts[pid]["extrude"] for pid in parts if pid == f"ai.{L}.ramp" or fnmatch.fnmatch(pid, f"ai.{L}.ramp.n*")]
+        return min(e[0] for e in ex), max(e[1] for e in ex)
+    p = parts[f"ai.wall.back.low.{L}"]
+    return p["min"][0], p["max"][0]
+def side_gap(sn, L, pid, a_, b_):
+    """ไข่ (ทรงรี a_ ตามแกน X, b_) กลิ้งตามทางลาดโดยปลายไข่ชิดขอบเลนฝั่งหลอด pid : ระยะผิวไข่–ผิวหลอดที่ใกล้สุดตลอดทางกลิ้ง
+    หน้าตัดที่ X ใด ๆ เป็นวงกลมรัศมี rho(X) เลื่อนตามเส้นขนานผิวทางลาด (สูง b_ ตามแนวตั้งฉาก) → ใกล้สุดที่ปลายหลอด"""
+    c = parts[pid]; cx, cy, cz = c["center"]; h = c["length"] / 2
+    e0, e1 = lane_x(sn, L)
+    xc = e0 + a_ if cx < (e0 + e1) / 2 else e1 - a_
+    tip = cx + h if xc > cx else cx - h
+    rp = parts[RAMP_OF[sn].format(L=L)]; (y0, z0), (y1, z1) = rp["points"][0], rp["points"][1]
+    cos_t = abs(y1 - y0) / math.hypot(y1 - y0, z1 - z0)
+    d_perp = b_ - (cz - ramp_top(RAMP_OF[sn].format(L=L), cy)) * cos_t   # แกนหลอด → เส้นกึ่งกลางไข่ที่กลิ้ง
+    rho = b_ * math.sqrt(max(0.0, 1 - ((tip - xc) / a_) ** 2))
+    return d_perp - rho - c["radius"], abs(tip - (e0 if cx < (e0 + e1) / 2 else e1))
+th15, ph15 = np.meshgrid(np.linspace(0, math.pi, 49), np.linspace(0, 2 * math.pi, 96, endpoint=False))
+unit15 = np.stack([np.sin(th15) * np.cos(ph15), np.sin(th15) * np.sin(ph15), np.cos(th15)], -1).reshape(-1, 3)
+def beam_gap(q, bm):
+    """ระยะใกล้สุดจากผิวไข่ (จุด q) ถึงแกนแสง ในช่วงระหว่างปลายหลอด (ลบ = แกนแสงทะลุเนื้อไข่)"""
+    x0, x1, yb, zb = bm
+    m = (q[:, 0] >= x0) & (q[:, 0] <= x1)
+    if not np.any(m): return 1e9
+    return float(np.min(np.hypot(q[m, 1] - yb, q[m, 2] - zb)))
+rest_pos = []                                        # ไข่ที่พักนิ่งทุกจุดใน animation (หมุดกั้น ร่องลูกกลิ้ง แท่นพัก ถาด ...)
+for sq in A["sequences"]:
+    for kf in sq["keyframes"]:
+        if kf.get("rest") and "pos" in kf.get("egg", {}): rest_pos.append((sq["id"], kf["t"], tuple(kf["egg"]["pos"])))
+carry = []                                           # ไข่ที่คานพาไปตามแถวสถานี (ท่าเดียวกับข้อ 4b)
+for k, v_st in {int(k): v for k, v in ST0["v"].items()}.items():
+    if k >= 7: continue
+    for f in np.linspace(0, 1, 25):
+        a = -phr + 2 * phr * f
+        carry.append((k, f, (OFF - (v_st - Lr * (math.sin(a) + math.sin(phr))), ST0["u"] - U0, ST0["z"] + BM0["egg_lifted"] + Lr * (math.cos(a) - math.cos(phr)))))
+ok15 = True
+for sn in ("s1", "s2"):
+    for L in ("L", "R"):
+        bm = beam_of(sn, L); x0, x1, yb, zb = bm
+        rz = ramp_top(RAMP_OF[sn].format(L=L), yb)
+        lift = zb - rz
+        xc = (x0 + x1) / 2
+        txt = []; ok = lift >= AXIS_LIFT
+        for nm, (a_, b_) in SIZES.items():
+            dz = zb - (rz + b_)                      # ไข่วางบนผิวทางลาด กึ่งกลางเลน
+            chord = 2 * a_ * math.sqrt(max(0.0, 1 - (dz / b_) ** 2))
+            chord = min(chord, x1 - x0)
+            ok &= chord >= MIN_CHORD; txt.append(f"{nm} บัง {chord:.0f}")
+        sides = []
+        for role in ("tx", "rx"):
+            gs = [side_gap(sn, L, f"ai.{L}.{sn}.{role}", a_, b_) for a_, b_ in SIZES.values()]
+            g = min(x[0] for x in gs); ok &= g >= SIDE_MIN
+            sides.append(f"{role} ยื่น {gs[0][1]:.1f} ห่าง {g:.1f}")
+        big = np.array([EGG[1], EGG[0], EGG[2]])
+        g_rest = min(((beam_gap(unit15 * big + np.array(pos), bm), f"{sid}@{t:g}") for sid, t, pos in rest_pos), key=lambda x: x[0])
+        g_carry = min(((beam_gap(unit15 * big + np.array(pos), bm), f"สถานี {k} พาไป {f:.2f}") for k, f, pos in carry), key=lambda x: x[0])
+        ok &= g_rest[0] >= BEAM_R and g_carry[0] >= BEAM_R
+        ok15 &= ok
+        print(f"  {sn.upper()} เลน{'ซ้าย' if L == 'L' else 'ขวา'}: แนวแสง Y {yb:.1f} Z {zb:.1f} ยาว {x1 - x0:.1f} · แกนแสงเหนือทางลาด {lift:.1f} · {' · '.join(txt)} · ไข่เบียดขอบ {' / '.join(sides)} มม. · "
+              f"ไข่พักใกล้สุด {g_rest[0]:.1f} ({g_rest[1]}) · คานพาใกล้สุด {g_carry[0]:.1f} ({g_carry[1]}) {'OK' if ok else 'FAIL'}")
+verdict("15 break beam S1 / S2 blocked by rolling eggs, clear of edge-hugging / resting / carried eggs", ok15)
+
 print("\n== สรุป ==")
 for name, ok, detail in summary:
     print(f"  {'✅' if ok else '❌'} {name}{'  — ' + detail if detail else ''}")

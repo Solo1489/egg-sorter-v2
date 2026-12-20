@@ -91,9 +91,11 @@ materials = {
     "pcb_green":      {"color": "#1f6f3a", "opacity": 1.0, "roughness": 0.6},
     "pcb_blue":       {"color": "#1d4fa0", "opacity": 1.0, "roughness": 0.6},
     "pcb_black":      {"color": "#202020", "opacity": 1.0, "roughness": 0.6},
+    "pcb_red":        {"color": "#b3261e", "opacity": 1.0, "roughness": 0.6, "note": "แผ่นปริ้นหัวเซนเซอร์ IR โมดูล 4 ช่อง (สีแดงตามของจริง)"},
     "pcb_perfboard":  {"color": "#b87333", "opacity": 1.0, "metalness": 0.5, "roughness": 0.45, "note": "แผ่นปริ้นอเนกประสงค์ที่บัดกรีเอง (แผงไฟ servo ; ผู้ใช้ 2026-12-20 สีทองแดง แยกจากโมดูลสำเร็จรูป)"},
     "psu":            {"color": "#9ea3a8", "opacity": 1.0, "metalness": 0.6, "roughness": 0.4},
     "sensor":         {"color": "#111111", "opacity": 1.0, "roughness": 0.6},
+    "ir_led":         {"color": "#dfe6ee", "opacity": 0.9, "roughness": 0.15, "note": "หลอด LED IR 5 มม. ใส (ตัวส่ง)"},
     "led":            {"color": "#ffffff", "opacity": 1.0, "emissive": "#fff6e0", "emissiveIntensity": 1.5},
     "screen_body":    {"color": "#0d0d0f", "opacity": 1.0, "roughness": 0.3},
     "screen_face":    {"color": "#123a6b", "opacity": 1.0, "emissive": "#1e5aa8", "emissiveIntensity": 0.6},
@@ -504,12 +506,91 @@ for L, yc in LANE.items():
     prism(f"ai.{L}.exit.ramp.out", M, f"ทางลาดออก ท่อนนอก (ยึดตาย) ลอดช่องผนังหลัง → แท่นพักไข่สถานี {LANE_ST[L]} (ต่ำกว่าท่อนใน {EXIT_DROP:g} มม. ที่รอยต่อ)", "xz",
           [(EXIT_SEAM[1], z_out0), RAMP1, (RAMP1[0], RAMP1[1] - th3), (EXIT_SEAM[1], z_out0 - th3)], (yc - SPAN, yc + SPAN), "acrylic_clear",
           note="ยึดขอบล่างช่องเลนของผนังหลังตู้ AI")
-    if L == "R":
-        box("ai.R.s1.tx", M, "เซนเซอร์นับไข่เข้า ตัวส่ง (ยึดผนังขวาลิ้นชัก)", (193, END_V[1], 138), (197, END_V[1] + 4, 144), "sensor")
-        box("ai.R.s1.rx", M, "เซนเซอร์นับไข่เข้า ตัวรับ", (193, Y_DIV[0] - 4, 138), (197, Y_DIV[0], 144), "sensor")
-    else:
-        box("ai.L.s1.tx", M, "เซนเซอร์นับไข่เข้า ตัวส่ง", (193, Y_DIV[1], 138), (197, Y_DIV[1] + 4, 144), "sensor")
-        box("ai.L.s1.rx", M, "เซนเซอร์นับไข่เข้า ตัวรับ", (193, Y_IN - 2, 138), (197, Y_IN + 2, 144), "sensor")
+
+# S2 เซนเซอร์ไข่ออกตู้ AI (L22 ; ผู้ใช้ 2026-12-20): โมดูล IR 4 ช่องรุ่นเดียวกับ S1 (หัวเล็ก 25 × 12 ตามร้าน) หันหน้าเข้าหากันข้ามเลนเป็น break beam
+#   แนวแสงอยู่หลังผนังหลังตู้ AI เหนือทางลาดออกท่อนนอก → จับไข่ค้างที่ม่านยาง / รอยต่อทางลาด / ปลายทางลาด ; ชิ้นยึดตาย (ไม่อยู่ในลิ้นชัก สายไม่ต้องวิ่งตามรางกระดูกงู)
+#   หลอดของหัวเล็กมาจากร้านถูกดัดนอนชี้ออกปลายแผ่น (ใช้วางราบ) → ดัดกลับตั้งฉากกับแผ่นแบบตอนบัดกรี (ผู้ใช้ 2026-12-20) แผ่นปริ้นตั้งขนานขอบเลน หลอดชี้ข้ามเลน
+#   แผ่นตั้ง (สูง 25 ตาม z × กว้าง 12 ตามทิศไข่ไหล) ในซอง PETG ติดผิวหลังผนังหลังตู้ AI ; หลอดที่ใช้อยู่ที่ขอบบนแผ่น ฝั่งชิดผนัง (ห่างไข่ที่พักบนแท่นมากกว่า)
+#   หลอดที่ไม่ใช้ (ตัวรับของหัวส่ง / LED ของหัวรับ) ตัดทิ้ง (ผู้ใช้ 2026-12-20) → ไม่มีชิ้นยื่นเข้าเลนเกินจำเป็น
+#   แนวแสงต่ำ: กึ่งกลางหลอดสูงกว่าผิวทางลาด BEAM_LIFT (ผู้ใช้ 2026-12-20) → ไข่ที่เบียดขอบเลนไม่ชนหลอด ; ผิวล่างหลอดต่ำกว่าผิวทางลาด → บากขอบทางลาดใต้หลอด (ทะลุ)
+#   ตัวกลาง 2 แผ่น (ตัวรับเลนขวา + ตัวส่งเลนซ้าย) หันหลังชนกันมีแผ่นกั้นบางในช่องระหว่างทางลาดสองเลน · ขนาดหลอด / แผ่น / ขาต่อ เป็นค่าประมาณ รอวัดของจริง
+BEAM_LIFT = 1.5                                        # กึ่งกลางหลอด S1 / S2 สูงกว่าผิวทางลาดที่แนวแสง
+NOTCH_PAD = 0.5                                        # ระยะเผื่อรอยบากทางลาด / รูหลอด รอบหลอด
+
+def clip_u(pts, lo, hi):
+    """ตัดรูปหลายเหลี่ยมนูน (u, z) ให้เหลือช่วง lo ≤ u ≤ hi"""
+    def half(poly, k, ge):
+        out = []
+        for i, p in enumerate(poly):
+            q = poly[(i + 1) % len(poly)]
+            ip, iq = (p[0] >= k, q[0] >= k) if ge else (p[0] <= k, q[0] <= k)
+            if ip: out.append(tuple(p))
+            if ip != iq:
+                out.append((k, p[1] + (k - p[0]) / (q[0] - p[0]) * (q[1] - p[1])))
+        return out
+    poly = half(half(pts, lo, True), hi, False)
+    area = sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly))) / 2 if len(poly) >= 3 else 0
+    return poly if abs(area) > 1e-3 else []
+
+def notch(pid, ur, vr, why):
+    """บากทะลุแถบขอบของทางลาด (prism ระนาบ xz) ช่วง u ur × v vr ; ชิ้นหลักคง id (หน้าตัดเดิม แคบลง) แถบขอบรอบรอยบาก = .nN"""
+    p = next(q for q in parts if q["id"] == pid)
+    e0, e1 = p["extrude"]
+    v0, v1 = max(vr[0], e0), min(vr[1], e1)
+    if v1 - v0 <= 1e-6: return
+    at0, at1 = abs(v0 - e0) < 1e-6, abs(v1 - e1) < 1e-6
+    assert at0 or at1, f"{pid}: บากได้เฉพาะแถบขอบ"
+    p["extrude"] = [R1(v1), R1(e1)] if at0 else [R1(e0), R1(v0)]
+    us = [x for x, _ in p["points"]]
+    n = 1
+    for lo, hi in ((min(us), ur[0]), (ur[1], max(us))):
+        poly = clip_u(p["points"], lo, hi) if hi > lo else []
+        if not poly: continue
+        while any(q["id"] == f"{pid}.n{n}" for q in parts): n += 1
+        prism(f"{pid}.n{n}", p["module"], p["name"].split(" (แถบขอบ")[0] + f" (แถบขอบรอบรอยบาก{why})", "xz", poly, (v0, v1), p["material"])
+
+RAMP_OUT_TOP = lambda u: z_out0 + (u - EXIT_SEAM[1]) * (RAMP1[1] - z_out0) / (RAMP1[0] - EXIT_SEAM[1])   # ผิวบนทางลาดออกท่อนนอก
+S2_PCB_U = (319.0, 331.0)                              # แผ่นปริ้นตามทิศไข่ไหล (กว้าง 12) ; หน้า 318–319 = รางซองฝั่งผนัง
+S2_PCB_T = 1.6
+S2_EL_R, S2_EL_H = 2.5, 8.6                            # หลอด 5 มม. สูงจากผิวแผ่น (ตั้งตรงแบบตอนบัดกรี)
+S2_EL_U = 322.0                                        # กึ่งกลางหลอดที่ใช้ (ชิดผนัง = แนวแสง)
+S2_Z = RAMP_OUT_TOP(S2_EL_U) + BEAM_LIFT               # แนวแสง
+S2_PCB_Z = (S2_Z + S2_EL_R - 25.0, S2_Z + S2_EL_R)     # สูง 25 ; ขอบบนเสมอขอบบนหลอด
+S2_BACK = 1.2                                          # แผ่นหลังซอง (ข้าง) ; แผ่นกั้นตัวกลาง S2_RIB
+S2_RIB = 1.0
+S2_HDR = ((321.2, 328.8), (S2_PCB_Z[0] - 6.0, S2_PCB_Z[0] + 2.5), 2.5)   # ขาต่อ 3 ขาแบบงอ ที่ขอบล่างแผ่นฝั่งหลอด: ช่วง u × ช่วง z × หนา (ขาชี้ลง)
+_mid = (Y_DIV[0] + Y_DIV[1]) / 2
+S2_PCB_V = {                                           # (เลน, บทบาท) → (ผิวหลังแผ่น, ทิศหลอดชี้เข้าเลน) ; แบบเดียวกับ S1: ตัวส่งเลนขวาข้างขวาสุด ตัวรับเลนซ้ายข้างซ้ายสุด
+    ("R", "tx"): (S2_BACK, +1), ("R", "rx"): (_mid - S2_RIB / 2, -1),
+    ("L", "tx"): (_mid + S2_RIB / 2, +1), ("L", "rx"): (YB - S2_BACK, -1)}
+S2_ROLE = {"tx": ("ตัวส่ง", "LED IR"), "rx": ("ตัวรับ", "ตัวรับ IR")}
+_s2_v = {}
+for (L, role), (vb, sg) in S2_PCB_V.items():
+    vf = vb + sg * S2_PCB_T                            # ผิวหน้าแผ่น (ฝั่งหลอด)
+    th, used = S2_ROLE[role]
+    pid = f"ai.{L}.s2.{role}"
+    edge = LANE_Y[L][0] if sg > 0 else LANE_Y[L][1]
+    tip = vf + sg * S2_EL_H
+    cyl(pid, M, f"เซนเซอร์ไข่ออกตู้ AI (S2) เลน{LNAME[L]} {th}: {used} ตั้งฉากแผ่นปริ้น ชี้ข้ามเลน (หลอดที่ไม่ใช้ของหัวตัดทิ้ง)", (S2_EL_U, vf + sg * S2_EL_H / 2, S2_Z), S2_EL_R, S2_EL_H, "y",
+        "ir_led" if role == "tx" else "sensor", note=f"ยื่นเข้าเลน {abs(tip - edge):.1f} มม. จากขอบช่องเลน ; กึ่งกลางหลอดสูงกว่าผิวทางลาด {BEAM_LIFT:g}")
+    notch(f"ai.{L}.exit.ramp.out", (S2_EL_U - S2_EL_R - NOTCH_PAD, S2_EL_U + S2_EL_R + NOTCH_PAD), sorted((vf, tip + sg * NOTCH_PAD)), f"ใต้หลอด S2 {th}")
+    pv = sorted((vb, vf))
+    box(f"{pid}.pcb", M, f"แผ่นปริ้นหัว S2 เลน{LNAME[L]} {th} (ตั้งขนานขอบเลน ในซอง PETG หลังผนังหลังตู้ AI)", (S2_PCB_U[0], pv[0], S2_PCB_Z[0]), (S2_PCB_U[1], pv[1], S2_PCB_Z[1]), "pcb_red")
+    hv = sorted((vf, vf + sg * S2_HDR[2]))
+    box(f"{pid}.hdr", M, "ขาต่อ 3 ขาแบบงอ (+ / − / สัญญาณ) ชี้ลง สายไปบอร์ดหลักโมดูล IR", (S2_HDR[0][0], hv[0], S2_HDR[1][0]), (S2_HDR[0][1], hv[1], S2_HDR[1][1]), "pcb_black")
+    _s2_v.setdefault("r" if role == "tx" and L == "R" else "l" if role == "rx" and L == "L" else "m", []).extend(pv)
+# ซอง PETG (ผู้ใช้ 2026-12-20 "ทำที่ใส่ให้พอดีกับขนาด"): ติดผิวหลังผนังหลังตู้ AI (กาว + สกรู M2 เข้าเสาผนัง) · แผ่นปริ้นสวมลงจากด้านบนตามร่องในราง 2 ข้าง วางบนบ่า
+#   ข้าง: แผ่นหลังอยู่นอกขอบเลน (ขวาติดเสาตู้หลัง) · ตัวกลาง: แผ่นกั้นบาง S2_RIB ระหว่าง 2 แผ่น · ร่องรางลึก 0.8 (ไม่ได้ขึ้นรูปทรง)
+for nm, vs in _s2_v.items():
+    v0, v1 = min(vs), max(vs)
+    if nm == "r": bp = (0.0, S2_BACK)
+    elif nm == "l": bp = (YB - S2_BACK, YB)
+    else: bp = (_mid - S2_RIB / 2, _mid + S2_RIB / 2)
+    v0, v1 = min(v0, bp[0]), max(v1, bp[1])
+    box(f"ai.wall.back.s2.mount.{nm}", M, "ซอง S2 (PETG): " + ("แผ่นกั้นกลางระหว่าง 2 แผ่นปริ้น" if nm == "m" else "แผ่นหลังซอง"), (S2_PCB_U[0], bp[0], S2_PCB_Z[0]), (S2_PCB_U[1], bp[1], S2_PCB_Z[1]), "petg")
+    box(f"ai.wall.back.s2.ledge.{nm}", M, "ซอง S2 (PETG): บ่ารองขอบล่างแผ่นปริ้น", (S2_PCB_U[0], v0, S2_PCB_Z[0] - 2.0), (S2_PCB_U[1], v1, S2_PCB_Z[0]), "petg")
+    box(f"ai.wall.back.s2.rail.f.{nm}", M, "ซอง S2 (PETG): รางฝั่งผนัง (ร่องสวมขอบแผ่นปริ้น ; ติดผิวหลังเสาผนังหลัง)", (318.0, v0, S2_PCB_Z[0] - 2.0), (S2_PCB_U[0], v1, S2_PCB_Z[1]), "petg")
+    box(f"ai.wall.back.s2.rail.b.{nm}", M, "ซอง S2 (PETG): รางฝั่งแท่นพัก (ร่องสวมขอบแผ่นปริ้น)", (S2_PCB_U[1], v0, S2_PCB_Z[0] - 2.0), (S2_PCB_U[1] + 1.0, v1, S2_PCB_Z[1]), "petg")
 
 # ลูกกลิ้ง: เพลา 2 เส้นยาวทะลุทั้งสองเลน (ผู้ใช้ 2026-11-22: N20 ตัวเดียว ; พิมพ์น้อยที่สุด)
 # เพลา 1 (ขับ) ต่อ N20 ฝั่งซ้ายผ่านข้อต่อยืดหยุ่น KR459 3→4 มม. ; เพลา 2 หมุนฟรี ; ลูกกลิ้งทั้ง 4 ลูกติดกาวกับเพลาของตัวเอง
@@ -541,6 +622,79 @@ box("ai.drawer.end.f", M, f"{SIDE_R}: ช่วงหน้า เหนือ�
     (FRAME_WALL_U0, END_V[0], FRAME_NOTCH[1]), (FRAME_NOTCH[0], END_V[1], SPLIT_Z), "petg")
 box("ai.drawer.end.t", M, f"{SIDE_R}: ช่วงท้าย (บากล่างหลบปีกรางหลัง)",
     (FRAME_LIP[0], END_V[0], FRAME_LIP[1]), (FRAME_U[1], END_V[1], SPLIT_Z), "petg")
+# S1 เซนเซอร์นับไข่เข้า (L18 ; แก้ 2026-12-20 ตามผู้ใช้ แบบเดียวกับ S2 L22): หัวเล็กดัดหลอดกลับตั้งฉากแผ่นแบบตอนบัดกรี · หลอดที่ไม่ใช้ตัดทิ้ง · ไม่ใช้ขาต่อ (บัดกรีสายตรง เดินในโครง)
+#   แนวแสงต่ำ: กึ่งกลางหลอดสูงกว่าผิวทางลาดเข้า BEAM_LIFT · บากขอบทางลาดเข้าใต้หลอด · แผ่นปริ้นฝังลึก หลอดยื่นเข้าเลนแค่ ~5 มม. (ไข่ที่เบียดขอบเลนไม่ชนหลอด)
+#   ตัวส่งเลนขวา: ยึดกับตู้ (ไม่อยู่ในลิ้นชัก) แผ่นสวมช่องเจาะในผนังขวาอะคริลิก ปิดหลังด้วยแผ่น PETG เสมอผิวนอก · หลอดลอดช่องห่าง 0.5 + รูผนังขวาลิ้นชัก
+#     ลิ้นชักเลื่อนตามแนวแกนหลอด → ดึงลิ้นชักออก รูผนังขวาลิ้นชักถอดพ้นปลายหลอดเอง (สายวิ่งในตู้ ไม่ผ่านรางกระดูกงู)
+#   ตัวรับเลนขวา + ตัวส่งเลนซ้าย: ฝังในช่องแกนกลาง (หนา 5) วางเหลื่อมกันตามทิศไข่ไหล แผ่นละฝั่ง เหลือแผ่นกั้นกลาง 1.8 ; หลอดลอดรูในแกนกลางไปอีกเลน
+#   ตัวรับเลนซ้าย: บ่านูน PETG นอกหน้าลิ้นชัก (แผ่นปริ้นอยู่นอกผนัง) หลอดลอดรูหน้าลิ้นชัก ; แผ่นอยู่หน้าฉากยึด N20 / ข้อต่อ
+#   แนวแสงเลนซ้าย u 193 / เลนขวา u 205 (ต่างกันเพราะแผ่นตัวกลางวางเหลื่อม) ; ขนาดหลอด / แผ่น เป็นค่าประมาณ รอวัดของจริง
+S1_EL_U = {"L": 193.0, "R": 205.0}                     # แนวแสง (กึ่งกลางหลอดที่ใช้ ห่างขอบแผ่น 3)
+S1_Z = {L: RAMP_IN_TOP(u) + BEAM_LIFT for L, u in S1_EL_U.items()}
+S1_PCB_Z = {L: (z + S2_EL_R - 25.0, z + S2_EL_R) for L, z in S1_Z.items()}
+S1_PCB_U = {"L": (190.0, 202.0), "R": (196.0, 208.0)}  # กว้าง 12 ตามทิศไข่ไหล
+S1_FACE = {                                            # (เลน, บทบาท) → (ผิวหน้าแผ่น = ฐานหลอด, ทิศหลอด, ผิวผนังฝั่งเลน)
+    ("R", "tx"): (3.0, +1, END_V[1]),                  # แผ่น v 1.4–3.0 ในช่องผนังขวาอะคริลิก (หนา 3) ; ฝาปิด PETG v 0–1.4
+    ("R", "rx"): (Y_DIV[1] - S2_PCB_T, -1, Y_DIV[0]),  # แผ่นชิดผิวแกนกลางฝั่งเลนซ้าย หลอดลอดแกนกลางไปเลนขวา
+    ("L", "tx"): (Y_DIV[0] + S2_PCB_T, +1, Y_DIV[1]),  # แผ่นชิดผิวแกนกลางฝั่งเลนขวา หลอดลอดแกนกลางไปเลนซ้าย
+    ("L", "rx"): (YB, -1, YB - 3)}                     # แผ่นนอกหน้าลิ้นชัก v 163–164.6 ในบ่านูน
+S1_POCKET = {("R", "tx"): ["ai.wall.right.a"], ("R", "rx"): ["ai.divider", "ai.shaft.mid"], ("L", "tx"): ["ai.divider", "ai.shaft.mid"], ("L", "rx"): []}
+S1_HOLE = {("R", "tx"): ["ai.drawer.end.f"], ("R", "rx"): ["ai.divider", "ai.shaft.mid"], ("L", "tx"): ["ai.divider", "ai.shaft.mid"], ("L", "rx"): ["ai.drawer.front"]}
+S1_WHERE = {("R", "tx"): "ช่องผนังขวาตู้ AI (ยึดกับตู้ ไม่อยู่ในลิ้นชัก)", ("R", "rx"): "ช่องแกนกลางลิ้นชัก ฝั่งเลนซ้าย", ("L", "tx"): "ช่องแกนกลางลิ้นชัก ฝั่งเลนขวา", ("L", "rx"): "บ่านูนนอกหน้าลิ้นชัก"}
+
+def carve(prefixes, hmn, hmx, why):
+    """เจาะช่องสี่เหลี่ยม (กรอบสร้าง) ออกจากกล่องที่ id ขึ้นต้นด้วย prefixes → แบ่งเป็นกล่องรอบช่อง ; ชิ้นใหญ่สุดคง id เดิม ที่เหลือ .pN"""
+    global parts
+    out = []
+    for q in parts:
+        if q["shape"] != "box" or not any(q["id"] == x or q["id"].startswith(x + ".p") for x in prefixes):
+            out.append(q); continue
+        mn, mx = q["min"], q["max"]
+        h0 = [max(mn[i], hmn[i]) for i in range(3)]; h1 = [min(mx[i], hmx[i]) for i in range(3)]
+        if any(h1[i] - h0[i] <= 1e-6 for i in range(3)):
+            out.append(q); continue
+        sl = [((mn[0], mn[1], mn[2]), (h0[0], mx[1], mx[2])), ((h1[0], mn[1], mn[2]), (mx[0], mx[1], mx[2])),
+              ((h0[0], mn[1], mn[2]), (h1[0], h0[1], mx[2])), ((h0[0], h1[1], mn[2]), (h1[0], mx[1], mx[2])),
+              ((h0[0], h0[1], mn[2]), (h1[0], h1[1], h0[2])), ((h0[0], h0[1], h1[2]), (h1[0], h1[1], mx[2]))]
+        sl = [(a, b) for a, b in sl if all(b[i] - a[i] > 1e-6 for i in range(3))]
+        sl.sort(key=lambda ab: -((ab[1][0] - ab[0][0]) * (ab[1][1] - ab[0][1]) * (ab[1][2] - ab[0][2])))
+        base = next(x for x in prefixes if q["id"] == x or q["id"].startswith(x + ".p"))
+        used = {x["id"] for x in parts} | {x["id"] for x in out}
+        for k, (a, b) in enumerate(sl):
+            nq = dict(q, min=[R1(v) for v in a], max=[R1(v) for v in b])
+            if k:
+                n = 1
+                while f"{base}.p{n}" in used: n += 1
+                nq["id"] = f"{base}.p{n}"; used.add(nq["id"])
+                nq["name"] = q["name"].split(" (รอบช่อง")[0] + f" (รอบช่อง{why})"
+            out.append(nq)
+    parts[:] = out
+
+for (L, role), (face, sg, wall) in S1_FACE.items():
+    th, used = S2_ROLE[role]
+    pid = f"ai.{L}.s1.{role}"
+    zb, (pu0, pu1), uc = S1_Z[L], S1_PCB_U[L], S1_EL_U[L]
+    pz0, pz1 = S1_PCB_Z[L]
+    pv = sorted((face - sg * S2_PCB_T, face))
+    tip = face + sg * S2_EL_H
+    hr = S2_EL_R + NOTCH_PAD                           # รัศมีรูลอดหลอด (Ø6 ; ขอบรูเสมอขอบช่องแผ่น)
+    if S1_POCKET[(L, role)]:
+        carve(S1_POCKET[(L, role)], (pu0, pv[0] if role != "tx" or L != "R" else 0.0, pz0), (pu1, pv[1], pz1), f"สวมแผ่น S1 {th}เลน{LNAME[L]}")
+    hv = sorted((face, wall))
+    carve(S1_HOLE[(L, role)], (uc - hr, hv[0], zb - hr), (uc + hr, hv[1], zb + hr), f"รูลอดหลอด S1 {th}เลน{LNAME[L]}")
+    cyl(pid, M, f"เซนเซอร์นับไข่เข้า (S1) เลน{LNAME[L]} {th}: {used} ตั้งฉากแผ่นปริ้น ชี้ข้ามเลน (หลอดที่ไม่ใช้ของหัวตัดทิ้ง)", (uc, face + sg * S2_EL_H / 2, zb), S2_EL_R, S2_EL_H, "y",
+        "ir_led" if role == "tx" else "sensor", note=f"ยื่นเข้าเลน {abs(tip - wall):.1f} มม. จากผิวผนัง ; กึ่งกลางหลอดสูงกว่าผิวทางลาด {BEAM_LIFT:g} ; แผ่นปริ้นใน{S1_WHERE[(L, role)]}")
+    notch(f"ai.{L}.ramp", (uc - S2_EL_R - NOTCH_PAD, uc + S2_EL_R + NOTCH_PAD), sorted((wall, tip + sg * NOTCH_PAD)), f"ใต้หลอด S1 {th}")
+    box(f"{pid}.pcb", M, f"แผ่นปริ้นหัว S1 เลน{LNAME[L]} {th} ({S1_WHERE[(L, role)]} ; บัดกรีสายตรง ไม่มีขาต่อ)", (pu0, pv[0], pz0), (pu1, pv[1], pz1), "pcb_red")
+# ฝาปิดหลังช่องตัวส่ง S1 เลนขวา (PETG เสมอผิวนอกผนังขวาอะคริลิก ฝั่งถาดเสีย ; กาวขอบ)
+box("ai.wall.right.s1cover", M, "ฝาปิดช่องตัวส่ง S1 เลนขวา (PETG ในช่องผนังขวาอะคริลิก เสมอผิวนอก)", (S1_PCB_U["R"][0], 0.0, S1_PCB_Z["R"][0]), (S1_PCB_U["R"][1], 1.4, S1_PCB_Z["R"][1]), "petg")
+# บ่านูนตัวรับ S1 เลนซ้าย นอกหน้าลิ้นชัก (PETG พิมพ์ติดหน้าลิ้นชัก ; แผ่นปริ้นสวมจากด้านบนตามราง 2 ข้าง ฝาหลังกันแสงนอก)
+_bu, _bz = S1_PCB_U["L"], S1_PCB_Z["L"]
+for nm, mn, mx in (("rail.f", (_bu[0] - 1, YB, _bz[0]), (_bu[0], YB + S2_PCB_T, _bz[1])), ("rail.b", (_bu[1], YB, _bz[0]), (_bu[1] + 1, YB + S2_PCB_T, _bz[1])),
+                   ("bot", (_bu[0] - 1, YB, _bz[0] - 1), (_bu[1] + 1, YB + S2_PCB_T, _bz[0])), ("top", (_bu[0] - 1, YB, _bz[1]), (_bu[1] + 1, YB + S2_PCB_T, _bz[1] + 1)),
+                   ("cover", (_bu[0] - 1, YB + S2_PCB_T, _bz[0] - 1), (_bu[1] + 1, YB + S2_PCB_T + 1.4, _bz[1] + 1))):
+    box(f"ai.drawer.s1boss.{nm}", M, "บ่านูนตัวรับ S1 เลนซ้าย นอกหน้าลิ้นชัก (PETG): " + {"rail.f": "รางหน้า", "rail.b": "รางหลัง", "bot": "ขอบล่าง", "top": "ขอบบน", "cover": "ฝาหลังกันแสง"}[nm], mn, mx, "petg")
+
 # คานบน + ฉากสามเหลี่ยม (ผู้ใช้ 2026-12-19 แบบร่าง): คานบนหน้า/หลังของชุดล่างพาดหน้าลิ้นชัก → ผนังขวา (2026-12-20: อยู่ด้านใน ประกบข้างขาคานชุดบนที่อยู่ด้านนอก แบบรางประตูเลื่อน ; หัวคานรับใต้เพดานชุดบนตอนวางบนโต๊ะ)
 #   ฉากสามเหลี่ยมใต้คานที่มุมบน 4 จุด + มุมล่างหลัง 2 จุด + โคนแกนกลาง 2 ข้าง → โครงแข็ง ล็อกระยะกล้อง/ไฟกับลูกกลิ้งคงที่
 #   ไม่มีฉากมุมล่างหน้า: เป็นช่องรางกระดูกงูหน้า
@@ -585,9 +739,11 @@ box("ai.chain.harness.end", M, "ปลายรางกระดูกงูห
 
 # ชิ้นในลิ้นชัก = ชิ้นภายในตู้ AI ที่ยังไม่อยู่ในกลุ่มอื่น (ลูกกลิ้ง / K0 / แขน servo K0 เป็นกลุ่มลูกของลิ้นชัก) ; ทางลาดออกท่อนนอก ราง ปลายยึดรางกระดูกงู อยู่กับตู้
 import re as _re0
-_DRAWER_PAT = _re0.compile(r"ai\.(drawer\..+|[LR]\.(ramp|exit\.ramp|k0\.guide\d|k0\.servo(\..+)?|k0\.mount\..+|candle\..+|s1\..+)|divider|shaft.*|coupler|n20.*|chain\.[a-z]+\.end)$")
+_DRAWER_PAT = _re0.compile(r"ai\.(drawer\..+|[LR]\.(ramp(\.n\d+)?|exit\.ramp|k0\.guide\d|k0\.servo(\..+)?|k0\.mount\..+|candle\..+|s1\..+)|divider(\.p\d+)?|shaft.*|coupler|n20.*|chain\.[a-z]+\.end)$")
 _in_group = {pid for g in groups for pid in g["parts"]}
-DRAWER.extend(p["id"] for p in parts if p["module"] == M and p["id"] not in _in_group and _DRAWER_PAT.match(p["id"]))
+# ตัวส่ง S1 เลนขวายึดกับตู้ (ช่องผนังขวาอะคริลิก) ไม่ไปกับลิ้นชัก
+DRAWER.extend(p["id"] for p in parts if p["module"] == M and p["id"] not in _in_group and _DRAWER_PAT.match(p["id"])
+              and not p["id"].startswith("ai.R.s1.tx"))
 _TOP_PAT = _re0.compile(r"ai\.(top\..+|led\.top\.\d|camera(\..+)?)$")
 # ลำดับคลิก (ผู้ใช้ 2026-12-20): ลิ้นชักออก 1 ขั้น (OUT) ก่อนจึงคลิกชุดบนได้ → คลิกชุดบน: ลิ้นชักออกสุด (REMOVED) แล้วชุดบนออก 1 ขั้น (OUT)
 #   → คลิกอีกครั้ง ชุดบนออกสุดซ้อนบนลิ้นชักนอกตู้ (REMOVED) → คลิกชุดบนอีก = ถอยทีละขั้น (handle_steps เดินไป-กลับ) ; คลิกลิ้นชัก = เก็บเข้าทั้ง 2 ชุดทันที
@@ -1113,12 +1269,36 @@ VIS_W, VIS_H = 154.21, 85.92
 box("disp.body", M, "จอสัมผัส LAFVIN 7\" IPS DSI 800×480 (~193×111×8 ; ไฟเลี้ยงจากขา GPIO ของ Pi)", (DXF, DYC - D_W / 2, 253 - D_T), (DXF + D_H, DYC + D_W / 2, 253), "screen_body", transform={"rotate": rot})
 box("disp.face", M, f"จอภาพ {VIS_W:g}×{VIS_H:g} (800×480)", (DXF + (D_H - VIS_H) / 2, DYC - VIS_W / 2, 252.8), (DXF + (D_H + VIS_H) / 2, DYC + VIS_W / 2, 253.2), "screen_face", transform={"rotate": rot})
 box("disp.pi5", M, "Raspberry Pi 5 + Active Cooler (ยึดเสาหลังจอ ต่อสาย DSI 160 มม.)", (DXF + D_H / 2 - 28, DYC - 42.5, 253 - D_T - 6 - 26), (DXF + D_H / 2 + 28, DYC + 42.5, 253 - D_T - 6), "pcb_green", transform={"rotate": rot})
-_s, _c, _t = math.sin(math.radians(TILT)), math.cos(math.radians(TILT)), math.tan(math.radians(TILT))
-_bx0, _bz0 = D_T * _s, 253 - D_T * _c                 # มุมล่างหลังของจอ (หลังหมุน) = ปลายล่างของขอบเอียงฉาก
-_bx1 = D_H * _c + D_T * _s                             # ปลายบนของหลังจอ
-for nm, (y0, y1) in {"r": (5, 10), "l": (YB - 10, YB - 5)}.items():
-    prism(f"disp.bracket.{nm}", M, "ฉากแท่นจอ 35°", "xz",
-          [(DXF + _bx0, 235), (DXF + _bx1, 235), (DXF + _bx1, _bz0 + (_bx1 - _bx0) * _t), (DXF + _bx0, _bz0)], (y0, y1), "acrylic_black")
+_s, _c = math.sin(math.radians(TILT)), math.cos(math.radians(TILT))
+# โครงแท่นจอตัว L + ครีบมุม (ผู้ใช้ 2026-12-20: แทนฉากสามเหลี่ยมเต็มแผ่น ; ฐานไม่ยื่นออกนอกตู้ ; แขนขึ้นตรงแล้วหักเข้ารูตอนปลาย) ข้างละชิ้น PETG พิมพ์ชิ้นเดียว
+#   มองด้านข้างเป็นตัว L: ขานอนวางบนหลังคา (สกรู 2 ตัว) ยื่นไปรับรูน็อตล่างหลังจอ · ขาตั้งด้านหลังขึ้นตรงไปรับรูน็อตบน · จอ = ด้านเฉียงปิดเป็นสามเหลี่ยม
+#   ครีบสามเหลี่ยมที่มุมระหว่างขานอนกับขาตั้ง กันขาตั้งโยกเวลากดจอ
+#   มองจากหน้าเครื่องแขนตั้งตรงในแนวฐาน (อยู่ในขอบหลังคา) · ที่ปลายแขนมีแผ่นหักออกข้าง แนบหลังจอ ไปถึงรูน็อตที่อยู่นอกขอบหลังคาข้างละ ~7 มม. (จอกว้างกว่าตู้)
+#   ตำแหน่งรู (ห่างขอบจอ DH_IN) เป็นค่าประมาณ รอวัดจอจริง ; น็อตผ่านเสาทองแดงหลังจอเข้าแผ่นปลายแขน
+DH_IN = 8.0                                            # รูน็อตห่างขอบจอ
+D_PAD, D_PAD_T = 10.0, 5.0                             # แผ่นปลายแขน กว้าง 10 ตามแนวจอ หนา 5 (ยาวตาม v จากรูน็อตถึงแนวแขน)
+D_LEG_Z = 10.0                                         # ขานอนสูงจากหลังคา
+D_GUSSET = 15.0                                        # ครีบมุม (ขาสามเหลี่ยม)
+D_ARM_V, D_FOOT_IN = 8.0, 2.0                          # แขนกว้างตาม v / ห่างขอบหลังคา
+ROOF_Z = 235.0
+_B = (DXF + D_T * _s, 253 - D_T * _c)                  # มุมล่างหลังของจอ (หลังหมุน)
+_on = lambda d: (_B[0] + d * _c, _B[1] + d * _s)       # จุดบนผิวหลังจอ ห่างขอบล่าง d
+_h = {"lo": DH_IN, "hi": D_H - DH_IN}
+_p1, _p2 = _on(_h["lo"] - D_PAD / 2), _on(_h["lo"] + D_PAD / 2)   # หน้าแปะรูล่าง (บนผิวหลังจอ)
+_q1, _q2 = _on(_h["hi"] - D_PAD / 2), _on(_h["hi"] + D_PAD / 2)   # หน้าแปะรูบน
+_lz = ROOF_Z + D_LEG_Z
+_lt = [(_p1[0], ROOF_Z), _p1, _p2, (_p2[0] + (_p2[1] - _lz), _lz),   # ขานอน: หน้าตั้ง → แปะรูล่าง → ลาดลงถึงผิวบนขานอน
+       (_q1[0] - D_GUSSET, _lz), (_q1[0], _lz + D_GUSSET),          # ครีบมุม
+       _q1, _q2, (_q2[0], ROOF_Z)]                                  # ขาตั้ง → แปะรูบน → หลังขาตั้งลงหลังคา
+for nm, sg in (("r", -1), ("l", +1)):
+    hv = DYC + sg * (D_W / 2 - DH_IN)                  # แนวรูน็อตจอ (นอกขอบหลังคา)
+    fv = (D_FOOT_IN, D_FOOT_IN + D_ARM_V) if sg < 0 else (YB - D_FOOT_IN - D_ARM_V, YB - D_FOOT_IN)
+    prism(f"disp.bracket.{nm}", M, "โครงแท่นจอตัว L + ครีบมุม (ขานอนบนหลังคา สกรู 2 ตัว → รูล่าง · ขาตั้ง → รูบน ; อยู่ในขอบหลังคา)", "xz", _lt, fv, "acrylic_black",
+          note=f"แนวรูน็อตจอ v {hv:.1f} ; รูห่างขอบจอ {DH_IN:g} (ประมาณ รอวัด)")
+    tv = (hv - D_PAD / 2, fv[1]) if sg < 0 else (fv[0], hv + D_PAD / 2)
+    for k, h in _h.items():
+        box(f"disp.bracket.{nm}.tab.{k}", M, f"แผ่นปลายแขน{'ล่าง' if k == 'lo' else 'บน'} หักออกข้างแนบหลังจอ ถึงรูน็อต{'ล่าง' if k == 'lo' else 'บน'}ของจอ",
+            (DXF + h - D_PAD / 2, tv[0], 253 - D_T - D_PAD_T), (DXF + h + D_PAD / 2, tv[1], 253 - D_T), "petg", transform={"rotate": rot})
 
 # ------------------------------------------------------------------ base
 def part_points(p):
@@ -1207,7 +1387,7 @@ labels = [
     {"text": "แผงปุ่ม E-STOP / START", "pos": [U_FRONT - 40, Y_MID, 120]},
 ]
 
-# เลขอุปกรณ์ (ผู้ใช้ 2026-11-23): SV1–SV9 = servo 9 ตัวเรียงตามทางไข่ไหล · E1–E19 = อุปกรณ์ไฟฟ้า/อิเล็กทรอนิกส์ (E18–E19 แผงไฟ servo เพิ่ม 2026-11-24)
+# เลขอุปกรณ์ (ผู้ใช้ 2026-11-23): SV1–SV9 = servo 9 ตัวเรียงตามทางไข่ไหล · E1–E20 = อุปกรณ์ไฟฟ้า/อิเล็กทรอนิกส์ (E18–E19 แผงไฟ servo เพิ่ม 2026-11-24 ; E20 S2 เพิ่ม 2026-12-20)
 # เป็นเลขเรียก ไม่ใช่ขา GPIO (สเปกยังไม่กำหนดผังขา) · ไม่ใช้ "S" เพราะ S1 = เซนเซอร์นับไข่เข้า · parts = ชิ้นที่ใช้วางป้าย (ป้ายอยู่กึ่งกลางชิ้นเหล่านี้)
 def dev(did, kind, name, model, part_ids, drives=None):
     d = {"id": did, "kind": kind, "name": name, "model": model, "parts": part_ids}
@@ -1242,6 +1422,7 @@ devices = [
     dev("E17", "electronics", "ปุ่มเริ่ม/พัก", "START/PAUSE มีไฟ", ["btn.start.cap"]),
     dev("E18", "electronics", "แผงไฟ servo SV5–SV9 (ตู้หลัง)", "แผ่นปริ้นบัดกรีเอง 5×7 ซม. แถว 5V/GND + C 2200 µF 16V", ["cab.bus.servo", "cab.bus.servo.cap"]),
     dev("E19", "electronics", "แผงไฟ servo SV1–SV4 (ใต้ถาดป้อน)", "แผ่นปริ้นบัดกรีเอง 5×7 ซม. แถว 5V/GND + C 2200 µF 16V", ["bay.bus.servo", "bay.bus.servo.cap"]),
+    dev("E20", "electronics", "เซนเซอร์ไข่ออกตู้ AI S2 ×2 คู่ (หลังผนังหลังตู้ AI ; L22)", "IR break beam 4 ช่อง", ["ai.L.s2.tx", "ai.L.s2.rx", "ai.R.s2.tx", "ai.R.s2.rx"]),
 ]
 _part_ids = {p["id"] for p in parts}
 _group_ids = {g["id"] for g in groups}
@@ -1258,7 +1439,7 @@ PRINTED = [(r"ai\.[LR]\.k0\.(bar|prong\d|yoke\..+)$", "ตัวยกส่ง�
            (r"st\d\.flipper$", "แขนปัดไข่พิมพ์ มีดุมรับเฟือง servo ในตัว ขอบแตะไข่มน"),
            (r"st\d\.bracket(\.[lr])?$", "ขารับแท่นพักไข่หลังพิมพ์ มีบ่ากำหนดตำแหน่ง"),
            (r"ai\.n20\.mount$", "ฉากยึด N20 พิมพ์ มีตัวรัดมอเตอร์"),
-           (r"disp\.bracket\.[lr]$", "ฉากแท่นจอ 35° พิมพ์ พร้อมเสายึด Pi"),
+           (r"disp\.bracket\.[lr]$", "โครงแท่นจอตัว L + ครีบมุม พิมพ์ชิ้นเดียว (แผ่นปลายขาหักเข้ารูน็อตหลังจอ)"),
            (r"beam\.horn\.(shift|lift)$", "ดุมพิมพ์ต่อเฟือง servo TD-8120MG เข้าแขนโยก (แทนแขน servo ที่แถม ลดระยะคลอน)")]
 for p in parts:
     for pat, why in PRINTED:

@@ -16,7 +16,7 @@ export const VERIFY_TOLERANCE_MM = 0.01;
 export const BUILD_THROUGH_MODULE = 'display';
 
 /** ชิ้นที่นับเป็น "ผนัง" สำหรับปุ่มซ่อนผนังรายโมดูล (ดูจากรูปแบบ id) */
-export const WALL_ID_PATTERN = /\.wall\.|\.(roof|lid|divider)$/;
+export const WALL_ID_PATTERN = /\.wall\.|\.(roof|lid|divider)(\.p\d+)?$/;   // .pN = ชิ้นแกนกลางที่ถูกแบ่งรอบช่องสวมแผ่น S1 (gen.py carve)
 
 /** opacity สูงสุดของอะคริลิกในโหมดโปร่งใส */
 export const GHOST_OPACITY = 0.15;
