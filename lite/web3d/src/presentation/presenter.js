@@ -327,7 +327,7 @@ export function createPresenter({
     eggLayer.setEmphasis(step.eggIndices.length ? step.eggIndices : null);
     player.seek(player.state.time); // วาดไข่ใหม่ด้วยวัสดุที่เน้น
     player.play();
-    highlighter.setFocus(step.focusPartIds);
+    highlighter.setFocus(step.highlightPartIds);
     applyDisplay();
 
     const isOverview = step.range === null;

@@ -10,6 +10,8 @@ const KICK_STATION_VIEW = { elevDeg: 35, azimDeg: -10 };
 const TAIL_SECONDS = 0.8;
 
 export const OVERVIEW_STEP_ID = 'overview';
+/** ชิ้นของจอแสดงผล (โมดูล display) */
+const SCREEN_PART_PATTERN = /^disp\./;
 
 /**
  * ขั้นการทำงาน (ลำดับตามที่ไข่เดินจริง)
@@ -20,6 +22,7 @@ export const OVERVIEW_STEP_ID = 'overview';
  *   view       : ทิศกล้อง (elev/azim แบบเดียวกับ PREVIEW_ISO_VIEW)
  *   ghost      : เปิดโหมดโปร่งใสอัตโนมัติ (ตู้ทึบบังไข่)
  *   scale      : แสดงหน้าจอตาชั่งสถานี 5 (ขั้นอื่นซ่อน เพราะจะเห็นผลชั่งของไข่ฟองอื่นที่ไม่ได้อธิบาย)
+ *   screen     : จอแสดงผลสว่าง (ไม่จาง) แต่ไม่นับเข้ากรอบกล้อง
  *   spin       : ลูกศรหมุนรอบไข่เป็นสีส้ม (ขั้นอื่นเป็นสีเทาจาง ไม่ดึงสายตา)
  *   station    : สถานีปัด { kick: กลุ่มแขนปัด, tray: ถาด, arm / trayText: ข้อความป้าย } → ป้ายที่แขนปัด + ป้ายบนถาด
  *   tags       : ป้ายแคปซูลแบบเดียวกับสถานีปัด { text, parts: [รูปแบบ id], anchor } (แทนป้ายชื่อเดิมที่ลอยทับไข่)
@@ -59,6 +62,7 @@ const STEP_DEFINITIONS = [
     description:
       'ลูกกลิ้งหมุนไข่ให้กล้องเห็นรอบฟอง ถ่ายด้วยไฟบน แล้วส่องไฟจากด้านล่าง (candling) จากนั้น YOLO ตัดสินว่าไข่ดีหรือเสีย แล้วตัวยกส่งไข่ออกไปที่คาน',
     focus: { modules: ['ai'] },
+    screen: true, // AI ตัดสิน → จอโชว์ผล
     track: [
       { seq: 'L_B', nth: 0 },
       { seq: 'R_A', nth: 0 },
@@ -108,6 +112,7 @@ const STEP_DEFINITIONS = [
     description:
       'แท่นพักสถานี 5 อยู่บน load cell ชั่งตอนที่ servo ทุกตัวนิ่ง ถ้าหนัก 65 กรัมขึ้นไปเป็นเกรด A แขนปัดดันลงถาด A ทันที',
     focus: { partIds: [/^st5\./, /^sc\./, /^out\.A/] },
+    screen: true, // จอโชว์น้ำหนัก/เกรด
     track: [{ seq: 'L_A', nth: 0 }],
     range: (seq) => kickRange(seq, 'k1'),
     station: { kick: 'k1', tray: 'A', arm: 'แขนปัดไข่ A', trayText: 'ถาด A' },
@@ -122,6 +127,7 @@ const STEP_DEFINITIONS = [
     description:
       'ชั่งที่สถานี 5 ได้ไม่ถึง 65 กรัม (เกรด B) แขนปัด A จึงไม่ทำงาน คานพาไข่เดินต่อสถานี 6 → 7 แล้วแขนปัดดันลงถาด B',
     focus: { partIds: [/^st[567]\./, /^sc\./, /^out\.B/] },
+    screen: true, // จอโชว์น้ำหนัก/เกรด
     track: [{ seq: 'L_B', nth: 0 }],
     range: (seq) => weighToTrayRange(seq),
     station: { kick: 'kB', tray: 'B', arm: 'แขนปัดไข่ B', trayText: 'ถาด B' },
@@ -239,7 +245,7 @@ export function resolveSteps(animationSpec, partsSpec) {
         ...tagCallouts(definition.tags ?? [], partsSpec),
       ],
     };
-    if (!definition.track) return { ...base, range: null, eggIndices: [], focusPartIds: null, notes: [] };
+    if (!definition.track) return { ...base, range: null, eggIndices: [], focusPartIds: null, highlightPartIds: null, notes: [] };
 
     const eggIndices = definition.track.map((track) => playlistIndexOf(playlist, track));
     // ช่วงเวลาอิงไข่ฟองแรกของขั้น: เวลาใน sequence + เวลาเริ่มของไข่ฟองนั้นใน playlist
@@ -250,11 +256,16 @@ export function resolveSteps(animationSpec, partsSpec) {
       partsSpec.parts.filter((part) => matchesFocus(part, definition.focus)).map((part) => part.id),
     );
     if (focusPartIds.size === 0) throw new Error(`โหมดนำเสนอ: ขั้น "${definition.id}" ไม่มีชิ้นส่วนให้เน้น`);
+    // จอสว่างด้วยแต่ไม่นับเข้ากรอบกล้อง (กล้องจัดตาม focusPartIds เท่านั้น)
+    const highlightPartIds = definition.screen
+      ? new Set([...focusPartIds, ...partsSpec.parts.filter((part) => SCREEN_PART_PATTERN.test(part.id)).map((part) => part.id)])
+      : focusPartIds;
     return {
       ...base,
       range: [Math.max(0, lead.start + start), lead.start + end],
       eggIndices,
       focusPartIds,
+      highlightPartIds,
       notes: notesOf(leadSequence, lead.start, lead.weight_g, partsSpec.meta.grade.threshold_g),
     };
   });

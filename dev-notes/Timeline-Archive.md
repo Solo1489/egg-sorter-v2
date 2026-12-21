@@ -1,7 +1,7 @@
 ---
 tags: [egg-sorter, lite, dev-log]
 created: 2026-11-24
-updated: 2026-12-20
+updated: 2026-12-21
 type: project
 ---
 [[2026-11-24]]
@@ -9,6 +9,18 @@ type: project
 # Egg — Timeline Archive
 
 รายการที่เลื่อนออกจาก [Timeline-Current.md](Timeline-Current.md) (เก็บไว้ 5 รายการล่าสุด) เรียงใหม่ → เก่า
+
+## 2026-12-16 — ล้างไฟล์ที่ไม่ใช้: ลบโมเดล v2, สเปก v3 และเอกสารออกแบบ v2 เหลือ Lite เป็นโมเดลเดียว
+
+- **ที่มา:** ผู้ใช้สั่งเคลียร์ไฟล์ที่ไม่ได้ใช้ โมเดลใช้ Lite ตัวเดียว (v3 ลบด้วย, `Video/` เก็บไว้) · ตรวจก่อนลบว่า `lite/web3d` (vite alias `@spec`, `scripts/verify.mjs`) และ `lite/3d-spec/tools/*.py` อ้างเฉพาะ `lite/3d-spec` ไม่มีการอ้างไป `3d-spec/` หรือ `web3d/` ของ v2
+- **ลบ:** `3d-spec/`, `web3d/` (+ `node_modules` ~65 MB) · `specs/v3-single-track-weighing.md`, `specs/reject-ramp-redesign.md`, `specs/curved-guide-wall.md` · ไฟล์ที่ระบบสร้างเอง `lite/3d-spec/tools/__pycache__/`, `lite/3d-spec/.check.out` · v2 ทั้งชุดยังอยู่ที่ git tag `v2` (`git checkout v2 -- 3d-spec web3d`) ส่วนไฟล์อื่นอยู่ในประวัติ git ก่อน `b8b400e`
+- **`.github/workflows/pages.yml`:** build/verify/deploy เฉพาะ Lite (`path: lite/web3d/dist`) ตัดขั้น v2 และการรวมเว็บ → หน้า `/<repo>/v2/` บน GitHub Pages หายไปหลัง deploy รอบนี้
+- **`README.md`:** ตัดแถว `3d-spec/`, `web3d/` ในตารางโครงสร้าง, ตัดลิงก์ v3/v2 · กฎ AI ข้อ 5 เปลี่ยนเป็น "v2 และเอกสาร v2/v3 ลบแล้ว ดูจาก tag `v2` / ประวัติ git ห้ามนำกลับมาโดยไม่ได้รับคำสั่ง" · หัวข้อ "รุ่นอื่น (ลบแล้ว)" เป็นหมายเหตุ 📦 Archived
+- **`specs/lite-single-lane.md`:** ลิงก์ไฟล์ v3 ในบรรทัดแนะนำเปลี่ยนเป็นข้อความธรรมดา · **L1** "ส่วน v3 พักไว้เป็นรุ่นขยาย" → "และเป็นโมเดลเดียว (v3 และ v2 ลบออกแล้ว 2026-12-16)" (ผู้ใช้สั่ง) · ข้อ D4 / D8 / D10 ของ v3 ที่อ้างในสเปกคงไว้เป็นเหตุผลประกอบ
+- **`AI-Brief.md`:** L1 "v3 พักไว้เป็นรุ่นขยาย" → "Lite เป็นโมเดลเดียว (v3 และ v2 ลบออกแล้ว 2026-12-16)" ให้ตรงกับสเปก
+- **ไม่แตะ:** `lite/` (โค้ดและสเปก), `Plan/`, `specs/lite-bom.xlsx`, `Video/`, `thesis/`, `.venv/`
+- **ตรวจ (Claude รันเองหลังลบ):** `npm run verify` ✅ 888 (คลาดสูงสุด 6.44e-3 มม.) + แอนิเมชัน 6,814 ไม่มี ❌ · `check.py` รอบเต็ม (~30 นาที) จบ exit 0 เห็นผลข้อ 11–14 ✅ (ข้อ 1–10 ถูกตัดเพราะ pipe ผ่าน `tail -5`) · `lite/` ไม่เปลี่ยนเลยตั้งแต่ `51b50d3` ซึ่งรอบเต็มได้ 13/14 (ข้อ 8 ไข่ชนกันใน playlist มีมาก่อน) · commit `b8b400e` push ขึ้น `main` แล้ว GitHub Actions ✅
+- **ค้าง:** กด sync ใน Claude.ai Project (ไฟล์ v2/v3 ที่ลบจะหายจาก Project) · Gemini Notebook อัปโหลดใหม่ 2 ไฟล์: `AI-Brief`, `lite-single-lane` (อีก 8 ไฟล์ไม่เปลี่ยน)
 
 ## 2026-12-05 — บทที่ 1 ปริญญานิพนธ์: เติมอ้างอิง 7 จุด (track changes) + ประเมินก่อนสอบหัวข้อกลางภาค
 

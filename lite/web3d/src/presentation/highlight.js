@@ -36,6 +36,29 @@ export function createHighlighter(machine) {
   const dimmedEdgeMaterial = originalEdgeMaterial?.clone() ?? null;
   if (dimmedEdgeMaterial) dimmedEdgeMaterial.opacity = DIMMED_EDGE_OPACITY;
 
+  /** ภาพ UI บนจอ (ลูกของ disp.face จาก screenUi.js) — หาตอนใช้งาน เพราะอาจถูกแนบหลังสร้าง highlighter */
+  const dimmedScreenByOriginal = new Map();
+  function dimmedScreenOf(material) {
+    if (!dimmedScreenByOriginal.has(material)) {
+      const dimmed = material.clone();
+      dimmed.color.lerp(DIMMED_TINT, DIMMED_TINT_AMOUNT);
+      dimmed.transparent = true;
+      dimmed.opacity = DIMMED_OPACITY;
+      dimmed.depthWrite = false;
+      dimmedScreenByOriginal.set(material, dimmed);
+    }
+    return dimmedScreenByOriginal.get(material);
+  }
+
+  function applyToScreenUi(mesh, isDimmed) {
+    for (const child of mesh.children) {
+      if (!child.userData.isScreenUi) continue;
+      child.userData.originalMaterial ??= child.material;
+      const original = child.userData.originalMaterial;
+      child.material = isDimmed ? dimmedScreenOf(original) : original;
+    }
+  }
+
   return {
     /** @param {Set<string> | null} partIds ชิ้นที่ต้องเน้น ; null = ทุกชิ้นปกติ */
     setFocus(partIds) {
@@ -44,6 +67,7 @@ export function createHighlighter(machine) {
         entry.mesh.material = isDimmed ? dimmedOf(entry.original) : entry.original;
         entry.mesh.castShadow = isDimmed ? false : entry.castShadow;
         if (entry.edges && dimmedEdgeMaterial) entry.edges.material = isDimmed ? dimmedEdgeMaterial : originalEdgeMaterial;
+        applyToScreenUi(entry.mesh, isDimmed);
       }
     },
 

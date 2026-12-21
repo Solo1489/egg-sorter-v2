@@ -1,7 +1,7 @@
 ---
 tags: [egg-sorter, lite, dev-log]
 created: 2026-11-23
-updated: 2026-12-20
+updated: 2026-12-21
 type: project
 ---
 [[2026-11-23]]
@@ -9,6 +9,19 @@ type: project
 # Egg — Timeline Current
 
 Technical development log ของเครื่อง Lite (`lite/3d-spec`, `lite/web3d`, `specs/lite-single-lane.md`) สำหรับ 5 รายการล่าสุดเท่านั้น
+
+## 2026-12-21 — web3d โหมดนำเสนอ: จอในโมเดลจางตามขั้น สว่างเฉพาะขั้น 2 / 5 / 6 โดยไม่เปลี่ยนกรอบกล้อง
+
+- **ที่มา:** ผู้ใช้เห็นว่าภาพ UI บนจอสว่างตลอดทุกขั้นของโหมดนำเสนอ แม้ขั้นที่ไม่เกี่ยวกับจอ (เช่น ขั้น 1 ป้อนไข่) → ขอให้จอจางเหมือนชิ้นอื่น สว่างเฉพาะขั้นที่เหมาะสม: ขั้น 2 ตรวจด้วย AI (จอโชว์ผล AI) · ขั้น 5 ชั่ง + ไข่ A / ขั้น 6 ไข่ B (จอโชว์น้ำหนัก/เกรด) · กล้องต้องอยู่มุมเดิม
+- **web3d:**
+  - `src/presentation/highlight.js`: `setFocus()` จัดการลูกของ mesh ที่มี `userData.isScreenUi` ด้วย (plane ภาพ UI จาก `screenUi.js`) → ขั้นที่ `disp.face` ไม่อยู่ในชุดเน้น ใช้วัสดุจาง (สีเลื่อนไปทาง `DIMMED_TINT` + opacity `DIMMED_OPACITY` + `depthWrite` false) · หา plane ตอนเรียก `setFocus` (ไม่ใช่ตอนสร้าง highlighter) เพราะ `attachScreenUi` อาจแนบทีหลัง · เก็บวัสดุเดิมไว้ใน `userData.originalMaterial`
+  - `src/presentation/steps.js`: ฟิลด์ขั้นใหม่ `screen: true` (ใส่ที่ `inspect`, `grade-a`, `grade-b`) + `SCREEN_PART_PATTERN = /^disp\./` · `resolveSteps()` คืน `highlightPartIds` = `focusPartIds` ∪ ชิ้น `disp.*` เมื่อ `screen` ; ขั้นอื่นเท่ากับ `focusPartIds` ; ภาพรวมเป็น `null`
+  - `src/presentation/presenter.js`: `highlighter.setFocus(step.highlightPartIds)` · กรอบกล้อง (`worldBoxOf(step.focusPartIds)`) ไม่เปลี่ยน
+- **บั๊กที่แก้:**
+  - *จอสว่างทุกขั้น:* plane ภาพ UI เป็นลูกของ `disp.face` แต่ highlighter สลับวัสดุเฉพาะ mesh ใน `partNodes` (และ `MeshBasicMaterial` ไม่ได้รับผลจากการจางของตัวแม่) → ตัวจอจางแต่ภาพบนจอยังสว่าง
+  - *กล้องซูมออก (เกิดระหว่างแก้):* รอบแรกใส่ `/^disp\./` ใน `focus.partIds` ของขั้น 2 / 5 / 6 ทำให้ `worldBoxOf` รวมจอซึ่งอยู่ห่างสถานี 5–7 → แยก "ชิ้นที่เน้น" (`highlightPartIds`) ออกจาก "ชิ้นที่จัดกล้อง" (`focusPartIds`)
+  - `steps.js` กลายเป็น CRLF ปน LF จาก `sed` → แปลงกลับเป็น CRLF ทั้งไฟล์แล้ว
+- **ผลตรวจ:** ผู้ใช้สั่งไม่รันเช็ก (ไม่ได้รัน `npm run verify` / ไม่ได้เปิดเบราว์เซอร์ดู) → ควรเปิดโหมดนำเสนอดูขั้น 1–6 ว่าจอจาง/สว่างถูกขั้น และกรอบกล้องขั้น 2 / 5 / 6 เหมือนเดิม
 
 ## 2026-12-20 — จอในโมเดลขนาดจริง (ขอบบาง 164.9×100) + ภาพ UI ธีมสว่างบนจอ 3D + mockup ธีมสว่างเป็นค่าเริ่มต้น
 
@@ -85,15 +98,3 @@ Technical development log ของเครื่อง Lite (`lite/3d-spec`, `
   - ขั้น 6 (ไข่ B) เริ่มจากสถานีชั่ง (`weighToTrayRange`) ตัวเลขน้ำหนักลอยตามไข่ที่ติดตาม และขั้นทีละขั้นแสดงน้ำหนักเฉพาะไข่ฟองนั้น
 - **โมเดล:** E-STOP หัวเห็ดแดง ⌀40 บิดคลาย ไม่มีไฟ + ป้ายวงกลมเหลือง ⌀60 (`btn.estop.plate/collar/cap/dome/body`) · ช่อง USB-C ย้ายไปผนังซ้ายส่วนล่างหลังขั้วไฟ AC (`bay.usb`) · เสาชั้นวางถาดเป็นแท่งสี่เหลี่ยมเรียบ ท่อสวมในรูเสา (Decision Log 2026-12-19)
 - **ผลตรวจ:** `npm run verify` ✅ · `vite build` ✅ · แคปภาพทุกขั้นด้วย Chrome headless · `check.py` ข้ามตามที่ผู้ใช้สั่ง (ทำให้ E-STOP ชนฉาก L หลุดไปเจอ 20 ธ.ค.)
-
-## 2026-12-16 — ล้างไฟล์ที่ไม่ใช้: ลบโมเดล v2, สเปก v3 และเอกสารออกแบบ v2 เหลือ Lite เป็นโมเดลเดียว
-
-- **ที่มา:** ผู้ใช้สั่งเคลียร์ไฟล์ที่ไม่ได้ใช้ โมเดลใช้ Lite ตัวเดียว (v3 ลบด้วย, `Video/` เก็บไว้) · ตรวจก่อนลบว่า `lite/web3d` (vite alias `@spec`, `scripts/verify.mjs`) และ `lite/3d-spec/tools/*.py` อ้างเฉพาะ `lite/3d-spec` ไม่มีการอ้างไป `3d-spec/` หรือ `web3d/` ของ v2
-- **ลบ:** `3d-spec/`, `web3d/` (+ `node_modules` ~65 MB) · `specs/v3-single-track-weighing.md`, `specs/reject-ramp-redesign.md`, `specs/curved-guide-wall.md` · ไฟล์ที่ระบบสร้างเอง `lite/3d-spec/tools/__pycache__/`, `lite/3d-spec/.check.out` · v2 ทั้งชุดยังอยู่ที่ git tag `v2` (`git checkout v2 -- 3d-spec web3d`) ส่วนไฟล์อื่นอยู่ในประวัติ git ก่อน `b8b400e`
-- **`.github/workflows/pages.yml`:** build/verify/deploy เฉพาะ Lite (`path: lite/web3d/dist`) ตัดขั้น v2 และการรวมเว็บ → หน้า `/<repo>/v2/` บน GitHub Pages หายไปหลัง deploy รอบนี้
-- **`README.md`:** ตัดแถว `3d-spec/`, `web3d/` ในตารางโครงสร้าง, ตัดลิงก์ v3/v2 · กฎ AI ข้อ 5 เปลี่ยนเป็น "v2 และเอกสาร v2/v3 ลบแล้ว ดูจาก tag `v2` / ประวัติ git ห้ามนำกลับมาโดยไม่ได้รับคำสั่ง" · หัวข้อ "รุ่นอื่น (ลบแล้ว)" เป็นหมายเหตุ 📦 Archived
-- **`specs/lite-single-lane.md`:** ลิงก์ไฟล์ v3 ในบรรทัดแนะนำเปลี่ยนเป็นข้อความธรรมดา · **L1** "ส่วน v3 พักไว้เป็นรุ่นขยาย" → "และเป็นโมเดลเดียว (v3 และ v2 ลบออกแล้ว 2026-12-16)" (ผู้ใช้สั่ง) · ข้อ D4 / D8 / D10 ของ v3 ที่อ้างในสเปกคงไว้เป็นเหตุผลประกอบ
-- **`AI-Brief.md`:** L1 "v3 พักไว้เป็นรุ่นขยาย" → "Lite เป็นโมเดลเดียว (v3 และ v2 ลบออกแล้ว 2026-12-16)" ให้ตรงกับสเปก
-- **ไม่แตะ:** `lite/` (โค้ดและสเปก), `Plan/`, `specs/lite-bom.xlsx`, `Video/`, `thesis/`, `.venv/`
-- **ตรวจ (Claude รันเองหลังลบ):** `npm run verify` ✅ 888 (คลาดสูงสุด 6.44e-3 มม.) + แอนิเมชัน 6,814 ไม่มี ❌ · `check.py` รอบเต็ม (~30 นาที) จบ exit 0 เห็นผลข้อ 11–14 ✅ (ข้อ 1–10 ถูกตัดเพราะ pipe ผ่าน `tail -5`) · `lite/` ไม่เปลี่ยนเลยตั้งแต่ `51b50d3` ซึ่งรอบเต็มได้ 13/14 (ข้อ 8 ไข่ชนกันใน playlist มีมาก่อน) · commit `b8b400e` push ขึ้น `main` แล้ว GitHub Actions ✅
-- **ค้าง:** กด sync ใน Claude.ai Project (ไฟล์ v2/v3 ที่ลบจะหายจาก Project) · Gemini Notebook อัปโหลดใหม่ 2 ไฟล์: `AI-Brief`, `lite-single-lane` (อีก 8 ไฟล์ไม่เปลี่ยน)
