@@ -180,6 +180,10 @@ def zf_of(key):
 
 # L20 ถาดร่องตัว Y: ไข่เลือกร่องเองที่จุดแยก (ของจริงสุ่ม / ล้นไปอีกร่องเมื่อร่องหนึ่งเต็ม) ; ในแอนิเมชันกำหนดให้ไข่เลนซ้ายไปร่อง 0 เลนขวาไปร่อง 1
 BRANCH = {"L": 0, "R": 1}
+SIZES = ("n0", "n1", "n2", "n3")
+OUTCOMES = ("reject",) + SIZES
+nm_tray = lambda key: "ไข่เสีย" if key == "reject" else f"เบอร์ {key[1]}"
+row_of = lambda key, L: BRANCH[L] if TRAYS[key]["n_rows"] == 2 else 0
 def tray_slot(key, k_row=0, row=0):
     """ช่องที่ k_row (นับจากหน้าถาด) ของร่อง row → ((u, v, z), zf)"""
     T = TRAYS[key]
@@ -309,7 +313,7 @@ def roll_to_tray(k, key, v_st, s_start, t0, v0, prof_head, crr_head, row=0):
     for (sv, z), t1 in zip(path[1:], ts):
         u, v = plan_point(poly, sv)
         k.append({"t": t1, "egg": {"pos": (u, v, z)}, "path": True})
-    k[-1].update({"rest": True, "note": f"ถึงถาด{'ไข่เสีย' if key == 'reject' else ' ' + key}"})
+    k[-1].update({"rest": True, "note": f"ถึงถาด{nm_tray(key)}"})
     return k
 
 def cradle_prof():
@@ -327,9 +331,9 @@ def exit_push(k, key, S_kick, v_st, row=0):
     """แขนปัดไข่ (เสีย / A / B) หมุนขึ้นดันส่วนล่างด้านหลังของไข่ ไข่พลิกรอบสันแท่นพักไข่หน้าแล้วกลิ้งลงถาด"""
     gid = PUSHERS[station_of(v_st)]
     t_k = round(S_kick, 3)
-    name = {"f1": "แขนปัดไข่เสีย", "k1": "แขนปัดไข่ A", "kB": "แขนปัดไข่ B"}[gid]
+    name = f"แขนปัด{nm_tray(key)}"
     k.append({"t": t_k, "set": {gid: "KICK"}, "egg": {"pos": (U_E, v_st, Z_E)},
-              "note": f"{name} ดันส่วนล่างด้านหลังของไข่ → ถาด{'ไข่เสีย' if key == 'reject' else ' ' + key}"})
+              "note": f"{name} ดันส่วนล่างด้านหลังของไข่ → ถาด{nm_tray(key)}"})
     sh, zh = U_E - HUMP[0], HUMP[1] - Z_E
     d = math.hypot(sh, zh)
     phi = math.degrees(math.atan2(-zh, -sh))           # ไข่พลิกรอบสัน: กึ่งกลาง = H + d (cos φ, sin φ)
@@ -357,37 +361,35 @@ def exit_push(k, key, S_kick, v_st, row=0):
 
 # น้ำหนักไข่สำหรับแสดงผล (ผู้ใช้ 2026-12-19: เว็บโชว์ตัวเลขที่ตาชั่งให้กรรมการเห็น) ไม่ใช่ค่าวัดจริง
 # sequence เดี่ยวใช้ค่าแทนของเกรด ; ไข่แต่ละฟองใน demo_playlist มี weight_g ของตัวเอง (ตรงเกรดเสมอ ; check.py ข้อ 8 ตรวจ)
-GRADE_THRESHOLD_G = 65.0
-SEQ_WEIGHT_G = {"A": 68.0, "B": 61.0}
-PLAYLIST_WEIGHTS_G = {"A": [68.4, 66.1, 70.2, 67.5, 71.3, 65.8, 69.0, 72.4, 66.9],
-                      "B": [61.2, 58.7, 63.5, 60.1, 56.9, 62.8, 59.4, 64.2]}
-assert all(w >= GRADE_THRESHOLD_G for w in PLAYLIST_WEIGHTS_G["A"] + [SEQ_WEIGHT_G["A"]])
-assert all(w < GRADE_THRESHOLD_G for w in PLAYLIST_WEIGHTS_G["B"] + [SEQ_WEIGHT_G["B"]])
+MIN_G = META["grade"]["min_g"]
+SEQ_WEIGHT_G = {"n0": 72.4, "n1": 67.5, "n2": 62.8, "n3": 57.4}
+PLAYLIST_WEIGHTS_G = {"n0": [72.4, 71.3, 74.0, 70.8], "n1": [67.5, 66.1, 69.0, 68.4, 65.8],
+                      "n2": [62.8, 61.2, 63.5, 64.2, 60.7], "n3": [57.4, 58.7, 56.9, 54.6]}
 
 def weigh(k, S, grade):
     w0, w1 = round(S + 2.0, 3), round(S + 2.3, 3)
     k.append({"t": w0, "weigh": [w0, w1], "weight_g": SEQ_WEIGHT_G[grade],
-              "event": f"load cell อ่านค่า (servo ทุกตัวนิ่ง) → {'≥' if grade == 'A' else '<'} {GRADE_THRESHOLD_G:g} g → เกรด {grade}"})
+              "event": f"load cell อ่านค่า (servo ทุกตัวนิ่ง) → {SEQ_WEIGHT_G[grade]:g} g → {nm_tray(grade)}"})
     return k
 
 def sequence(L, outcome):
     k = common_ai(L)
     v = ST_V[LANE_ST[L]]
-    exit_st = {"reject": 3, "A": 5, "B": 7}[outcome]
+    exit_st = TRAYS[outcome]["station"]
     S = BEAM_T0 + 3.0
     while True:
         v = beam_step(k, S, v)
-        if station_of(v) == 5 and outcome in ("A", "B"):
+        if station_of(v) == 5 and outcome in SIZES:
             k = weigh(k, S, outcome)
         if station_of(v) == exit_st:
             break
         S += 3.0
     # แขนปัดไข่ F1 / KB ดันเมื่อคานลงและหยุดสนิท (S + 1.2) ; แขนปัดไข่ K1 ดันหลังอ่านค่า load cell
-    k = exit_push(k, outcome, S + (2.35 if outcome == "A" else 1.2), v, BRANCH[L])
+    k = exit_push(k, outcome, S + (2.35 if outcome == "n0" else 1.2), v, row_of(outcome, L))
     k.sort(key=lambda kf: kf["t"])
     return k
 
-SEQ_BUILD = {(L, o): sequence(L, o) for L in ("L", "R") for o in ("reject", "A", "B")}
+SEQ_BUILD = {(L, o): sequence(L, o) for L in ("L", "R") for o in OUTCOMES}
 
 LONG_AXIS = {"y": "x", "x": "y"}
 def to_spec(kfs):
@@ -403,7 +405,7 @@ def to_spec(kfs):
         out.append(q)
     return out
 
-seqs = [{"id": f"{L}_{o}", "lane": L, "outcome": o, "keyframes": to_spec(SEQ_BUILD[(L, o)])} for L in ("L", "R") for o in ("reject", "A", "B")]
+seqs = [{"id": f"{L}_{o}", "lane": L, "outcome": o, "keyframes": to_spec(SEQ_BUILD[(L, o)])} for L in ("L", "R") for o in OUTCOMES]
 GROUPS = {g["id"]: g for g in PARTS["groups"]}
 ACTUATORS = {gid: list(GROUPS[gid]["motion"]["states"])
              for gid in sorted({k for sq in seqs for kf in sq["keyframes"] for k in kf.get("set", {}) if k in GROUPS})}
@@ -416,12 +418,17 @@ LIGHTS = {"light.top": {"parts": led_parts("ai.led.top.*"), "states": ["OFF", "O
 PAIR_CYCLE = 6.0
 # ผู้ใช้ 2026-11-27: จำลองป้อนเต็ม 1 รอบ = 20 ฟอง (เลนละ FEED_N = 10) เริ่มจากเลนป้อนเต็ม ; เกรดกระจายราว A 9 / B 8 / เสีย 3
 # ไข่เลนซ้ายไปร่อง 0 เลนขวาไปร่อง 1 ของถาด (BRANCH) → จำนวนต่อร่องต้องไม่เกินช่องในถาด (assert ด้านล่าง)
-PAIRS = [("A", "reject"), ("B", "A"), ("A", "B"), ("A", "A"), ("B", "B"),
-         ("reject", "A"), ("A", "B"), ("B", "A"), ("A", "reject"), ("B", "B")]      # (เลนซ้าย, เลนขวา)
+PAIRS = [("n1", "reject"), ("n2", "n0"), ("n3", "n2"), ("n1", "n1"), ("n2", "n3"),
+         ("reject", "n2"), ("n0", "n1"), ("n3", "n0"), ("n1", "reject"), ("n2", "n3")]   # (เลนซ้าย, เลนขวา)
+# ถาดแถวเดียว: ไข่เลนขวาอยู่สถานี 2 ถึงทางออกก่อนไข่เลนซ้ายของคู่เดียวกัน → จองช่องก่อน
+KR, _used = {}, {}
+for _m, _pair in enumerate(PAIRS):
+    for _L, _o in (("R", _pair[1]), ("L", _pair[0])):
+        _key = (_o, row_of(_o, _L)); KR[(_m, _L)] = _used.get(_key, 0); _used[_key] = KR[(_m, _L)] + 1
 QUEUE_SLOTS = LAY["feed"]["n"]                       # แสดงคิวเต็มเลน (เลนละ FEED_N ฟอง)
 QUEUE_MOVE_T = round(math.sqrt(2 * EGG_RADII[0] * 2 / A_FEED), 2)   # ไข่ในคิวเลื่อนขึ้น 1 ช่อง (ออกตัวจากหยุดนิ่งในร่อง V)
 def queue_slot(L, kq):
-    gx, gy, _ = SEQ_BUILD[(L, "A")][0]["egg"]["pos"]
+    gx, gy, _ = SEQ_BUILD[(L, "n0")][0]["egg"]["pos"]
     x = gx - kq * EGG_RADII[0] * 2 * c(FEED_DEG)
     return R(frame.pt((x, gy, Ztray(x) + (EGG_RADII[2] + FEED_LIFT) / c(FEED_DEG))))
 used = {}
@@ -430,8 +437,8 @@ lane_starts = {"L": [], "R": []}
 for m, pair in enumerate(PAIRS):
     start = round(m * PAIR_CYCLE, 2)
     for L, outcome in zip(("L", "R"), pair):
-        row = BRANCH[L]                                  # L20: ร่องของเลนนี้ (ดู BRANCH)
-        kr = used.get((outcome, row), 0); used[(outcome, row)] = kr + 1
+        row = row_of(outcome, L)                         # L20: ร่องของเลนนี้ (ดู BRANCH) ; ถาดขนาดมีร่องเดียว
+        kr = KR[(m, L)]
         assert kr < len(TRAYS[outcome]["slots"][row]), (outcome, row, "ไข่เกินช่องในร่องของถาด")
         slot, _ = tray_slot(outcome, kr, row)
         before = lane_starts[L]
@@ -471,8 +478,8 @@ anim = {
         "ประตูปล่อยไข่ ทั้ง 2 เลนปล่อยไข่พร้อมกันทุก 6 s ; ตัวยกส่งไข่ดันไข่คู่ลงสถานี 1–2 ได้เมื่อคานพาไข่คู่ก่อนหน้าออกไปครบ 2 รอบแล้ว",
         "คานส่งไข่ เลื่อน 1 สถานีทุก 3 s: ยก → แขนโยกพาไปขวา (โค้ง) → วาง → โยกกลับ",
         "ไข่ร้าว: แขนปัดไข่เสียที่สถานี 3 ดันไข่ลงถาดเสีย (ไม่ผ่านตาชั่ง)",
-        "สถานี 5: อ่าน load cell เมื่อคานลงและถอยแล้ว และ servo ทุกตัวนิ่ง (L3) ; ≥ 65 g → แขนปัดไข่ A ดันลงถาด A",
-        "ไข่ที่เหลือ (< 65 g / ค่าชั่งเชื่อไม่ได้ / ไม่มีผลชั่ง): แขนปัดไข่ B ที่สถานี 7 ดันไข่ลงถาด B",
+        "สถานี 5: อ่าน load cell เมื่อคานลงและถอยแล้ว และ servo ทุกตัวนิ่ง (L3) ; > 70 g → แขนปัดไข่เบอร์ 0",
+        "สถานี 6: > 65 g → ถาดเบอร์ 1 ; สถานี 7: > 60 g → ถาดเบอร์ 2 ; สถานี 8: ที่เหลือ / ค่าชั่งเชื่อไม่ได้ → ถาดเบอร์ 3",
         "ESP32 เก็บสถานะไข่รายสถานีเป็น shift register เลื่อนตามคาน",
     ],
 }

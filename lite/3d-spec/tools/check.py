@@ -285,7 +285,7 @@ def egg_pts(pos, long_axis):
             pts.append([pos[0] + rx * math.sin(th) * math.cos(ph), pos[1] + ry * math.sin(th) * math.sin(ph), pos[2] + rz * math.cos(th)])
     return np.array(pts)
 
-PUSHERS = tuple(f"st{k}.flipper{x}" for k in (3, 5, 7) for x in ("", ".hub"))   # แขนปัดไข่แตะไข่โดยตั้งใจ
+PUSHERS = tuple(f"st{k}.flipper{x}" for k in (3, 5, 6, 7, 8) for x in ("", ".hub"))   # แขนปัดไข่แตะไข่โดยตั้งใจ
 def egg_hits(pos, la, vals, tol=1.0):
     pts = egg_pts(pos, la)
     hits = collide(pts, static_ids + spin_parts, tol)
@@ -553,7 +553,7 @@ verdict("6 L8 speed at tray end (with provisional resistance)", ok6)
 
 # ---------------- 7. ไข่จากทางลาดลงแท่นพักไข่สถานี 1–2 (ข้อมูลประกอบ)
 print("== 7. egg arriving at station 1–2 cradle (ข้อมูลประกอบ) ==")
-for sid in ("L_A", "R_A"):
+for sid in ("L_n0", "R_n0"):
     kfs = [kf for kf in next(s for s in A["sequences"] if s["id"] == sid)["keyframes"] if "pos" in kf.get("egg", {})]
     i_rest = next(i for i, kf in enumerate(kfs) if "ไข่ถึงแท่นพัก" in (kf.get("event") or ""))
     i_top = max((i for i in range(i_rest) if kfs[i]["t"] >= 5.9), key=lambda i: kfs[i]["egg"]["pos"][2])
@@ -627,13 +627,16 @@ ok8 &= not bad_tray
 print(f"  ไข่ทุกฟองไปถูกถาด (เสีย / A / B): {'OK' if not bad_tray else 'FAIL ' + str(bad_tray)}")
 # น้ำหนักที่แสดงที่ตาชั่ง (2026-12-19): ไข่ A ≥ เกณฑ์ ไข่ B < เกณฑ์ ไข่เสียไม่มีผลชั่ง (ทั้ง playlist และ keyframe weigh ของแต่ละ sequence)
 TH_G = P["meta"]["grade"]["threshold_g"]
+MIN_G = P["meta"]["grade"]["min_g"]
+def size_of(w):
+    return next(k for k in ("n0", "n1", "n2", "n3") if MIN_G[k] is None or w > MIN_G[k])
 def weight_ok(outcome, w):
-    return w is None if outcome == "reject" else (w is not None and (w >= TH_G) == (outcome == "A"))
+    return w is None if outcome == "reject" else (w is not None and size_of(w) == outcome)
 bad_w = [(e["seq"], e["start"], e.get("weight_g")) for e in A["demo_playlist"] if not weight_ok(seq_by[e["seq"]]["outcome"], e.get("weight_g"))]
 bad_w += [(s["id"], k["t"], k.get("weight_g")) for s in A["sequences"] for k in s["keyframes"]
           if "weigh" in k and not weight_ok(s["outcome"], k.get("weight_g"))]
 ok8 &= not bad_w
-print(f"  น้ำหนักที่ตาชั่งตรงเกรด (A ≥ {TH_G} g, B < {TH_G} g, เสียไม่ชั่ง): {'OK' if not bad_w else 'FAIL ' + str(bad_w)}")
+print(f"  น้ำหนักที่ตาชั่งตรงเกรด (เบอร์ 0–3 ตาม min_g, เสียไม่ชั่ง): {'OK' if not bad_w else 'FAIL ' + str(bad_w)}")
 verdict("8 playlist timing L5 / L3 / no egg collision / correct tray / rollers in sync / weight matches grade", ok8)
 
 # ---------------- 9. ขนาดเครื่อง
@@ -643,7 +646,7 @@ front = min(T["y_front"] for T in P["meta"]["trays"].values())
 ok9 = front >= -0.5
 print(f"== 9. machine size: กว้าง (X) {dims[0]:.0f} × ลึก (Y) {dims[1]:.0f} × สูง (Z) {dims[2]:.0f} มม. ; หน้าถาดที่ Y {front:g} ==")
 for k, T in P["meta"]["trays"].items():
-    print(f"  ถาด {k:6s} X {T['x_range'][0]:.0f}–{T['x_range'][1]:.0f}  2 แถว × {T['per_row']} = {T['capacity']} ฟอง (สถานี {T['station']})")
+    print(f"  ถาด {k:6s} X {T['x_range'][0]:.0f}–{T['x_range'][1]:.0f}  {T['rows']} แถว = {T['capacity']} ฟอง (สถานี {T['station']})")
 verdict("9 trays do not protrude past the feed tray front", ok9, f"หน้าถาด Y {front:g}")
 
 # ---------------- 10. เลขอุปกรณ์ (devices): เลขไม่ซ้ำ ชิ้น/กลุ่มที่อ้างมีจริง servo ครบ 9 ตัวตาม L7 และทุกชิ้น servo มีเลข
@@ -653,20 +656,20 @@ bad_dev = [d["id"] for d in DEV if not d["parts"] or any(pid not in parts for pi
 servo_dev = [d for d in DEV if d["kind"] == "servo"]
 servo_bodies = {pid for pid, p in parts.items() if p["material"] == "servo" and not pid.endswith(".tabs")}
 unnumbered = sorted(servo_bodies - {pid for d in servo_dev for pid in d["parts"]})
-ok10 = len(set(dev_ids)) == len(dev_ids) and not bad_dev and len(servo_dev) == 9 and not unnumbered
+ok10 = len(set(dev_ids)) == len(dev_ids) and not bad_dev and len(servo_dev) == 11 and not unnumbered
 print(f"== 10. devices: {len(DEV)} รายการ (servo {len(servo_dev)} / อื่น {len(DEV) - len(servo_dev)}) ==")
 for d in DEV:
     print(f"  {d['id']:4s} {d['model']:32s} {d['name']}")
 if bad_dev: print(f"  FAIL อ้างชิ้น/กลุ่มที่ไม่มี: {bad_dev}")
 if unnumbered: print(f"  FAIL ตัว servo ที่ยังไม่มีเลข: {unnumbered}")
-verdict("10 device numbers: unique, parts exist, 9 servos all numbered", ok10, f"{len(DEV)} รายการ")
+verdict("10 device numbers: unique, parts exist, 11 servos all numbered", ok10, f"{len(DEV)} รายการ")
 
 # ---------------- 11. L19 ถาดป้อน: ความจุเลนละ ≥ FEED_N ฟอง (ไข่ Ø48) + ไข่ฟองแรกที่กลิ้งจากหัวเลนว่างถึงประตูปล่อยไข่ ≤ 0.4 m/s (L8)
 FD = LAY["feed"]
 print(f"== 11. L19 feed tray: capacity per lane ≥ {FD['n']} (egg Ø{2 * EGG[0]:g}) + first egg into an empty lane ≤ {V_LIMIT / 1000:g} m/s ==")
 th6 = math.radians(FD["slope_deg"])
 # ไข่ฟองแรกพิงหมุดกั้นหน้า (ท่า HOLD) ; ไข่ต่อคิวชิดกันตามพื้นเอียง ; ฟองสุดท้ายต้องไม่ล้นผิวในผนังหน้า
-u_first = next(sq for sq in A["sequences"] if sq["id"] == "L_A")["keyframes"][0]["egg"]["pos"][1] + U0   # กรอบสร้าง u ของไข่ที่ประตู (จาก anim.py)
+u_first = next(sq for sq in A["sequences"] if sq["id"] == "L_n0")["keyframes"][0]["egg"]["pos"][1] + U0   # กรอบสร้าง u ของไข่ที่ประตู (จาก anim.py)
 u_last_min = FD["u_in"] + EGG[0] * math.cos(th6)
 cap = int((u_first - u_last_min) // FD["pitch"]) + 1
 ok11 = cap >= FD["n"]
@@ -746,7 +749,7 @@ for key, T in LAY["trays"].items():
         for (u0, v0), (u1, v1) in zip(path, path[1:]):
             if abs(u1 - u0) > 1e-6: worst = max(worst, math.degrees(math.atan2(abs(v1 - v0), abs(u1 - u0))))
     inside_ok = all(T["y_lo"] + 1 <= v - TS["slot_w"] / 2 and v + TS["slot_w"] / 2 <= T["y_hi"] - 1 for path in T["paths"] for _, v in path)
-    sep_end = abs(T["paths"][1][-1][1] - T["paths"][0][-1][1])
+    sep_end = abs(T["paths"][1][-1][1] - T["paths"][0][-1][1]) if T["n_rows"] == 2 else math.inf   # ถาดแถวเดียวไม่มีแถวเคียง
     ok = worst <= TS["max_deg"] + 0.5 and inside_ok and sep_end >= 2 * EGG[1] + 1
     ok13 &= ok
     print(f"  ถาด {key:6s} โค้งชันสุด {worst:.1f}° · ร่องอยู่ในถาด {'ใช่' if inside_ok else 'ไม่'} · ปลายร่องห่าง {sep_end:.0f} มม. (≥ {2 * EGG[1] + 1:g}) · "
