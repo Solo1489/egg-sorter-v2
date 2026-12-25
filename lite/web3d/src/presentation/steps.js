@@ -47,8 +47,8 @@ const STEP_DEFINITIONS = [
       'วางไข่ในถาดป้อนเลนละ 10 ฟอง ประตูปล่อยไข่ (servo) ปล่อยทีละฟองพร้อมกันทั้ง 2 เลน ไข่กลิ้งตามร่อง V เข้าตู้ AI และมีเซนเซอร์นับไข่',
     focus: { modules: ['input'] },
     track: [
-      { seq: 'L_B', nth: 0 },
-      { seq: 'R_A', nth: 0 },
+      { seq: 'L_n3', nth: 0 },
+      { seq: 'R_n2', nth: 0 },
     ],
     range: (seq) => [-LEAD_SECONDS, timeOf(seq, (kf) => setsTo(kf, 'roller.', 'ON')) + TAIL_SECONDS],
     labels: [],
@@ -64,8 +64,8 @@ const STEP_DEFINITIONS = [
     focus: { modules: ['ai'] },
     screen: true, // AI ตัดสิน → จอโชว์ผล
     track: [
-      { seq: 'L_B', nth: 0 },
-      { seq: 'R_A', nth: 0 },
+      { seq: 'L_n3', nth: 0 },
+      { seq: 'R_n2', nth: 0 },
     ],
     range: (seq) => [
       timeOf(seq, (kf) => setsTo(kf, 'roller.', 'ON')) - LEAD_SECONDS,
@@ -83,7 +83,7 @@ const STEP_DEFINITIONS = [
     description:
       'ทุก 3 วินาที คานยกไข่ทุกฟองขึ้นพร้อมกัน เลื่อนไปทางขวา 1 สถานี วางลง แล้วถอยกลับ ไข่จึงเดินเป็นจังหวะโดยไม่ชนกัน',
     focus: { partIds: [/^beam\./, /^st\d\.pad/] },
-    track: [{ seq: 'L_B', nth: 0 }],
+    track: [{ seq: 'L_n3', nth: 0 }],
     range: (seq) => {
       const kick = timeOf(seq, (kf) => setsTo(kf, 'k0.', 'KICK'));
       const lifts = timesOf(seq, (kf) => setsTo(kf, 'beam.lift', 'UP')).filter((t) => t > kick);
@@ -107,30 +107,30 @@ const STEP_DEFINITIONS = [
   },
   {
     id: 'grade-a',
-    short: 'ชั่ง + ไข่ A',
-    title: 'สถานี 5: ชั่งน้ำหนัก + ปัดไข่ A',
+    short: 'ชั่ง + เบอร์ 0',
+    title: 'สถานี 5: ชั่งน้ำหนัก + ปัดไข่เบอร์ 0',
     description:
-      'แท่นพักสถานี 5 อยู่บน load cell ชั่งตอนที่ servo ทุกตัวนิ่ง ถ้าหนัก 65 กรัมขึ้นไปเป็นเกรด A แขนปัดดันลงถาด A ทันที',
-    focus: { partIds: [/^st5\./, /^sc\./, /^out\.A/] },
+      'แท่นพักสถานี 5 อยู่บน load cell ชั่งตอนที่ servo ทุกตัวนิ่ง ถ้าหนักเกิน 70 กรัมเป็นเบอร์ 0 แขนปัดดันลงถาดทันที',
+    focus: { partIds: [/^st5\./, /^sc\./, /^out\.n0/] },
     screen: true, // จอโชว์น้ำหนัก/เกรด
-    track: [{ seq: 'L_A', nth: 0 }],
-    range: (seq) => kickRange(seq, 'k1'),
-    station: { kick: 'k1', tray: 'A', arm: 'แขนปัดไข่ A', trayText: 'ถาด A' },
+    track: [{ seq: 'R_n0', nth: 0 }],
+    range: (seq) => kickRange(seq, 'kn0'),
+    station: { kick: 'kn0', tray: 'n0', arm: 'แขนปัดไข่เบอร์ 0', trayText: 'ถาดเบอร์ 0' },
     view: KICK_STATION_VIEW,
     scale: true,
     labels: [],
   },
   {
     id: 'grade-b',
-    short: 'ไข่ B',
-    title: 'สถานี 5 → 7: ไข่ B',
+    short: 'เบอร์ 3',
+    title: 'สถานี 5 → 8: ไข่เบอร์ 3',
     description:
-      'ชั่งที่สถานี 5 ได้ไม่ถึง 65 กรัม (เกรด B) แขนปัด A จึงไม่ทำงาน คานพาไข่เดินต่อสถานี 6 → 7 แล้วแขนปัดดันลงถาด B',
-    focus: { partIds: [/^st[567]\./, /^sc\./, /^out\.B/] },
+      'ชั่งที่สถานี 5 ได้ไม่เกิน 60 กรัม หรือค่าชั่งเชื่อไม่ได้ คานพาไข่เดินต่อถึงสถานี 8 แล้วแขนปัดดันลงถาดเบอร์ 3',
+    focus: { partIds: [/^st[5678]\./, /^sc\./, /^out\.n3/] },
     screen: true, // จอโชว์น้ำหนัก/เกรด
-    track: [{ seq: 'L_B', nth: 0 }],
+    track: [{ seq: 'L_n3', nth: 0 }],
     range: (seq) => weighToTrayRange(seq),
-    station: { kick: 'kB', tray: 'B', arm: 'แขนปัดไข่ B', trayText: 'ถาด B' },
+    station: { kick: 'kn3', tray: 'n3', arm: 'แขนปัดไข่เบอร์ 3', trayText: 'ถาดเบอร์ 3' },
     view: KICK_STATION_VIEW,
     scale: true,
     labels: [],
@@ -206,13 +206,12 @@ function matchesFocus(part, focus) {
  * ข้อความ note/event ของไข่ฟองที่เน้น (เวลาใน playlist) ไว้แสดงว่าตอนนี้เครื่องกำลังทำอะไร
  * จังหวะชั่งแสดงน้ำหนักของไข่ฟองนั้น (demo_playlist[].weight_g ; ไม่มีใช้ keyframe weight_g)
  */
-function notesOf(sequence, start, weightG, thresholdG) {
+function notesOf(sequence, start, weightG) {
   return sequence.keyframes.flatMap((keyframe) => {
     if (keyframe.weigh) {
       const weight = weightG ?? keyframe.weight_g;
       if (weight !== undefined) {
-        const isGradeA = weight >= thresholdG;
-        return [{ t: start + keyframe.t, text: `ชั่งได้ ${weight.toFixed(1)} g (${isGradeA ? '≥' : '<'} ${thresholdG} g) → เกรด ${isGradeA ? 'A' : 'B'}` }];
+        return [{ t: start + keyframe.t, text: `ชั่งได้ ${weight.toFixed(1)} g → เบอร์ ${sequence.outcome.slice(1)}` }];
       }
     }
     return ['note', 'event'].filter((kind) => keyframe[kind]).map((kind) => ({ t: start + keyframe.t, text: keyframe[kind] }));
@@ -266,7 +265,7 @@ export function resolveSteps(animationSpec, partsSpec) {
       eggIndices,
       focusPartIds,
       highlightPartIds,
-      notes: notesOf(leadSequence, lead.start, lead.weight_g, partsSpec.meta.grade.threshold_g),
+      notes: notesOf(leadSequence, lead.start, lead.weight_g),
     };
   });
 }

@@ -107,13 +107,17 @@ materials = {
     "capacitor":      {"color": "#1f3f8a", "opacity": 1.0, "roughness": 0.4, "note": "ตัวเก็บประจุ"},
     "handle":         {"color": "#3a3f47", "opacity": 1.0, "roughness": 0.45, "note": "ที่จับ (กดหรือคลิกในเว็บเพื่อเปิด/ปิดกลุ่มที่ระบุ handles)"},
     "acrylic_reject": {"color": "#b8483a", "opacity": 0.85, "roughness": 0.15, "note": "พื้นถาดเสีย อะคริลิกสี (L20 เลิกบุ EVA: ล้างไข่ร้าวง่าย)"},
-    "acrylic_A":      {"color": "#3a7bd5", "opacity": 0.85, "roughness": 0.15, "note": "พื้นถาด A อะคริลิกสี"},
-    "acrylic_B":      {"color": "#3aa66b", "opacity": 0.85, "roughness": 0.15, "note": "พื้นถาด B อะคริลิกสี"},
+    "acrylic_n0":     {"color": "#3a7bd5", "opacity": 0.85, "roughness": 0.15, "note": "พื้นถาดเบอร์ 0 อะคริลิกสี"},
+    "acrylic_n1":     {"color": "#3aa66b", "opacity": 0.85, "roughness": 0.15, "note": "พื้นถาดเบอร์ 1 อะคริลิกสี"},
+    "acrylic_n2":     {"color": "#d9a521", "opacity": 0.85, "roughness": 0.15, "note": "พื้นถาดเบอร์ 2 อะคริลิกสี"},
+    "acrylic_n3":     {"color": "#8a5fc7", "opacity": 0.85, "roughness": 0.15, "note": "พื้นถาดเบอร์ 3 อะคริลิกสี"},
     "aluminium_2020": {"color": "#a9aeb5", "opacity": 1.0, "metalness": 0.7, "roughness": 0.35, "note": "อะลูมิเนียมโปรไฟล์ 2020 (L21 โครงฐาน)"},
     "steel_galv":     {"color": "#b4b9bf", "opacity": 1.0, "metalness": 0.6, "roughness": 0.45, "note": "เหล็กกล่องชุบสังกะสี 20×20 หนา 1.2 (L21 คานชั้นวางถาด 2026-11-29)"},
     "eva_reject":     {"color": "#b8483a", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาดเสีย"},
-    "eva_A":          {"color": "#3a7bd5", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาด A"},
-    "eva_B":          {"color": "#3aa66b", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาด B"},
+    "eva_n0":         {"color": "#3a7bd5", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาดเบอร์ 0"},
+    "eva_n1":         {"color": "#3aa66b", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาดเบอร์ 1"},
+    "eva_n2":         {"color": "#d9a521", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาดเบอร์ 2"},
+    "eva_n3":         {"color": "#8a5fc7", "opacity": 1.0, "roughness": 0.95, "note": "โฟม EVA ถาดเบอร์ 3"},
     "egg":            {"color": "#f1e3cf", "opacity": 1.0, "roughness": 0.7},
 }
 # L8: แรงต้านการกลิ้งชั่วคราว ตามวัสดุผิวที่ไข่กลิ้ง → แทนด้วยค่าจากการทดลอง slow-mo (สเปกหัวข้อ 8)
@@ -325,9 +329,9 @@ for nm, (y0, y1) in POSTS.items():
 
 # สถานีของ คานส่งไข่ (แถวหลัง): ระยะห่างเท่าระยะห่างเลน AI สถานี 1–2 อยู่หลังเลน L และ R พอดี
 PITCH = LANE["L"] - LANE["R"]                       # 79
-N_ST = 7
+N_ST = 8                                             # แบบทดลอง 5 ถาด (ผู้ใช้ 2026-12-24): เสีย + เบอร์ 0 / 1 / 2 / 3
 ST_Y = {k: LANE["L"] - PITCH * (k - 1) for k in range(1, N_ST + 1)}   # กรอบสร้าง y ; ค่าลดลง = ไปทางขวา
-ST_ROLE = {1: "รับไข่จากตู้ AI เลนซ้าย", 2: "รับไข่จากตู้ AI เลนขวา", 3: "ปัดไข่เสีย", 4: "ว่าง", 5: "ชั่ง + ปัดไข่ A", 6: "ว่าง", 7: "ปัดไข่ B"}
+ST_ROLE = {1: "รับไข่จากตู้ AI เลนซ้าย", 2: "รับไข่จากตู้ AI เลนขวา", 3: "ปัดไข่เสีย", 4: "ว่าง", 5: "ชั่ง + ปัดไข่เบอร์ 0", 6: "ปัดไข่เบอร์ 1", 7: "ปัดไข่เบอร์ 2", 8: "ปัดไข่เบอร์ 3 และที่เหลือ"}
 LANE_ST = {"L": 1, "R": 2}
 U_E = 348.0                                          # กึ่งกลางไข่บนแท่นพัก (ทิศหน้า → หลัง) ; หน้าไข่ห่างผนังหลังตู้ AI (u 318) ~6 มม. คานพาไข่ผ่านเสาผนังได้
 Z_E = 128.0                                          # กึ่งกลางไข่บนแท่นพัก (สูง)
@@ -984,7 +988,7 @@ def back_pad(id, name, yc):
 
 HUMP = (PF[0], pad_front_z(PF[0]))                    # ขอบหน้า-บนของแท่นพักไข่: ไข่ถูกดันข้ามจุดนี้ลงถาด
 POST_F, POST_B = (U_E - 16.5, U_E - 14.0), (U_E + 16.0, U_E + 21.0)
-PUSHERS = {3: ("f1", "แขนปัดไข่เสีย"), 5: ("k1", "แขนปัดไข่ A"), 7: ("kB", "แขนปัดไข่ B")}
+PUSHERS = {3: ("f1", "แขนปัดไข่เสีย"), **{5 + i: (f"kn{i}", f"แขนปัดไข่เบอร์ {i}") for i in range(4)}}
 # แขนปัดไข่: หมุนรอบแกนขนานแถว จุดหมุนอยู่หลัง-สูงกว่ากึ่งกลางไข่ ปลายแขนปัดไข่ลอดร่องกลางแท่นพักไข่หลังขึ้นมาดันส่วนล่างด้านหลังของไข่
 # (แรงผ่านกึ่งกลางไข่ชี้ไปข้างหน้า-ขึ้น ระยะแขนรอบสันแท่นพักไข่หน้า ≥ 22 มม. ใช้แรงไม่เกิน ~0.73 เท่าน้ำหนักไข่ ; ค่าจากการค้นใน check.py ข้อ 5)
 FLIP_DU, FLIP_DZ = 37.0, 4.0                          # จุดหมุนอยู่หลังกึ่งกลางไข่ 37 / สูงกว่า 4
@@ -1080,15 +1084,26 @@ EGG_SIDE = EGG_L + 1.0                                # ไข่ 2 แถวเ
 
 TRAYS = {}
 hi = 0.0                                              # ถาดเสียชิดผนังขวาของช่องอิเล็กทรอนิกส์/ตู้ AI (ใช้เป็นผนังซ้าย)
-for k, st in (("reject", 3), ("A", 5), ("B", 7)):
-    T = {"y_hi": hi, "y_lo": hi - TRAY_IN, "station": st, "mouth_y": ST_Y[st]}
-    T["rows"] = [T["y_hi"] - TRAY_IN / 2 - ROW_P / 2, T["y_hi"] - TRAY_IN / 2 + ROW_P / 2]
+# แบบทดลอง 5 ถาด: ถาดขนาดใบละ 1 แถว กว้างเท่าระยะสถานี (79 = ช่องใน 76 + ผนัง 3) ปากตรงสถานี ร่องตรงไม่แยก
+#   ถาดเสียคง 2 แถว ; ถาดขวาสุดกว้างขึ้น LAST_EXTRA ให้ปลายคานตอนเลื่อนสุดพ้นผนังขวาตู้หลัง
+LAST_EXTRA = 6.0
+SIZE_HALF = (PITCH - TW) / 2
+for k, st in (("reject", 3), ("n0", 5), ("n1", 6), ("n2", 7), ("n3", 8)):
+    n_rows = 2 if k == "reject" else 1
+    y_hi = 0.0 if k == "reject" else ST_Y[st] + SIZE_HALF
+    y_lo = ST_Y[5] + SIZE_HALF + TW if k == "reject" else ST_Y[st] - SIZE_HALF - (LAST_EXTRA if k == "n3" else 0.0)
+    T = {"y_hi": y_hi, "y_lo": y_lo, "station": st, "mouth_y": ST_Y[st], "n_rows": n_rows}
+    vc = (y_hi + y_lo) / 2
+    T["rows"] = [vc - ROW_P / 2, vc + ROW_P / 2] if n_rows == 2 else [ST_Y[st]]
     T["x_back"], T["z_back"] = HUMP[0] - 2.0, HUMP[1] - 3.0   # แขนดันส่งไข่ข้ามขอบหน้าแท่นพักไข่ ลงปากถาดที่ต่ำกว่า 3 มม.
     TRAYS[k] = T
-    hi = T["y_lo"] - TW
 SLOT_FN = {}
 for k, T in TRAYS.items():
     assert T["y_lo"] <= T["mouth_y"] - EGG_L / 2 and T["mouth_y"] + EGG_L / 2 <= T["y_hi"], (k, "ไข่ที่ปากถาดต้องอยู่ในความกว้างถาด")
+    if T["n_rows"] == 1:                              # ร่องตรงแถวเดียว
+        SLOT_FN[k] = lambda i, s, v=T["mouth_y"]: v
+        T.update({"stem_len": 0.0, "fork_len": 0.0, "s_sep": 1e9, "v_center": T["mouth_y"]})
+        continue
     v_st, v_c = T["mouth_y"], (T["y_lo"] + T["y_hi"]) / 2
     Ls = max(SLOT_MIN_L, S_FACT * abs(v_c - v_st))
     Lf = S_FACT * (ROW_P / 2)
@@ -1115,7 +1130,7 @@ def tray_capacity(T, x_front):
 TRAY_EXTEND_MAX = 50.0
 X_FRONT0 = math.floor((HUMP[0] - 2.0) - r - 1 - (FEED_N - 1) * SLOT_P - (BUMPER + 0.5 + r))   # ถาดตรงเดิม 2 × FEED_N ฟอง
 X_FRONT = X_FRONT0
-while min(2 * n + m for n, m, _ in (tray_capacity(T, X_FRONT) for T in TRAYS.values())) < 2 * FEED_N and X_FRONT > X_FRONT0 - TRAY_EXTEND_MAX:
+while min(2 * n + m for n, m, _ in (tray_capacity(T, X_FRONT) for T in [TRAYS["reject"]])) < 2 * FEED_N and X_FRONT > X_FRONT0 - TRAY_EXTEND_MAX:
     X_FRONT -= 1
 assert X_FRONT >= U_FRONT + 3.0, "ถาดต้องไม่ยื่นเลยแนวหน้าถาดป้อน (L12)"
 for k, T in TRAYS.items():
@@ -1124,14 +1139,14 @@ for k, T in TRAYS.items():
     n_par, n_single, s_front = tray_capacity(T, X_FRONT)
     T["per_row"], T["single"], T["capacity"] = n_par, n_single, 2 * n_par + n_single
     fn, xb = SLOT_FN[k], T["x_back"]
-    T["slots"] = [[(round(xb - (s_front - j * SLOT_P), 2), round(fn(i, s_front - j * SLOT_P), 2)) for j in range(n_par)] for i in (0, 1)]
+    T["slots"] = [[(round(xb - (s_front - j * SLOT_P), 2), round(fn(i, s_front - j * SLOT_P), 2)) for j in range(n_par if T["n_rows"] == 2 else n_single)] for i in range(T["n_rows"])]
     L_tot = xb - (X_FRONT + BUMPER)
     ss = [min(i * 5.0, L_tot) for i in range(int(L_tot // 5) + 2)]
-    T["paths"] = [[(round(xb - sv, 2), round(fn(i, sv), 3)) for sv in ss] for i in (0, 1)]
+    T["paths"] = [[(round(xb - sv, 2), round(fn(i, sv), 3)) for sv in ss] for i in range(T["n_rows"])]
     T["slot_x"] = [u for u, _ in T["slots"][0]]
 for k, T in TRAYS.items():
     foam = f"eva_{k}"
-    nm = "ไข่เสีย" if k == "reject" else k
+    nm = "ไข่เสีย" if k == "reject" else f"เบอร์ {k[1]}"
     zf, xb, xf, ylo, yhi = T["zf"], T["x_back"], T["x_front"], T["y_lo"], T["y_hi"]
     zfl = lambda x: zf(x) + TRAY_FLOOR_TOP / c(TRAY_DEG)          # ผิวพื้นถาดจริง
     xw = min(xb, U_E - r - 3.0)                       # ผนังถาดจบก่อนเขตที่คานพาไข่ผ่าน (ไข่ที่ถูกยกห้อยต่ำกว่าผนังได้)
@@ -1154,7 +1169,7 @@ for k, T in TRAYS.items():
     prism(f"out.{k}.slot.right", M, f"แผ่นเจาะร่องถาด{nm} ขอบขวา", "xy",
           [(u, v) for u, v in zip(uu, lo)] + [(u, ylo) for u in reversed(uu)], zp, "acrylic_clear", transform=rot, note=note)
     div = [(u, fn(0, sv) + hw, fn(1, sv) - hw) for u, sv in zip(uu, ss) if (fn(1, sv) - fn(0, sv)) - SLOT_W >= 3.0]
-    prism(f"out.{k}.slot.divider", M, f"แผ่นเจาะร่องถาด{nm} สันกลางระหว่าง 2 ร่อง (ปลายแหลมที่จุดแยกลบมุมโค้ง)", "xy",
+    if div: prism(f"out.{k}.slot.divider", M, f"แผ่นเจาะร่องถาด{nm} สันกลางระหว่าง 2 ร่อง (ปลายแหลมที่จุดแยกลบมุมโค้ง)", "xy",
           [(u, a) for u, a, _ in div] + [(u, b) for u, _, b in reversed(div)], zp, "acrylic_clear", transform=rot, note=note)
     # ผู้ใช้ 2026-11-26: ใต้ถาดเปิดโล่ง (เช็ดพื้น deck ได้) → ผนังขวา / ผนังหน้าเหลือแค่ขอบจากใต้พื้นถาดขึ้นไป ถาดตั้งบนขารองถาด
     zbot = lambda x: zfl(x) - TRAY_FLOOR_T
@@ -1175,7 +1190,7 @@ for k, T in TRAYS.items():
 M = "cabinet"
 U_BACK = U_E + 125.0                                  # ผนังหลัง (servo เลื่อน TD-8120MG ยาวตามแกน ~37 มม. หลังแท่นยก + เว้นช่องซ่อม ~5 มม.)
 U_SERVO = U_WALL                                      # ผนังหน้าเขต servo (หลังแท่นพักไข่/ขอบกั้น)
-V_R = TRAYS["B"]["y_lo"] - TW                         # ผนังขวาแนวเดียวกับผนังขวาถาด B
+V_R = TRAYS["n3"]["y_lo"] - TW                         # ผนังขวาแนวเดียวกับผนังขวาถาด B
 U_WR = min(T["x_back"] for T in TRAYS.values()) - 7.5 # ผนังขวาเริ่มที่ปลายผนังถาด B (ปิดมุมขวา)
 U_WL = 318.0                                          # ผนังซ้ายเริ่มที่หลังตู้ AI (ปิดมุมซ้าย)
 Z_SLOPE = (128.0, 175.0)                              # แนวลาดของขอบบน: ระดับกึ่งกลางไข่ที่ปลายผนังข้าง → สูงสุดที่ผนังหลัง
@@ -1276,16 +1291,16 @@ for key, v_end, sgn in (("L", YB, -1), ("R", V_R + 3.0, +1), ("M", V_MID_POST, -
         (uu[0], vh[0], 5), (uu[1], vh[1], 5 + ANGLE[1]), "metal")
     box(f"cab.post.{key}.foot.v", M, "ตีนยึดเสา: ขาตั้งแนบขาตั้งฉากของเสา ยึด M3 + น็อต",
         (uu[0], vv[0], 5 + ANGLE[1]), (uu[1], vv[1], 5 + ANGLE[0]), "metal")
-# แผงไฟ servo SV5–SV9 (L18: แถว 5V/GND + C 2200 µF ใกล้ servo ; TD-8120MG กระชากกระแสมาก) บนพื้นตู้หลังฝั่งขวาที่ว่าง หลังแผ่นหน้า พ้นเสากลาง
-box("cab.bus.servo", M, "แผงไฟ servo SV5–SV9: แถว 5V/GND (ยึดเสารองบนพื้นตู้หลัง ; ไฟจาก buck สายคู่ใหญ่)", (415, YB - 505, 10), (465, YB - 435, 11.6), "pcb_perfboard")   # แผ่นปริ้นอเนกประสงค์ 5×7 ซม.
-cyl("cab.bus.servo.cap", M, "ตัวเก็บประจุ 2200 µF 16V (แผงไฟ servo SV5–SV9)", (440, YB - 493, 11.6 + CAP_L / 2), CAP_R, CAP_L, "z", "capacitor")
+# แผงไฟ servo SV5–SV11 (L18: แถว 5V/GND + C 2200 µF ใกล้ servo ; TD-8120MG กระชากกระแสมาก) บนพื้นตู้หลังฝั่งขวาที่ว่าง หลังแผ่นหน้า พ้นเสากลาง
+box("cab.bus.servo", M, "แผงไฟ servo SV5–SV11: แถว 5V/GND (ยึดเสารองบนพื้นตู้หลัง ; ไฟจาก buck สายคู่ใหญ่)", (415, YB - 505, 10), (465, YB - 435, 11.6), "pcb_perfboard")   # แผ่นปริ้นอเนกประสงค์ 5×7 ซม.
+cyl("cab.bus.servo.cap", M, "ตัวเก็บประจุ 2200 µF 16V (แผงไฟ servo SV5–SV11)", (440, YB - 493, 11.6 + CAP_L / 2), CAP_R, CAP_L, "z", "capacitor")
 # แผงล่างใต้แถวสถานี: ตั้งแต่ข้างตู้ AI ถึงผนังขวา สูงไม่เกินใต้แท่นพักไข่ (ไม่บังการดันไข่)
-box("cab.wall.skirt", M, "แผงล่างใต้แถวสถานี (ต่ำกว่าแท่นพักไข่ ไม่ขวางทางไข่ลงถาด)", (TRAYS["A"]["x_back"] + 0.1, V_R + 3.0, 5), (PF[0] - 0.3, 0.0, Z_PB - 1.0), "cabinet")
+box("cab.wall.skirt", M, "แผงล่างใต้แถวสถานี (ต่ำกว่าแท่นพักไข่ ไม่ขวางทางไข่ลงถาด)", (TRAYS["n0"]["x_back"] + 0.1, V_R + 3.0, 5), (PF[0] - 0.3, 0.0, Z_PB - 1.0), "cabinet")
 # แท่นพักไข่ทุกสถานีวางบนเสา/ขารับ ยึดด้วยสกรูหัวมือหมุน → ยกออกไปล้างได้โดยไม่ใช้เครื่องมือ
 import re as _re
 group("st.pads", [p["id"] for p in parts if _re.match(r"st\d\.(pad\.|lip$)", p["id"])],
       {"type": "translate", "axis": [0, 0, 1], "states": {"CLOSED": 0, "REMOVED": 45}, "default": "CLOSED",
-       "note": "ยกแท่นพักไข่ทั้ง 7 สถานีออกไปล้าง (ของจริงยกทีละสถานี)"}, "แท่นพักไข่ (ยกออกล้าง)")
+       "note": "ยกแท่นพักไข่ทั้ง 8 สถานีออกไปล้าง (ของจริงยกทีละสถานี)"}, "แท่นพักไข่ (ยกออกล้าง)")
 
 # ------------------------------------------------------------------ module 5: display + Pi บนหลังคาตู้ AI (หันหาคนหน้าเครื่อง)
 M = "display"
@@ -1380,7 +1395,7 @@ deck = prism("base.deck", M, "แผ่นฐานอะคริลิก 5 �
 #   (ท่อยาวเท่าเดิม ; รูบังรอยตัดและล็อกท่อแทนเดือย) · ยางกันลื่นติดใต้เสา · ในโมเดลท่อซ้อนในเสา (check.py ยกเว้นคู่ out.beam.* / out.post.*)
 PW = 20.0                                             # หน้าตัดคานเหล็กกล่อง 20×20
 PT, P_COL = 3.0, 24.0                                 # ผนังปลายรูเสา (ท่อเริ่มที่ PT จากขอบนอกเสา), ความยาวเสาตามคาน
-zb = TRAYS["A"]["zbot"]
+zb = TRAYS["n0"]["zbot"]
 TRAY_ROW_U = {"front": U_TF + 3.0, "mid": float(round((U_TF + U_WR) / 2)), "back": U_WR - PT - PW}   # แถวหลัง: ผนังร่องหลังของเสาพิมพ์ชิดผนังตู้หลัง (U_WR) ไม่ชนฝาครอบ
 TRAY_POSTS = []
 for row, cu in TRAY_ROW_U.items():
@@ -1408,14 +1423,13 @@ labels = [
     {"text": "servo โยกคาน (แกน = จุดหมุนล่างแขนโยกคาน 1)", "pos": [sf + 18, V_RB[0] + 10, Z_RP + 30]},
     {"text": f"ถาดป้อน 2 เลน × {FEED_N} ฟอง + ประตูปล่อยไข่ทีละฟอง", "pos": [(U_FRONT + 180) / 2, Y_MID, 240]},
     {"text": "ตู้ AI 2 เลน (กล้อง + ลูกกลิ้ง)", "pos": [249, Y_MID, 345]},
-    {"text": "คานส่งไข่ (walking beam) 7 สถานี", "pos": [U_E, (ST_Y[1] + ST_Y[N_ST]) / 2, 215]},
+    {"text": "คานส่งไข่ (walking beam) 8 สถานี", "pos": [U_E, (ST_Y[1] + ST_Y[N_ST]) / 2, 215]},
     {"text": "สถานี 1–2: รับไข่จากตู้ AI", "pos": [U_E + FLIP_DU, (ST_Y[1] + ST_Y[2]) / 2, 175]},
     {"text": "สถานี 3: ปัดไข่เสีย", "pos": [U_E + FLIP_DU, ST_Y[3], 175]},
     {"text": "สถานี 4: ว่าง", "pos": [U_E + FLIP_DU, ST_Y[4], 160]},
-    {"text": "สถานี 5: ชั่ง + ปัดไข่ A", "pos": [U_E + FLIP_DU, Y5, 175]},
-    {"text": "สถานี 6: ว่าง", "pos": [U_E + FLIP_DU, ST_Y[6], 160]},
-    {"text": "สถานี 7: ปัดไข่ B", "pos": [U_E + FLIP_DU, ST_Y[7], 175]},
-    {"text": "ถาด เสีย / A / B", "pos": [(X_FRONT + TRAYS["A"]["x_back"]) / 2, (TRAYS["reject"]["y_hi"] + TRAYS["B"]["y_lo"]) / 2, 135]},
+    {"text": "สถานี 5: ชั่ง + ปัดไข่เบอร์ 0", "pos": [U_E + FLIP_DU, Y5, 175]},
+    *[{"text": f"สถานี {5 + i}: ปัดไข่เบอร์ {i}", "pos": [U_E + FLIP_DU, ST_Y[5 + i], 175]} for i in (1, 2, 3)],
+    {"text": "ถาด เสีย / เบอร์ 0 / 1 / 2 / 3", "pos": [(X_FRONT + TRAYS["n0"]["x_back"]) / 2, (TRAYS["reject"]["y_hi"] + TRAYS["n3"]["y_lo"]) / 2, 135]},
     {"text": "แผงปุ่ม E-STOP / START", "pos": [U_FRONT - 40, Y_MID, 120]},
 ]
 
@@ -1433,8 +1447,7 @@ devices = [
     dev("SV5", "servo", "ยกคานส่งไข่", "TD-8120MG 20 kg", ["beam.servo.lift"], "beam.lift"),
     dev("SV6", "servo", "เลื่อนคานส่งไข่", "TD-8120MG 20 kg", ["beam.servo.shift"], "beam.shift"),
     dev("SV7", "servo", "แขนปัดไข่เสีย (สถานี 3)", "MG90S", ["st3.flipper.servo"], "f1"),
-    dev("SV8", "servo", "แขนปัดไข่ A (สถานี 5)", "MG90S", ["st5.flipper.servo"], "k1"),
-    dev("SV9", "servo", "แขนปัดไข่ B (สถานี 7)", "MG90S", ["st7.flipper.servo"], "kB"),
+    *[dev(f"SV{8 + i}", "servo", f"แขนปัดไข่เบอร์ {i} (สถานี {5 + i})", "MG90S", [f"st{5 + i}.flipper.servo"], f"kn{i}") for i in range(4)],
     dev("E1", "electronics", "PSU 12V", "12V 8–10A", ["bay.psu"]),
     dev("E2", "electronics", "Buck 12→5V ไฟ servo", "Buck 10A กล่องอะลูมิเนียม", ["bay.board.buck"]),
     dev("E3", "electronics", "ไฟ logic 5V", "LM2596", ["bay.board.lm2596"]),
@@ -1452,7 +1465,7 @@ devices = [
     dev("E15", "electronics", "จอสัมผัส", "LAFVIN 7\" IPS DSI", ["disp.body"]),
     dev("E16", "electronics", "ปุ่มหยุดฉุกเฉิน", "E-STOP หัวเห็ด 22 มม. ไม่มีไฟ", ["btn.estop.cap", "btn.estop.dome"]),
     dev("E17", "electronics", "ปุ่มเริ่ม/พัก", "START/PAUSE มีไฟ", ["btn.start.cap"]),
-    dev("E18", "electronics", "แผงไฟ servo SV5–SV9 (ตู้หลัง)", "แผ่นปริ้นบัดกรีเอง 5×7 ซม. แถว 5V/GND + C 2200 µF 16V", ["cab.bus.servo", "cab.bus.servo.cap"]),
+    dev("E18", "electronics", "แผงไฟ servo SV5–SV11 (ตู้หลัง)", "แผ่นปริ้นบัดกรีเอง 5×7 ซม. แถว 5V/GND + C 2200 µF 16V", ["cab.bus.servo", "cab.bus.servo.cap"]),
     dev("E19", "electronics", "แผงไฟ servo SV1–SV4 (ใต้ถาดป้อน)", "แผ่นปริ้นบัดกรีเอง 5×7 ซม. แถว 5V/GND + C 2200 µF 16V", ["bay.bus.servo", "bay.bus.servo.cap"]),
     dev("E20", "electronics", "เซนเซอร์ไข่ออกตู้ AI S2 ×2 คู่ (หลังผนังหลังตู้ AI ; L22)", "IR break beam 4 ช่อง", ["ai.L.s2.tx", "ai.L.s2.rx", "ai.R.s2.tx", "ai.R.s2.rx"]),
 ]
@@ -1501,7 +1514,7 @@ layout = {
         "trays": {"type": "slot", "slot_w": SLOT_W, "plate_t": SLOT_PLATE_T, "barrier": round(SLOT_TOP, 3), "max_deg": SLOT_MAX_DEG,
                   "r_eff": round(TRAY_SLOT_DZ, 3), "inertia_k": round(0.4 * (r / TRAY_SLOT_DZ) ** 2, 4),
                   "normal_factor": round(math.hypot(SLOT_W / 2 / (EGG_L / 2) ** 2, TRAY_SLOT_DZ / r ** 2) / (TRAY_SLOT_DZ / r ** 2), 4),
-                  "material": "acrylic_A"},
+                  "material": "acrylic_n0"},
         "flat": {"inertia_k": 0.4, "normal_factor": 1.0},
     },
     "frame": {"profile": "ไม่มีโครง 2020 (L21 ปรับ) ; ฉาก L 1″×1″", "members_mm": FRAME_LEN, "total_mm": sum(FRAME_LEN), "joints": FRAME_JOINTS,
@@ -1535,8 +1548,9 @@ meta = {
             "note": "ไข่ออกแบบ: ไข่ไก่เบอร์ 0 ถึงราว 80 g + เผื่อ ; ในเครื่อง Lite แกนยาวของไข่ขนาน X ตลอดทาง"},
     "rolling_resistance": {**ROLLING_RESISTANCE, "note": "ค่าชั่วคราวตามวัสดุผิว (L8) → แทนด้วยค่าจากการทดลอง slow-mo"},
     "stations": {str(k): {"x": X_SPEC(ST_Y[k]), "role": ST_ROLE[k]} for k in ST_Y},
-    "grade": {"threshold_g": 65, "rule": "น้ำหนัก ≥ เกณฑ์ → A (แขนปัดไข่ A ที่สถานี 5) ; น้อยกว่า / ค่าชั่งเชื่อไม่ได้ / ไม่มีผลชั่ง → B (สถานี 7) ; ไข่ร้าว → เสีย (สถานี 3)"},
-    "trays": {k: {"rows": 2, "per_row": T["per_row"], "single": T["single"], "capacity": T["capacity"], "station": T["station"],
+    "grade": {"threshold_g": 65, "min_g": {"n0": 70, "n1": 65, "n2": 60, "n3": None},
+              "rule": "มากกว่า 70 g → เบอร์ 0 (สถานี 5) ; มากกว่า 65 → เบอร์ 1 (สถานี 6) ; มากกว่า 60 → เบอร์ 2 (สถานี 7) ; ที่เหลือ / ค่าชั่งเชื่อไม่ได้ → เบอร์ 3 (สถานี 8)"},
+    "trays": {k: {"rows": T["n_rows"], "per_row": T["per_row"], "single": T["single"], "capacity": T["capacity"], "station": T["station"],
                   "x_range": sorted([X_SPEC(T["y_lo"]), X_SPEC(T["y_hi"])]), "y_front": R1(T["x_front"] - frame.U0), "y_mouth": R1(T["x_back"] - frame.U0)}
               for k, T in TRAYS.items()},
     "feed": {"lanes": 2, "per_lane": FEED_N, "capacity": 2 * FEED_N, "egg_diameter": EGG_B, "slope_deg": FEED_SLOPE,
